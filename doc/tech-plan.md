@@ -1,0 +1,321 @@
+# Rank Up — Technical Plan
+
+Technical decisions made by the owner on 2026-12-14, after comparing the current API with the
+EquinoxProject and AbcCompany reference projects. Product behavior is in
+[spec-main-workflow.md](spec-main-workflow.md); earlier remodel decisions are in
+[remodel-plan.md](remodel-plan.md).
+
+This document lists only what was decided. Anything not written here is still open.
+
+## Guiding directives
+
+- **Lean product.** Prefer the option with less ceremony and fewer moving parts.
+- **Fix and update the project first, then build features.** The existing code is put in order before
+  the spec's features are implemented.
+- **CI/CD is mandatory** in this repository.
+- **Open-source, free tooling only.** No paid licenses or paid services.
+- **There is a front end, but no users yet.** The software is still being reshaped, so changing the API
+  contract has a low cost now.
+- Still valid from [remodel-plan.md](remodel-plan.md): incremental evolution with the system running at
+  every step, and Dapper + hand-written PostgreSQL SQL (no EF Core).
+
+---
+
+## Architecture
+
+### 1. Project structure: four projects with a well-structured domain
+
+**Decision:** consolidate the current slice projects (Club, Player, Sport and Tournament, each split
+into Domain, Application and Data, plus Core and Background.Service) into four projects —
+`RankingUp.Domain`, `RankingUp.Application`, `RankingUp.Infrastructure`, `RankingUp.Api` — plus test
+projects, with one folder per context inside each project. The domain must be well structured
+(see decision 3).
+
+**Why:**
+- Today there are 16 projects for 4 slices; following the spec with the slice pattern would pass 30
+  projects.
+- The slices are not isolated in practice: `Tournament.Domain` references `Club.Domain` and
+  `Player.Domain`, and Application projects reference each other.
+- The move is internal and mechanical; it does not change the API contract.
+
+**Rejected:** keeping the slices and adding new ones for each new concept.
+
+### 2. Rich entities
+
+**Decision:** aggregates expose methods that enforce their own rules, and value objects model concepts
+such as the match format and game scores. Dapper.Contrib attributes (`[Table]`, `[Computed]`,
+`[Write(false)]`, …) may stay on the entities.
+
+**Why:**
+- Today business rules live in application services, and updates build a new entity instead of calling
+  a method on the loaded one.
+- Dapper can populate private setters, so rich entities do not conflict with the persistence choice.
+- Keeping the attributes on the entities avoids a second set of persistence classes.
+
+**Rejected:** a pure domain without persistence attributes plus separate persistence classes mapped by
+hand (doubles the number of classes).
+
+### 3. Domain structure
+
+**Decision:**
+- Folders by context, each holding its aggregate, value objects, domain events, repository interface and
+  error catalog:
+
+  ```
+  RankingUp.Domain/
+    Common/        Entity, AggregateRoot, ValueObject, Notification (code + args), DomainEvent
+    Sports/        Sport (read-only)
+    Players/       Player (1:1 with the account), opt-in approximate location
+    Clubs/         Club, members and roles, membership requests, subscription, location,
+                   currency, time zone
+    Matches/       Match, games, confirmations, status, context; MatchFormat, GameScore;
+                   table tennis rules
+    Sessions/      RankingSession, participants, queue, tables; pairing (R21), standings (R26)
+    Competitions/  Competition, registrations, waiting list, groups, bracket; group draw,
+                   group standings (ITTF), bracket builder
+    Ratings/       Rating (player, sport, general | competition); Elo calculator (R31)
+  ```
+
+- Domain names are new and in English, while **tables keep their current names** through `[Table]`:
+  `Tournaments` → `RankingSession`, `TournamentGame` → `Match`; `TournamentTeam` and `RankingQueue`
+  become the session's participants and queue.
+- Rules enforced by architecture tests:
+  - an aggregate references another only by Id (e.g. a session holds `ClubId`, not a `Club`);
+  - no public setters; state changes only through entity methods;
+  - pure rules (pairing, standings, Elo, bracket) live in domain services without I/O;
+  - the Domain project references no other project.
+
+**Why:**
+- Each concept of the spec has one obvious place, and the folders mirror the spec's sections.
+- Referencing by Id keeps aggregates independent and each transaction small.
+- Pure domain services are the core of the product and are tested directly with the spec's examples.
+- Keeping table names avoids a database rename while the code gets clear names.
+
+### 4. Validation with notifications
+
+**Decision:** keep `Notifiable`, but notifications carry an **error code** instead of text (convention in
+decision 15). Entities validate their own rules and report them as notifications. The shape of the
+input is validated with DataAnnotations, as today.
+
+**Why:**
+- The product decision says API errors are returned as codes and translated by the apps.
+- Keeps business rules in the domain.
+- Needs no new package.
+
+**Rejected:** one FluentValidation validator per command with errors added in handlers
+(EquinoxProject/AbcCompany style), which leaves the entities without rules.
+
+### 5. Application layer
+
+**Decision:** keep lean application services. Each use case loads the aggregate, calls its method,
+saves it and publishes its events. MediatR is used only for domain events.
+
+**Why:** the spec has around 40 use cases; a command, a validator and a handler for each one is
+ceremony a lean product does not need.
+
+**Rejected:** commands and handlers through MediatR for every use case.
+
+### 6. Mapping without AutoMapper
+
+**Decision:** remove AutoMapper and map entities to view models by hand, context by context, during the
+project consolidation. The mapping must be organized and easy to find for every view model.
+
+**Why:**
+- AutoMapper is pinned to version 12 forever, because newer versions have a commercial license.
+- It hides mapping errors until run time.
+- With rich entities, explicit mapping shows exactly what each view model exposes.
+
+### 7. Domain events and real time
+
+**Decision:**
+- Entities collect their domain events; after the commit, the application service dispatches them
+  in process (e.g. to SignalR).
+- The Elo rating is updated in the **same transaction** that confirms the match.
+- The 24-hour auto-confirmation of friendlies runs as a periodic job that queries the database.
+- The static in-memory queue (`QueueTaskEvent.Instance`) is replaced by this flow.
+
+**Why:**
+- Ratings must never diverge from confirmed results.
+- The state lives in the database, so a job that reads it survives restarts without extra
+  infrastructure.
+
+**Rejected:** an outbox table with a background dispatcher.
+
+### 8. Authentication
+
+**Decision:** own authentication: a `Users` table accessed through Dapper, passwords hashed with
+ASP.NET Core's `PasswordHasher`, and JWT Bearer tokens.
+
+**Why:**
+- The spec requires email and password sign-in (R2).
+- ASP.NET Core Identity's default stores need EF Core, which is ruled out.
+- Free and open source; no external provider to pay for.
+
+**Rejected:** an external identity provider.
+
+---
+
+## Persistence and dependencies
+
+### 9. Database migrations
+
+**Decision:** versioned migrations with **DbUp**, using numbered SQL scripts.
+
+**Why:**
+- Every feature in the spec changes the schema, and today there is only
+  `Scripts/recreate_database.sql`, which is destructive.
+- Keeps hand-written SQL, consistent with the Dapper decision.
+- Open source (MIT).
+
+**Rejected:** a home-made script runner.
+
+### 10. PostgreSQL only
+
+**Decision:** support PostgreSQL only. The MySQL and SQL Server strategies, the `DatabaseType` setting
+and their packages (`MySqlConnector`, `Microsoft.Data.SqlClient`) are removed.
+
+**Why:**
+- The SQL is already PostgreSQL-specific (`FALSE`, `LIMIT/OFFSET`).
+- Compose, seed and tests run on PostgreSQL only; the other databases would never be tested.
+- Fewer code paths and dependencies.
+
+### 11. Concurrency in the session queue
+
+**Decision:** operations that change a session's queue or tables lock the session row with
+`SELECT … FOR UPDATE` for the duration of the transaction.
+
+**Why:**
+- Two organizers, or automatic calling (R22), can call the same pair at the same time.
+- Simpler than a version column with retries; PostgreSQL does the work.
+
+**Rejected:** optimistic concurrency with a version column.
+
+### 12. MediatR and Dapper.Contrib stay
+
+**Decision:** keep MediatR 12 (only for domain events) and Dapper.Contrib, isolated behind
+`BaseRepository`.
+
+**Why:**
+- MediatR 12 keeps a free license (Apache 2.0); newer versions are commercial.
+- Dapper.Contrib has had no release since 2021 but works; isolating it in `BaseRepository` keeps a
+  later replacement cheap.
+
+---
+
+## API contract
+
+### 13. Error response format
+
+**Decision:** keep the current envelope — `{ success, data }` on success and
+`{ success: false, errors: [...] }` on failure — with each error as `{ code, args }` instead of text.
+
+**Why:**
+- The front end already reads this envelope; only the content of `errors` changes.
+- Switching to ProblemDetails would also change success responses or leave two shapes.
+
+**Rejected:** ProblemDetails (RFC 9457).
+
+### 14. One contract break
+
+**Decision:** a single, coordinated contract break, delivered together with authentication. It
+includes:
+- error codes (decision 13);
+- `UserId` taken from the token instead of the request body;
+- fixing the legacy names: `UUId`, `Notificacoes`, `ItensPerPage`, `TornamentId`, the SignalR event
+  `joinned` and `GetInicialData`.
+
+Until then, the legacy names stay as they are.
+
+**Why:**
+- There are no users yet, so breaking now costs only front-end work.
+- The front end has to change anyway when authentication arrives; fixing the names later would need a
+  second break.
+
+**Rejected:** breaking only error codes and `UserId` and keeping the legacy names forever.
+
+### 15. Error code convention
+
+**Decision:** codes follow `context.rule_in_snake_case` — for example `match.game_not_won_by_two` or
+`session.dispute_unresolved` — with variable values in `args` (e.g. `{ game: 1 }`). Each context has one
+error catalog in the domain (e.g. `MatchErrors`).
+
+**Why:**
+- The apps translate codes into the user's language (Portuguese and English at launch), so codes must be
+  stable and language-neutral.
+- The context prefix shows where an error comes from and prevents two contexts from using the same code.
+- snake_case is readable and the same in any language.
+- `args` lets translations show values such as a game number without parsing text.
+- One catalog per context gives a single source for each code: no typos, and the apps get the full list.
+
+---
+
+## Tests and quality
+
+### 16. Tests
+
+**Decision:** keep **MSTest** and add:
+- domain tests that translate the spec's Given/When/Then examples;
+- architecture tests with **NetArchTest**;
+- integration tests against PostgreSQL using **Testcontainers**.
+
+**Why:**
+- MSTest is already in the repository; switching frameworks brings churn without gain.
+- Testcontainers runs the same way locally and in CI.
+- All tools are open source and free.
+
+**Rejected:** switching to xUnit; FluentAssertions 8 (commercial license); a PostgreSQL service container
+configured only in the CI workflow.
+
+### 17. Preparation adjustments
+
+**Decision:** all of the adjustments below are approved. Each one is a small pull request of its own.
+No code is written yet.
+
+- Fix `.gitignore` (today `bin/Release` is not ignored).
+- `Directory.Build.props` (target framework, Nullable, implicit usings) and `Directory.Packages.props`
+  (central package versions), without changing any version.
+- A strict `.editorconfig`: unused usings and unused variables are build errors.
+- Turn Nullable on in every project, gradually.
+- A global exception handler: unexpected errors return 500 without internal details, replacing the
+  56 `catch` blocks that return `ex.Message`.
+- Dockerfile: restore cache, non-root user, multi-arch build.
+- CORS and Swagger read from configuration; Swagger off in production.
+- `TimeProvider` and UTC dates, so the 24-hour auto-confirmation and registration windows can be tested.
+- Remove Magic: The Gathering from the seed and the enum (already a product decision).
+- Update `CLAUDE.md`, `AGENTS.md` and `README` after the consolidation.
+
+**Why:** each item removes a concrete problem found in the current code, and small pull requests keep
+the system running and every change easy to review.
+
+---
+
+## CI/CD
+
+### 18. Repository visibility
+
+**Decision:** the repository stays private for now.
+
+**Implications on GitHub's Free plan:**
+- GitHub Actions has 2,000 minutes per month, so the workflow must use caching and avoid repeated work.
+- Protected branches are not available for private repositories, so "only merge with green CI" is kept
+  by discipline until the repository is public or on a paid plan.
+
+### 19. CI gates
+
+**Decision:** a pull request passes only when all of these pass:
+- build in Release;
+- tests: unit, architecture and integration;
+- formatting (`dotnet format --verify-no-changes`);
+- no vulnerable package with high or critical severity;
+- Docker image build.
+
+**Nothing is published or deployed unless every check passes.**
+
+**Why:** a broken build or a known vulnerability must never reach an environment.
+
+### 20. Continuous deployment
+
+**Decision:** after every check passes on `main`, the API is deployed automatically to a staging/dev
+environment.
+
+**Why:** every merged change is exercised in a running environment right away, using free tooling only.
