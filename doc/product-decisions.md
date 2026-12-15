@@ -8,7 +8,7 @@ open items here override the "Open questions" in [current-state.md](current-stat
 - Primary users: **organizers and players equally**; the product must serve both from launch.
 - Level of play: **clubs and federated competition** (not casual-first).
 - Launch: **international** (multiple languages, currencies and time zones).
-- Platform: **web + mobile** from the start.˜
+- Platform: **web + mobile** from the start.
 - Revenue: **club subscription** and **paid event registration**.
 
 ## Sports
