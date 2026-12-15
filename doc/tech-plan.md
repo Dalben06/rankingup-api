@@ -118,12 +118,18 @@ ceremony a lean product does not need.
 ### 6. Mapping without AutoMapper
 
 **Decision:** remove AutoMapper and map entities to view models by hand, context by context, during the
-project consolidation. The mapping must be organized and easy to find for every view model.
+project consolidation. The mapping must be organized and easy to find for every view model: each
+context has a `Mappings/` folder in the Application project with static extension methods, e.g.
+`MatchMappings.ToViewModel()`.
 
 **Why:**
 - AutoMapper is pinned to version 12 forever, because newer versions have a commercial license.
 - It hides mapping errors until run time.
 - With rich entities, explicit mapping shows exactly what each view model exposes.
+- One `Mappings/` folder per context puts every mapping of that context in one place, and the Domain
+  never knows about view models.
+
+**Rejected:** a static factory on each view model (e.g. `MatchViewModel.From(match)`).
 
 ### 7. Domain events and real time
 
@@ -315,7 +321,27 @@ the system running and every change easy to review.
 
 ### 20. Continuous deployment
 
-**Decision:** after every check passes on `main`, the API is deployed automatically to a staging/dev
-environment.
+**Decision:**
+- After every check passes on `main`, the API is deployed automatically to a staging/dev environment.
+- The image is published to **GitHub Container Registry (GHCR)**, within the free quota that private
+  repositories have.
+- DbUp migrations run **before each deploy**; if they fail, the deploy does not happen.
+- Production deployment is left for later.
 
-**Why:** every merged change is exercised in a running environment right away, using free tooling only.
+**Why:**
+- Every merged change is exercised in a running environment right away, using free tooling only.
+- GHCR lives next to the repository and the CI, with no extra account or cost.
+- Running migrations first means the new version never starts against an old schema.
+- There are no users yet, so a production environment is not needed now.
+
+### 21. Dependency updates
+
+**Decision:** enable Dependabot for NuGet packages, GitHub Actions and the Docker base images, checking
+weekly. Minor and patch updates are grouped in one pull request; major updates need the owner's
+approval.
+
+**Why:**
+- Keeping the project updated is part of fixing it before the features.
+- Security alerts reach the repository without anyone looking for them.
+- Major versions can change licenses (as AutoMapper and MediatR did) or break the code, so they are
+  never merged automatically.
