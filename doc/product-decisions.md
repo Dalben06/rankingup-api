@@ -1,7 +1,8 @@
 # Rank Up — Product Decisions
 
-Collected in a product interview with the owner on 2026-12-14. Complements the [briefing](briefing.md);
-open items here override the "Open questions" in [current-state.md](current-state.md) when they conflict.
+Collected in product interviews with the owner on 2026-12-14. Complements the [briefing](briefing.md);
+items here override the "Open questions" in [current-state.md](current-state.md) when they conflict.
+Behavior is specified in [spec-main-workflow.md](spec-main-workflow.md).
 
 ## Audience and market
 
@@ -16,39 +17,116 @@ open items here override the "Open questions" in [current-state.md](current-stat
 - Launch with **table tennis only**. Magic: The Gathering is out of scope (remove from seed/enum later).
 - The structure must still support adding other sports.
 
-## Matches
+## Accounts and access
 
-- Points are recorded live by **players themselves or a referee/umpire**.
-- Format: official rules (games to 11, win by 2); **the organizer chooses best of 3, 5 or 7**.
-- Corrections: **undo point** during the match; **both players confirm** the result at the end.
-- **Friendly matches** outside events are allowed and **count toward the rating** (after confirmation).
-
-## Competitions
-
-- Organizers: **clubs and federations**.
-- Launch formats: **groups + knockout** and the existing **queue ranking**.
-- Singles only at launch; **doubles later**.
-- Registration payment: **through the platform or offline** (organizer chooses; offline = mark as paid).
-
-## Ranking
-
-- **Rating system (Elo or similar)** updated per match.
-- Scope: **one global ranking per sport** on the platform.
+- Sign-in with **email and password** at launch. Other sign-in methods are a future feature.
+- **One account = one player profile.** Organizers are players too; visitors need an account.
+- API errors are returned as **codes**; the apps translate them into the user's language
+  (replaces the current Portuguese messages — a one-time contract change).
+- Languages at launch: **Portuguese and English**. More languages are a future feature.
 
 ## Clubs and players
 
+- **Any user can create a club** and becomes its owner.
 - Joining a club requires **club approval**; a player can belong to **several clubs**.
+- "Member" and "club partner" (sócio) are the same thing.
+- Club roles at launch: **owner**, **admin/organizer**, **member**. There is no separate referee role:
+  the admin/organizer acts as referee.
 - Members can have a **member price** for registrations (`MemberPrice` already exists).
+- Club location: **address, converted to a map point that the club can adjust**.
+- Each club has **one currency and one time zone**; prices and times are shown in them.
 - Player discovery is **discovery only**: no challenges or chat; contact happens outside the app.
 - Player location is **opt-in and approximate** (distance/neighborhood, never the exact point).
 
+## Matches
+
+- Format: official rules (games to 11, win by 2); **the organizer always chooses best of 3, 5 or 7**.
+  There is no default format.
+- At launch the result is entered **at the end of the match, as each game's score**
+  (e.g. 11-7, 9-11, 11-5). Point-by-point live scoring (with undo) is a future feature, once a scoring
+  device (mobile, ESP32 or tablet) exists.
+- Score storage: the current match score fields always mean **games won**. A new **optional list of
+  per-game scores** is added; when present, games won are computed from it and validated against the
+  rules. Future point-by-point scoring feeds the same per-game list.
+- Per-game scores are **mandatory in competitions** (needed for the ITTF points-balance tie-break) and
+  optional in Real-Time Ranking sessions and friendlies.
+- A result entered by the **admin/organizer is final** (referee role). A result entered by a player
+  needs **both players' confirmation**.
+- **Corrections:** whoever entered the result can correct it until it is confirmed; a correction resets
+  the confirmations.
+- **Auto-confirmation** of unconfirmed, undisputed results: when the **session or event is closed**;
+  for friendlies, **24 hours** after entry.
+- **Disputes:** in sessions and competitions the **organizer decides**; a disputed **friendly is
+  discarded**.
+- **Friendly matches** outside events are allowed and count toward the **general ranking only**.
+- Service tracking and side changes: **not at launch**.
+
+## Real-Time Ranking session
+
+A session of matches organized by a club, in which participants of any level join a queue to play.
+
+- Who can join: **members play free; visitors pay** to join. Charging visitors requires the **club
+  subscription**; without it the session is free for everyone.
+- A visitor **plays right away**; the organizer marks the payment as made at any time, and the summary
+  shows who has not paid.
+- Queue entry: by arrival order, regardless of level; players can join while the session runs.
+- Pairing: the first waiting player faces the **next waiting player in the queue**, but **never the
+  opponent they have just played**, unless only two players are in the session (with three or more,
+  the next one is pulled).
+- After a match: the table is freed **immediately** and both players go to the **end of the queue,
+  winner ahead of loser**. Confirmation happens in parallel and does not hold the queue.
+- No-show: the organizer **skips** the player, who goes to the end of the queue. A **second no-show
+  removes** the player from the session; to play again they must join again.
+- Calling: **automatic or manual, chosen by the club per session**.
+- Closing: summary of matches, wins and losses per player, sorted by **wins → win percentage →
+  games balance**. A session **cannot be closed while a dispute is unresolved**.
+
+## Competitions
+
+- Organizers: **clubs only** at launch (federations are out of scope at launch).
+- Launch formats: **groups + knockout** and the **Real-Time Ranking** session.
+- Singles only at launch; **doubles later**.
+- Groups + knockout: the **organizer sets group size and number of qualifiers**; seeding by
+  **competition rating**; group tie-breaks follow **ITTF** (head-to-head, then games balance, then
+  points balance).
+- Knockout bracket: **standard crossing** (1A×2B, 1B×2A, …), group winners on opposite sides;
+  players from the **same group never meet in the first knockout round**.
+- Registration: the organizer sets **opening and closing dates** and an **optional limit of places**.
+  When full, players join a **waiting list** that moves up automatically when someone withdraws.
+  Withdrawal is free until registration closes; after that it is a **walkover**. Refunds are handled
+  offline by the club.
+- **Walkover:** the absent player loses by all the games needed, 11-0 each (best of 3 = 2-0, best of 5
+  = 3-0, best of 7 = 4-0). A walkover **does not change ratings**.
+- An **unresolved dispute** blocks generating the next phase that depends on it and closing the
+  competition.
+- Categories (age, gender, level): **later**.
+
+## Ranking
+
+- **Elo**, updated per confirmed match: initial rating **1500**, **K = 32** for the first **20**
+  matches (provisional), **K = 16** after. The provisional count is **separate for each ranking**.
+- **Two rankings per sport:**
+  - **Competition ranking:** competition matches only.
+  - **General ranking:** competitions, Real-Time Ranking sessions and friendlies.
+- Protection against rating manipulation through friendlies: **future feature**.
+
+## Payments and subscription
+
+- Club subscription unlocks **creating competitions** and **charging registrations**.
+- In the MVP the subscription is a **flag the club owner turns on**; there is no billing, so in practice
+  every club can use these features. Subscription billing is a future feature.
+- Payment at launch is **offline only**: the organizer marks the registration as paid.
+- The platform takes a **percentage fee** on registrations paid through the platform (applies once
+  online payment exists).
+
+## Future features
+
+Explained, with suggestions and complexity, in [future-feature.md](future-feature.md):
+subscription billing, point-by-point live scoring with undo, service tracking and side changes, protection against rating
+manipulation, social sign-in, online payment and club payouts, platform fee percentage, multiple
+currencies, additional languages, leaving or pausing a Real-Time Ranking session, categories,
+federations and doubles.
+
 ## Still open
 
-1. Relationship with federations (tool for them, data integration, or reference only).
-2. Rating details: initial rating, K-factor, provisional period, whether all event matches count equally.
-3. Protection against rating manipulation via confirmed friendlies.
-4. Categories (age, gender, level) inside competitions, since federated events use them.
-5. Payment provider and currencies for international launch; organizer payouts and platform fee.
-6. Club roles and permissions (owner, admin, referee) — not chosen yet.
-7. Authentication provider and user ↔ player relationship.
-8. Language of API messages (currently Portuguese) given the international launch.
+Nothing blocks the MVP. Open points of future features are listed in [future-feature.md](future-feature.md).

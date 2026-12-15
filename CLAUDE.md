@@ -1,7 +1,8 @@
 # Rank Up — API
 
 Platform for organizing matches, competitions and sports communities, connecting players, clubs and events.
-Full briefing: `doc/briefing.md` · Current state: `doc/current-state.md` · Plan: `doc/remodel-plan.md` · Decisions: `doc/product-decisions.md`.
+Full briefing: `doc/briefing.md` · Current state: `doc/current-state.md` · Plan: `doc/remodel-plan.md` · Decisions: `doc/product-decisions.md` ·
+Spec: `doc/spec-main-workflow.md` · Future features: `doc/future-feature.md`.
 
 ## Language
 
