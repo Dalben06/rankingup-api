@@ -1,0 +1,65 @@
+# Rank Up — API
+
+Platform for organizing matches, competitions and sports communities, connecting players, clubs and events.
+Full briefing: `doc/briefing.md` · Current state: `doc/current-state.md` · Plan: `doc/remodel-plan.md` · Decisions: `doc/product-decisions.md`.
+
+## Language
+
+- Everything in the project is in English: code, comments, docs, commits, PRs.
+- Only in-session communication with the user is in Portuguese.
+- Existing API messages are still in Portuguese (legacy); translating them changes the contract, so confirm first.
+
+## Product
+
+- **Implemented:** clubs, players, sports (read-only), "ranking" events with a player queue,
+  matches with final score, per-event standings (wins/balance), event proximity search, SignalR.
+- **Planned:** scoring by each sport's rules, championships with brackets, player ranking
+  across competitions, nearby clubs and players, authentication.
+- **Sports:** table tennis only at launch; "Magic" in the seed/enum is out of scope.
+- Do not assume unconfirmed requirements: open rules, formats and criteria are listed in `doc/`.
+  Flag the question instead of inventing.
+
+## Ongoing remodel
+
+- Incremental evolution: the system runs at every step; do not break API contracts without an explicit decision.
+- Keep Dapper + hand-written SQL (PostgreSQL). Do not migrate to EF Core.
+- Phase 1: matches + per-sport rules (table tennis), with parameterized rules.
+
+## Commands
+
+```bash
+dotnet restore RankingUp.sln
+dotnet build RankingUp.sln --no-restore          # only check step (no lint/CI)
+dotnet test RankingUp.sln --no-build --no-restore
+dotnet run --project Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj
+docker compose up                                # PostgreSQL 17 + API, seeded
+```
+
+Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger`, SignalR at `/api/rankinghub`.
+
+## Architecture
+
+- .NET 10, ASP.NET Core controllers, Dapper, AutoMapper 12 and MediatR 12 (pinned, do not upgrade).
+- Slices Club, Player, Sport and Tournament, each with Domain, Application and Data; shared base in `RankingUp.Core`.
+- Flow: controller → application service → repository interface (Domain) → Dapper repository (Data).
+- SQL and Dapper multi-mapping live only in Data projects.
+- DI registration in `Setup/DependencyInjection.cs`; mappings in `Setup/AutoMapperConfig.cs`.
+- Tournament events: in-memory queue + hosted service + MediatR handlers + SignalR (not durable).
+
+## Conventions
+
+- Entities: integer `Id` + public `UUId`; plural table/entity names.
+- Writes depend on `[Table]`, `[Computed]`, `[Write(false)]`, `[OnlyInsert]`, `[OnlyUpdate]`.
+- Soft delete: `Disable(userId)` + `DeleteAsync` (performs an update). Reads filter `IsDeleted = FALSE`.
+- Multiple writes: `TransactionScope` with `TransactionScopeAsyncFlowOption.Enabled`.
+- Do not fix legacy contract names: `UUId`, `GetInicialData`, `Notificacoes`, `ItensPerPage`,
+  `TornamentId`, SignalR event `joinned`.
+
+## Configuration
+
+- `DatabaseContext:DatabaseType` (1 MySQL, 2 SQL Server, 3 PostgreSQL) and `ConnectionString` via
+  User Secrets or environment variables, never in `appsettings*.json`.
+- `Scripts/recreate_database.sql` is destructive: do not run it as a check.
+- No real authentication: `UserId` comes in the request body.
+
+More details: `AGENTS.md`.

@@ -1,8 +1,67 @@
 # RankingUp — Backend
 
-REST API and SignalR hub for the RankingUp sports ranking platform.
+REST API and SignalR hub for **RankingUp**, a platform for organizing matches, competitions and
+sports communities. It connects players, clubs and events, bringing live match tracking,
+competition management and player rankings together in one place.
 
 **License:** MIT — Copyright (c) 2026 Leonardo Dalben and Julian Nunes
+
+---
+
+## About the Product
+
+RankingUp targets **club and federated competition**, serving organizers and players equally.
+It launches with **table tennis**, on **web and mobile**, for an **international** audience, with
+a structure designed to add other sports, each with its own scoring rules, competition formats
+and ranking criteria.
+
+### How it will work
+
+1. **Clubs and federations organize.** They create rankings and championships, register
+   participants and charge registration fees, either through the platform or offline.
+2. **Players join clubs.** A player asks to join and the club approves. A player can belong to
+   several clubs, and members can get a member price on registrations.
+3. **Matches are scored live.** A referee or the players themselves record each point following
+   the official rules (games to 11, win by 2; the organizer picks best of 3, 5 or 7). Points can be
+   undone, and both players confirm the final result.
+4. **Competitions run in two formats at launch:** groups + knockout, and a **queue ranking**,
+   where players enter a queue and play as tables free up. Doubles come later.
+5. **Every confirmed match updates the player's rating** (Elo-style), forming one global ranking
+   per sport. Friendly matches outside events count too, once both players confirm.
+6. **Discovery.** Users find nearby clubs and, if they opt in, nearby players, shown by
+   approximate distance only. Contact happens outside the app.
+
+Revenue comes from **club subscriptions** and **paid event registrations**.
+
+### Current status
+
+The product is being remodeled incrementally from the existing API.
+
+| Area | Status |
+|---|---|
+| Clubs, players, sports catalog | Implemented |
+| Queue ranking events (players, queue, auto queue, final scores, per-event standings) | Implemented |
+| Real-time ranking updates (SignalR) | Implemented |
+| Event search by proximity | Implemented |
+| Point-by-point scoring by sport rules | Planned — phase 1 of the remodel |
+| Groups + knockout championships | Planned |
+| Global player rating | Planned |
+| Club approval flow, nearby clubs and players | Planned |
+| Payments and club subscriptions | Planned |
+| Authentication | Planned (today `UserId` is sent in the request body) |
+
+Still undecided: relationship with federations, rating parameters and anti-manipulation rules,
+competition categories (age, gender, level), payment provider, club roles and authentication
+provider.
+
+### Project docs
+
+| Document | Content |
+|---|---|
+| [doc/briefing.md](doc/briefing.md) | Original product briefing |
+| [doc/product-decisions.md](doc/product-decisions.md) | Confirmed product decisions and open questions |
+| [doc/current-state.md](doc/current-state.md) | What the API implements today vs. the briefing |
+| [doc/remodel-plan.md](doc/remodel-plan.md) | Remodel phases and the phase 1 design |
 
 ---
 
