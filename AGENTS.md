@@ -37,7 +37,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Dapper writes depend on attributes such as `[Table]`, `[Computed]`, `[Write(false)]`, `[OnlyInsert]`, and `[OnlyUpdate]`; inspect existing entities before adding persistence fields.
 - Deletes are soft deletes: call the entity's `Disable(userId)` and then repository `DeleteAsync`. `BaseRepository.DeleteAsync` intentionally performs an update.
 - Normal repository reads must explicitly retain `IsDeleted = FALSE`; there is no global query filter.
-- Follow existing multi-write services by using `TransactionScopeAsyncFlowOption.Enabled`; omitting it breaks transactions across `await`.
+- Existing multi-write services use `TransactionScopeAsyncFlowOption.Enabled`; omitting it breaks transactions across `await`. `TransactionScope` is replaced by an explicit unit of work in step 3.2 of `doc/plan-main-workflow.md` (tech plan decision 22), so do not add new uses.
 - SQL uses PostgreSQL/MySQL-style constructs such as `FALSE` and `LIMIT/OFFSET`; compilation alone does not establish cross-provider compatibility.
 
 ## Compatibility and change scope

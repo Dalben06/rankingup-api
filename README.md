@@ -17,17 +17,18 @@ and ranking criteria.
 
 ### How it will work
 
-1. **Clubs and federations organize.** They create rankings and championships, register
-   participants and charge registration fees, either through the platform or offline.
+1. **Clubs organize.** Any user can create a club. Clubs run Real-Time Ranking sessions and, with a
+   subscription, competitions with registration fees paid offline. Federations come later.
 2. **Players join clubs.** A player asks to join and the club approves. A player can belong to
    several clubs, and members can get a member price on registrations.
-3. **Matches are scored live.** A referee or the players themselves record each point following
-   the official rules (games to 11, win by 2; the organizer picks best of 3, 5 or 7). Points can be
-   undone, and both players confirm the final result.
-4. **Competitions run in two formats at launch:** groups + knockout, and a **queue ranking**,
-   where players enter a queue and play as tables free up. Doubles come later.
-5. **Every confirmed match updates the player's rating** (Elo-style), forming one global ranking
-   per sport. Friendly matches outside events count too, once both players confirm.
+3. **Results follow the official rules.** Games to 11, win by 2; the organizer picks best of 3, 5
+   or 7. Each game's score is entered at the end of the match; a result entered by a player needs the
+   opponent's confirmation, one entered by the organizer is final. Point-by-point live scoring comes
+   later.
+4. **Two formats at launch:** groups + knockout, and the **Real-Time Ranking session**, where
+   players join a queue and play as tables free up. Singles only; doubles come later.
+5. **Every confirmed match updates the player's Elo rating**, in two rankings per sport: a
+   competition ranking and a general ranking. Friendlies count in the general ranking only.
 6. **Discovery.** Users find nearby clubs and, if they opt in, nearby players, shown by
    approximate distance only. Contact happens outside the app.
 
@@ -43,16 +44,16 @@ The product is being remodeled incrementally from the existing API.
 | Queue ranking events (players, queue, auto queue, final scores, per-event standings) | Implemented |
 | Real-time ranking updates (SignalR) | Implemented |
 | Event search by proximity | Implemented |
-| Point-by-point scoring by sport rules | Planned — phase 1 of the remodel |
-| Groups + knockout championships | Planned |
-| Global player rating | Planned |
+| Results by game following table tennis rules | Planned |
+| Groups + knockout competitions | Planned |
+| Competition and general Elo rankings | Planned |
 | Club approval flow, nearby clubs and players | Planned |
 | Payments and club subscriptions | Planned |
 | Authentication | Planned (today `UserId` is sent in the request body) |
 
-Still undecided: relationship with federations, rating parameters and anti-manipulation rules,
-competition categories (age, gender, level), payment provider, club roles and authentication
-provider.
+Every MVP product and technical decision is recorded (see the docs below); the order of the work is in
+the [build plan](doc/plan-main-workflow.md). Deferred features are in
+[doc/future-feature.md](doc/future-feature.md).
 
 ### Project docs
 
@@ -63,7 +64,9 @@ provider.
 | [doc/spec-main-workflow.md](doc/spec-main-workflow.md) | MVP behavior spec with acceptance criteria |
 | [doc/future-feature.md](doc/future-feature.md) | Features deferred after the MVP |
 | [doc/current-state.md](doc/current-state.md) | What the API implements today vs. the briefing |
-| [doc/remodel-plan.md](doc/remodel-plan.md) | Remodel phases and the phase 1 design |
+| [doc/tech-plan.md](doc/tech-plan.md) | Technical decisions |
+| [doc/plan-main-workflow.md](doc/plan-main-workflow.md) | Build plan: from today's code to the main workflow, step by step |
+| [doc/remodel-plan.md](doc/remodel-plan.md) | First remodel phases (superseded by the build plan) |
 
 ---
 

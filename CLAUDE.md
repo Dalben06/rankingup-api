@@ -1,8 +1,9 @@
 # Rank Up — API
 
 Platform for organizing matches, competitions and sports communities, connecting players, clubs and events.
-Full briefing: `doc/briefing.md` · Current state: `doc/current-state.md` · Plan: `doc/remodel-plan.md` · Decisions: `doc/product-decisions.md` ·
-Spec: `doc/spec-main-workflow.md` · Future features: `doc/future-feature.md`.
+Full briefing: `doc/briefing.md` · Current state: `doc/current-state.md` · Build plan: `doc/plan-main-workflow.md` ·
+Product decisions: `doc/product-decisions.md` · Tech decisions: `doc/tech-plan.md` · Spec: `doc/spec-main-workflow.md` ·
+Future features: `doc/future-feature.md`.
 
 ## Language
 
@@ -24,7 +25,7 @@ Spec: `doc/spec-main-workflow.md` · Future features: `doc/future-feature.md`.
 
 - Incremental evolution: the system runs at every step; do not break API contracts without an explicit decision.
 - Keep Dapper + hand-written SQL (PostgreSQL). Do not migrate to EF Core.
-- Phase 1: matches + per-sport rules (table tennis), with parameterized rules.
+- Follow `doc/plan-main-workflow.md` step by step: one small PR per step, each with its own "Done when" checks.
 
 ## Commands
 
@@ -52,7 +53,8 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger`, Si
 - Entities: integer `Id` + public `UUId`; plural table/entity names.
 - Writes depend on `[Table]`, `[Computed]`, `[Write(false)]`, `[OnlyInsert]`, `[OnlyUpdate]`.
 - Soft delete: `Disable(userId)` + `DeleteAsync` (performs an update). Reads filter `IsDeleted = FALSE`.
-- Multiple writes: `TransactionScope` with `TransactionScopeAsyncFlowOption.Enabled`.
+- Multiple writes: existing code uses `TransactionScope` with `TransactionScopeAsyncFlowOption.Enabled`; it is
+  replaced by an explicit unit of work in plan step 3.2 (tech plan decision 22). Do not add new uses.
 - Do not fix legacy contract names: `UUId`, `GetInicialData`, `Notificacoes`, `ItensPerPage`,
   `TornamentId`, SignalR event `joinned`.
 
@@ -62,5 +64,7 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger`, Si
   User Secrets or environment variables, never in `appsettings*.json`.
 - `Scripts/recreate_database.sql` is destructive: do not run it as a check.
 - No real authentication: `UserId` comes in the request body.
+- Infrastructure details (hosting, network, backups, deploy mechanics) are never written to versioned
+  files; they live only in the local, git-ignored `infra/` folder (tech plan decision 24).
 
 More details: `AGENTS.md`.

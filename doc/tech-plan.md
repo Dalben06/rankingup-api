@@ -3,7 +3,8 @@
 Technical decisions made by the owner on 2026-12-14, after comparing the current API with the
 EquinoxProject and AbcCompany reference projects. Product behavior is in
 [spec-main-workflow.md](spec-main-workflow.md); earlier remodel decisions are in
-[remodel-plan.md](remodel-plan.md).
+[remodel-plan.md](remodel-plan.md). Decisions 22–24, and the changes marked in 8, 11, 14, 17 and 20,
+were made the same day while planning the build ([plan-main-workflow.md](plan-main-workflow.md)).
 
 This document lists only what was decided. Anything not written here is still open.
 
@@ -13,7 +14,8 @@ This document lists only what was decided. Anything not written here is still op
 - **Fix and update the project first, then build features.** The existing code is put in order before
   the spec's features are implemented.
 - **CI/CD is mandatory** in this repository.
-- **Open-source, free tooling only.** No paid licenses or paid services.
+- **Open-source, free tooling only.** No paid licenses or paid software services. The servers that run
+  the environments may be paid, at the lowest cost that keeps them safe.
 - **There is a front end, but no users yet.** The software is still being reshaped, so changing the API
   contract has a low cost now.
 - Still valid from [remodel-plan.md](remodel-plan.md): incremental evolution with the system running at
@@ -149,15 +151,20 @@ context has a `Mappings/` folder in the Application project with static extensio
 
 ### 8. Authentication
 
-**Decision:** own authentication: a `Users` table accessed through Dapper, passwords hashed with
-ASP.NET Core's `PasswordHasher`, and JWT Bearer tokens.
+**Decision:** ASP.NET Core Identity **core, without EF Core**: `AddIdentityCore` with `UserManager` and
+`SignInManager` over a `Users` table, through a user store written with Dapper (password, email,
+lockout and security-stamp stores). We issue the JWT Bearer token ourselves: valid **7 days**, no
+refresh token in the MVP. Repeated wrong passwords lock sign-in for a while.
 
 **Why:**
 - The spec requires email and password sign-in (R2).
-- ASP.NET Core Identity's default stores need EF Core, which is ruled out.
-- Free and open source; no external provider to pay for.
+- Identity's core does not depend on EF Core; only its default store does, and EF Core is ruled out.
+- Lockout, password rules, email normalization and, later, password-reset and email-confirmation
+  tokens come ready instead of being written by hand.
+- Ships with ASP.NET Core: no new package besides JWT Bearer; no external provider to pay for.
 
-**Rejected:** an external identity provider.
+**Rejected:** an external identity provider; Identity's EF Core store; `MapIdentityApi` (its tokens are
+not JWT); a hand-written login with only `PasswordHasher` (the first version of this decision).
 
 ---
 
@@ -193,6 +200,7 @@ and their packages (`MySqlConnector`, `Microsoft.Data.SqlClient`) are removed.
 **Why:**
 - Two organizers, or automatic calling (R22), can call the same pair at the same time.
 - Simpler than a version column with retries; PostgreSQL does the work.
+- The lock and the writes must share one connection, which decision 22 provides.
 
 **Rejected:** optimistic concurrency with a version column.
 
@@ -228,7 +236,9 @@ includes:
 - error codes (decision 13);
 - `UserId` taken from the token instead of the request body;
 - fixing the legacy names: `UUId`, `Notificacoes`, `ItensPerPage`, `TornamentId`, the SignalR event
-  `joinned` and `GetInicialData`.
+  `joinned` and `GetInicialData`;
+- routes become **REST resources** (e.g. `POST /api/clubs/{id}/membership-requests`) instead of
+  today's action names.
 
 Until then, the legacy names stay as they are.
 
@@ -252,6 +262,7 @@ error catalog in the domain (e.g. `MatchErrors`).
 - snake_case is readable and the same in any language.
 - `args` lets translations show values such as a game number without parsing text.
 - One catalog per context gives a single source for each code: no typos, and the apps get the full list.
+- The API never sends text: the chosen language is kept by the app on each device.
 
 ---
 
@@ -284,7 +295,9 @@ No code is written yet.
 - Turn Nullable on in every project, gradually.
 - A global exception handler: unexpected errors return 500 without internal details, replacing the
   56 `catch` blocks that return `ex.Message`.
-- Dockerfile: restore cache, non-root user, multi-arch build.
+- Dockerfile: restore cache, non-root user. The published image targets `linux/amd64` only, the
+  architecture the environments use (changed from multi-arch while planning: arm64 builds run under
+  emulation and would spend CI minutes for nothing).
 - CORS and Swagger read from configuration; Swagger off in production.
 - `TimeProvider` and UTC dates, so the 24-hour auto-confirmation and registration windows can be tested.
 - Remove Magic: The Gathering from the seed and the enum (already a product decision).
@@ -327,6 +340,9 @@ the system running and every change easy to review.
   repositories have.
 - DbUp migrations run **before each deploy**; if they fail, the deploy does not happen.
 - Production deployment is left for later.
+- Where the environments run and how they receive new versions are documented **only** in a local
+  infrastructure document that is never versioned (decision 24). The repository's side is limited to
+  publishing the image, tagged with the commit and with the environment's moving tag (`staging`).
 
 **Why:**
 - Every merged change is exercised in a running environment right away, using free tooling only.
@@ -345,3 +361,40 @@ approval.
 - Security alerts reach the repository without anyone looking for them.
 - Major versions can change licenses (as AutoMapper and MediatR did) or break the code, so they are
   never merged automatically.
+
+---
+
+## Decisions added while planning the build
+
+### 22. Unit of work instead of `TransactionScope`
+
+**Decision:** each use case runs on one connection with one explicit PostgreSQL transaction
+(`IUnitOfWork`), shared by every repository it calls. `TransactionScope` is no longer used.
+
+**Why:**
+- Today reads open a new connection each and writes use another; two connections inside one
+  `TransactionScope` escalate to a distributed transaction, which .NET does not support on Linux.
+- `SELECT … FOR UPDATE` (decision 11) only protects anything if the lock and the writes share the same
+  connection and transaction.
+- An explicit transaction is easier to follow than an ambient one.
+
+**Rejected:** keeping `TransactionScope` with one shared connection per request (works only if the
+connection happens to be opened inside the scope — easy to break without noticing).
+
+### 23. Test packages
+
+**Decision:** `Microsoft.AspNetCore.Mvc.Testing` (`WebApplicationFactory`, for the automated journeys
+that replay the spec through the API) and `Microsoft.AspNetCore.SignalR.Client` (to test live updates,
+R25) are approved. Both are MIT and from Microsoft.
+
+**Why:** without them the spec's journeys and R25 could only be checked by hand.
+
+### 24. Infrastructure stays out of the repository
+
+**Decision:** how environments are hosted, reached, backed up and updated is written only in a local
+document ignored by git (`/infra/` in `.gitignore`). Versioned files only refer to it. Secrets are in
+neither: they live in a password manager and in the environments.
+
+**Why:** the owner does not want the infrastructure described in the repository; it also keeps the
+deployment workflow free of anything that reveals how servers are reached.
+

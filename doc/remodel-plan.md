@@ -1,5 +1,7 @@
 # Rank Up — Remodel Plan
 
+> **Superseded** by the [build plan](plan-main-workflow.md) (2026-12-14). Kept for history.
+
 Decisions made on 2026-12-14. Product behavior is now defined in
 [spec-main-workflow.md](spec-main-workflow.md); the phases below predate it and will be re-planned in
 the technical plan (e.g. live point recording became a future feature, authentication is needed for
