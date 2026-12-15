@@ -59,7 +59,9 @@ provider.
 | Document | Content |
 |---|---|
 | [doc/briefing.md](doc/briefing.md) | Original product briefing |
-| [doc/product-decisions.md](doc/product-decisions.md) | Confirmed product decisions and open questions |
+| [doc/product-decisions.md](doc/product-decisions.md) | Confirmed product decisions |
+| [doc/spec-main-workflow.md](doc/spec-main-workflow.md) | MVP behavior spec with acceptance criteria |
+| [doc/future-feature.md](doc/future-feature.md) | Features deferred after the MVP |
 | [doc/current-state.md](doc/current-state.md) | What the API implements today vs. the briefing |
 | [doc/remodel-plan.md](doc/remodel-plan.md) | Remodel phases and the phase 1 design |
 

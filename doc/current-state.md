@@ -23,12 +23,29 @@ Survey of the code in `Source/` as of 2026-12-14. Compare with the [briefing](br
 - Nearby player connection (`Players` has no location or preferences).
 - Authentication: Swagger declares JWT, but there is no middleware or `[Authorize]`; `UserId` comes in the request body.
 
-## Open questions
+## Open questions — resolved
 
-1. **Second sport:** the seed and the `ECategory` enum include "Magic: The Gathering", but the briefing does not confirm it. Does the product cover only sports, or games too?
-2. **Table tennis rules:** points per game, games per match (best of 3/5/7), win by 2, service changes; store point-by-point history or only the result.
-3. **Competition formats:** which come first (round robin, knockout, groups + knockout, the current "queue ranking"); doubles.
-4. **Ranking criteria:** wins, point balance, placement points, Elo; tie-breakers; scope (competition, club, global).
-5. **Location and privacy:** precision of player location, consent, option to stay hidden.
-6. **Club vs. venue:** are they different entities? Do clubs have admins and members with roles?
-7. **Identity:** authentication provider and the relationship between user and `Players`.
+All questions raised in this survey were answered on 2026-12-14. Answers live in
+[product-decisions.md](product-decisions.md); behavior in [spec-main-workflow.md](spec-main-workflow.md);
+deferred items in [future-feature.md](future-feature.md).
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Second sport | Table tennis only at launch; Magic: The Gathering out of scope. |
+| 2 | Table tennis rules | Games to 11, win by 2; organizer always picks best of 3, 5 or 7. Result entered as each game's score at the end; point-by-point is a future feature. |
+| 3 | Competition formats | Groups + knockout and Real-Time Ranking session; singles only (doubles later). |
+| 4 | Ranking criteria | Elo (1500, K 32 → 16 after 20 matches); two rankings per sport: competition and general. |
+| 5 | Location and privacy | Player location opt-in and approximate; club location by address + adjustable pin. |
+| 6 | Club vs. venue, roles | Club roles: owner, admin/organizer, member. Any user can create a club. |
+| 7 | Identity | Email and password; one account = one player. |
+
+### Behavior that differs from the decisions
+
+The current code works, but these points diverge from the spec and will change:
+
+- **Queue return:** both players go to the end, player one before player two, ignoring the winner.
+  Spec: winner ahead of loser (R23).
+- **Pairing:** the first player faces whoever played them least. Spec: the next player in the queue,
+  never the opponent just played (R21).
+- **Standings:** sorted by wins only. Spec: wins → win percentage → games balance (R26).
+- **Confirmation, disputes, walkover, visitor payment, no-show skip:** do not exist yet.

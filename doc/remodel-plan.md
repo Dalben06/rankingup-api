@@ -1,6 +1,9 @@
 # Rank Up — Remodel Plan
 
-Decisions made on 2026-12-14:
+Decisions made on 2026-12-14. Product behavior is now defined in
+[spec-main-workflow.md](spec-main-workflow.md); the phases below predate it and will be re-planned in
+the technical plan (e.g. live point recording became a future feature, authentication is needed for
+the MVP).
 
 - **Approach:** evolve incrementally. The system keeps running at every step; current API contracts only change when needed and explicitly.
 - **Persistence:** keep Dapper + hand-written SQL (PostgreSQL), following the conventions in [AGENTS.md](../AGENTS.md).
@@ -42,13 +45,17 @@ Context: [briefing](briefing.md) · [current state](current-state.md)
 
 Nothing in this phase touches clubs, players or the ranking queue.
 
-### Phase 1 open questions
+### Phase 1 questions — answered (2026-12-14)
 
-These will not be assumed; values in parentheses are only the official reference rule, to be confirmed.
+1. **Format:** 11 points, win by 2; no default — the organizer always picks best of 3, 5 or 7.
+2. **History:** each game's score, entered at the end of the match. Point-by-point is a future feature
+   and must feed the same per-game list. Per-game scores are mandatory in competitions.
+3. **Standalone matches:** yes, friendlies; they count in the general ranking only.
+4. **Service and side changes:** not at launch.
+5. **`TeamOneGamePoints` / `TeamTwoGamePoints`:** always **games won** (contract kept); the new
+   optional per-game list, when present, computes them.
+6. **Doubles:** not in the MVP.
 
-1. Default table tennis format: points per game (11), minimum lead (2), best of how many games (3, 5 or 7).
-2. Store point-by-point history (enables undo and statistics) or only each game's score?
-3. Are standalone matches, outside any event, in scope?
-4. Do service tracking and side changes belong in phase 1?
-5. Does `TeamOneGamePoints` currently mean games won or points?
-6. Doubles: `TournamentTeam` currently points to a single player. Is doubles needed in phase 1?
+The proposal above assumed point-by-point scoring (`IScoringRules` receiving the side that scored).
+With per-game entry, the rules validate a list of game scores instead; to be revised in the technical
+plan.
