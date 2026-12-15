@@ -44,8 +44,13 @@ see; it does not prescribe how it is built.
   - *Screen shows:* "Sign in to continue".
 - **Given** a signed-in user
   **When** they switch the language between Portuguese and English
-  **Then** every screen and error message appears in the chosen language.
+  **Then** every screen and error message appears in the chosen language, and the app remembers the
+  choice on that device.
   - *Screen shows:* "Entre para continuar" in Portuguese, "Sign in to continue" in English.
+- **Given** a person who types a wrong password several times in a row
+  **When** they try again, even with the right password
+  **Then** sign-in is blocked for a while.
+  - *Screen shows:* "Too many attempts — try again later".
 
 ### R3 — Joining a club requires the club's approval
 
@@ -105,9 +110,11 @@ see; it does not prescribe how it is built.
   **Then** Carla never appears.
 - **Given** Carla turned it on
   **When** another player finds her
-  **Then** only an approximate distance or neighborhood is shown.
-  - *Screen shows:* "Carla — about 3 km away" or "Carla — Downtown". No exact pin, address or
-    coordinates.
+  **Then** only an approximate distance is shown, rounded to whole kilometers; Rank Up never keeps
+  her exact point, only an approximate one, so her position cannot be worked out by searching from
+  different places.
+  - *Screen shows:* "Carla — about 3 km away", or "Carla — less than 1 km away". No neighborhood,
+    pin, address or coordinates.
 
 ### R8 — Player discovery is discovery only
 
@@ -335,6 +342,10 @@ queue. When the organizer closes the session, each player's matches, wins and lo
   **Then** queue and tables update on all screens without reloading.
   - *You do:* open the session on a laptop and a phone; on the phone, join as Eva.
   - *Screen shows:* Eva appears in the laptop's queue within a few seconds.
+- **Given** a person who is not signed in, e.g. the club's TV
+  **When** they open the session page
+  **Then** they see the queue, tables and results updating live, and any action asks them to sign in.
+  - *Screen shows:* the live queue and tables; "Join queue" leads to "Sign in to continue".
 
 ### R26 — Closing the session shows the summary
 
@@ -420,16 +431,38 @@ queue. When the organizer closes the session, each player's matches, wins and lo
   **Then** 4 groups are formed with the top competition-rated players spread across groups as seeds.
   - *Screen shows:* "Group A: Ana (1650), …", "Group B: Felipe (1620), …" — the 4 highest-rated
     players each head a different group.
+- **Given** the seeds are placed
+  **When** the remaining players are drawn
+  **Then** they follow competition rating in snake order (A→D, then D→A, …); when the players do not
+  divide evenly, some groups get one extra player.
+  - *Screen shows:* the 5th to 8th rated players in groups D, C, B and A; with 18 players in groups
+    of 4, groups of 5, 5, 4 and 4.
 - **Given** a group where two players have the same wins
   **When** the group standings are shown
-  **Then** they are separated by their head-to-head result, then games balance, then points balance.
+  **Then** they are separated by their head-to-head result.
   - *Screen shows:* Ana above Bruno, both 2 wins, because Ana beat Bruno.
+- **Given** a group where three or more players have the same wins
+  **When** the group standings are shown
+  **Then** they are ordered by the matches among them only (ITTF): wins, then the ratio of games won
+  to lost, then the ratio of points won to lost.
+  - *Screen shows:* Ana, Bruno and Carla on 2 wins each, having beaten one another in a circle,
+    ordered by their games ratio in those three matches.
 - **Given** all group matches confirmed, with groups A–D and 2 qualifiers each
   **When** the organizer advances to the knockout
   **Then** the bracket uses standard crossing (1A×2B, 1B×2A, 1C×2D, 1D×2C), group winners are on
   opposite sides, and no first-round match is between players from the same group. The bracket runs
   until one champion remains.
   - *Screen shows:* "Quarterfinal: 1A Ana vs 2B Hugo", "1B Felipe vs 2A Bruno", … "Champion: Ana".
+- **Given** a number of qualifiers that is not a power of two, e.g. 3 groups × 2 = 6
+  **When** the organizer advances to the knockout
+  **Then** the best group winners get byes to the next round, ranked across groups by win
+  percentage, then games balance, then points balance (as percentages, since groups may differ in
+  size); still no first-round match between players from the same group.
+  - *Screen shows:* a bracket of 8 in which the two best group winners show "Bye".
+- **Given** a competition reaching the semifinals
+  **When** the organizer has turned on "Third-place match"
+  **Then** the two semifinal losers play for third place; when it is off, there is no such match.
+  - *Screen shows:* "Third place: Bruno vs Hugo" only when the option is on.
 - **Given** a disputed match that is not resolved
   **When** the organizer tries to generate the next phase that depends on it, or to close the
   competition
@@ -443,6 +476,9 @@ queue. When the organizer closes the session, each player's matches, wins and lo
   **Then** Ana wins 3-0 with every game 11-0, and neither rating changes.
   - *Screen shows:* "Ana 3–0 Bruno (W.O.)"; both ratings unchanged. A best-of-3 walkover shows 2–0,
     a best-of-7 shows 4–0.
+- **Given** a walkover
+  **Then** it appears in both players' match history marked "W.O.", but does not count toward the
+  20 matches that end a rating's provisional period.
 
 ---
 
@@ -468,6 +504,9 @@ queue. When the organizer closes the session, each player's matches, wins and lo
   **Then** the winner gains 8 and the loser loses 8.
 - **Given** the same situation but both still within their first 20 matches
   **Then** the winner gains 16 and the loser loses 16.
+- **Given** two players rated 1500, one still within the first 20 matches and the other past them
+  **When** the provisional player wins
+  **Then** each moves by their own factor: the winner gains 16 and the loser loses 8.
 - **Given** a match that is not confirmed or was discarded
   **Then** no rating changes.
 - **Given** Ana has 25 confirmed session matches and no competition matches

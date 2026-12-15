@@ -1,6 +1,7 @@
 # Rank Up — Product Decisions
 
-Collected in product interviews with the owner on 2026-12-14. Complements the [briefing](briefing.md);
+Collected in product interviews with the owner on 2026-12-14, completed the same day while planning the
+build ([plan-main-workflow.md](plan-main-workflow.md)). Complements the [briefing](briefing.md);
 items here override the "Open questions" in [current-state.md](current-state.md) when they conflict.
 Behavior is specified in [spec-main-workflow.md](spec-main-workflow.md).
 
@@ -23,7 +24,9 @@ Behavior is specified in [spec-main-workflow.md](spec-main-workflow.md).
 - **One account = one player profile.** Organizers are players too; visitors need an account.
 - API errors are returned as **codes**; the apps translate them into the user's language
   (replaces the current Portuguese messages — a one-time contract change).
-- Languages at launch: **Portuguese and English**. More languages are a future feature.
+- Languages at launch: **Portuguese and English**. More languages are a future feature. The chosen
+  language is **kept by the app on each device**, not in the account.
+- Repeated wrong passwords **block sign-in for a while** (protection against password guessing).
 
 ## Clubs and players
 
@@ -36,7 +39,9 @@ Behavior is specified in [spec-main-workflow.md](spec-main-workflow.md).
 - Club location: **address, converted to a map point that the club can adjust**.
 - Each club has **one currency and one time zone**; prices and times are shown in them.
 - Player discovery is **discovery only**: no challenges or chat; contact happens outside the app.
-- Player location is **opt-in and approximate** (distance/neighborhood, never the exact point).
+- Player location is **opt-in and approximate**: only the **distance, rounded to whole kilometers**, is
+  shown ("less than 1 km" below that); no neighborhood; the exact point is never kept, only an
+  approximate one, so a player's position cannot be worked out by searching from different places.
 
 ## Matches
 
@@ -48,7 +53,7 @@ Behavior is specified in [spec-main-workflow.md](spec-main-workflow.md).
 - Score storage: the current match score fields always mean **games won**. A new **optional list of
   per-game scores** is added; when present, games won are computed from it and validated against the
   rules. Future point-by-point scoring feeds the same per-game list.
-- Per-game scores are **mandatory in competitions** (needed for the ITTF points-balance tie-break) and
+- Per-game scores are **mandatory in competitions** (needed for the ITTF points-ratio tie-break) and
   optional in Real-Time Ranking sessions and friendlies.
 - A result entered by the **admin/organizer is final** (referee role). A result entered by a player
   needs **both players' confirmation**.
@@ -78,6 +83,8 @@ A session of matches organized by a club, in which participants of any level joi
 - No-show: the organizer **skips** the player, who goes to the end of the queue. A **second no-show
   removes** the player from the session; to play again they must join again.
 - Calling: **automatic or manual, chosen by the club per session**.
+- Viewing a session (queue, tables, results, live) is **public**, e.g. on the club's TV; every action
+  needs sign-in.
 - Closing: summary of matches, wins and losses per player, sorted by **wins → win percentage →
   games balance**. A session **cannot be closed while a dispute is unresolved**.
 
@@ -87,16 +94,23 @@ A session of matches organized by a club, in which participants of any level joi
 - Launch formats: **groups + knockout** and the **Real-Time Ranking** session.
 - Singles only at launch; **doubles later**.
 - Groups + knockout: the **organizer sets group size and number of qualifiers**; seeding by
-  **competition rating**; group tie-breaks follow **ITTF** (head-to-head, then games balance, then
-  points balance).
+  **competition rating**: the top-rated players head the groups and the rest are placed in **snake
+  order**; when players do not divide evenly, **some groups get one extra player**.
+- Group tie-breaks follow **ITTF**: two players tied → **head-to-head**; three or more tied → only the
+  matches among them count: **wins, then games ratio, then points ratio** (won ÷ lost).
 - Knockout bracket: **standard crossing** (1A×2B, 1B×2A, …), group winners on opposite sides;
   players from the **same group never meet in the first knockout round**.
+- When qualifiers are not a power of two, the **best group winners get byes**, ranked across groups by
+  win percentage, then games balance, then points balance (as percentages, since groups may differ in
+  size).
+- **Third-place match:** the organizer chooses whether it is played.
 - Registration: the organizer sets **opening and closing dates** and an **optional limit of places**.
   When full, players join a **waiting list** that moves up automatically when someone withdraws.
   Withdrawal is free until registration closes; after that it is a **walkover**. Refunds are handled
   offline by the club.
 - **Walkover:** the absent player loses by all the games needed, 11-0 each (best of 3 = 2-0, best of 5
-  = 3-0, best of 7 = 4-0). A walkover **does not change ratings**.
+  = 3-0, best of 7 = 4-0). A walkover **does not change ratings**; it shows in both players' history as
+  W.O. but **does not count** toward the 20 provisional matches.
 - An **unresolved dispute** blocks generating the next phase that depends on it and closing the
   competition.
 - Categories (age, gender, level): **later**.
@@ -105,6 +119,8 @@ A session of matches organized by a club, in which participants of any level joi
 
 - **Elo**, updated per confirmed match: initial rating **1500**, **K = 32** for the first **20**
   matches (provisional), **K = 16** after. The provisional count is **separate for each ranking**.
+- Each player moves with **their own K**: when a provisional player beats an established one at equal
+  ratings, the winner gains 16 and the loser loses 8 (not zero-sum).
 - **Two rankings per sport:**
   - **Competition ranking:** competition matches only.
   - **General ranking:** competitions, Real-Time Ranking sessions and friendlies.
