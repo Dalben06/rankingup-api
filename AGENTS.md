@@ -18,7 +18,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Formatting is checked with `dotnet format RankingUp.sln --verify-no-changes`; run `dotnet format RankingUp.sln` to fix.
 - CI (`.github/workflows/ci.yml`) runs on every pull request and on `main`: restore with NuGet Audit (high/critical advisories fail), Release build, tests, format check and a `linux/amd64` Docker build. There is no pre-commit hook.
 - Run one test project with `dotnet test Test/<Project>/<Project>.csproj`: `RankingUp.Domain.Tests`, `RankingUp.Architecture.Tests` (NetArchTest rules) or `RankingUp.Integration.Tests` (needs Docker: Testcontainers starts PostgreSQL 17 from `Scripts/*.sql`).
-- Focus MSTest runs with `--filter "FullyQualifiedName~<namespace-or-class>"`; the clock tests (`Time/`, with a hand-written `FakeTimeProvider`) are in `RankingUp.Domain.Tests`, the `ClubDetailViewModel` validation tests in `RankingUp.Integration.Tests`.
+- Focus MSTest runs with `--filter "FullyQualifiedName~<namespace-or-class>"`. The session clock tests (`Time/`, with a hand-written `FakeTimeProvider`) are in `RankingUp.Domain.Tests`; the layer and naming rules in `RankingUp.Architecture.Tests`; the seeded-database, `ClubDetailViewModel` validation and `QueueTaskEvent` tests in `RankingUp.Integration.Tests`.
 
 ## Runtime configuration
 
@@ -49,7 +49,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Treat existing names such as `UUId`, `GetInicialData`, `Notificacoes`, `ItensPerPage`, `TornamentId`, and SignalR event `joinned` as compatibility-sensitive; do not silently correct them.
 - User-facing validation and business messages are predominantly Portuguese; match the surrounding contract.
 - Do not catch exceptions to return their message. `Setup/GlobalExceptionHandler.cs` turns a `BusinessRuleException` (client-facing rule failure) into 400 with its message and any other exception into 500 with a generic message and no internal details.
-- Nullable settings and namespace style are inconsistent across projects. Match the touched project and keep normalization out of unrelated changes.
+- Nullable reference types are on in every project (`Directory.Build.props`) and the build has zero warnings; keep it that way. Namespace style is mixed (block-scoped in most of `Source`, file-scoped in `Test`): match the touched file and keep normalization out of unrelated changes.
 - Never read `DateTime.Now`/`DateTime.UtcNow`: inject `TimeProvider` (registered as `TimeProvider.System`) and pass the UTC instant into domain methods and events. `DapperRepository` stamps `CreateDate`, `UpdateDate` and `DeleteDate` on insert, update and delete; tests use `FakeTimeProvider`.
 - MediatR 12.x is deliberately pinned; do not upgrade it incidentally.
 - Build the API image from the repository root with `docker build -f Source/RankingUp.Api/Dockerfile -t rankingup-back .`. The image listens on port 8080 and runs as the non-root `app` user (UID 1654). The Dockerfile copies every `.csproj` before restoring so source-only changes reuse the restore layer: a new or moved project must be added to that list. CI publishes `linux/amd64` only.
