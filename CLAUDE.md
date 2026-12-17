@@ -45,7 +45,7 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
 ## Architecture
 
 - .NET 10, ASP.NET Core controllers, Dapper, AutoMapper 12 and MediatR 12 (pinned, do not upgrade).
-- Slices Club, Player, Sport and Tournament, each with Domain, Application and Data; shared base in `RankingUp.Domain`, `RankingUp.Application` and `RankingUp.Infrastructure` (slices move in at steps 2.2–2.5).
+- Clubs, Players and Sports live in `RankingUp.Domain`, `RankingUp.Application` and `RankingUp.Infrastructure`, one folder per context; the Tournament slice (Domain, Application, Data) still has its own projects and moves in at step 2.5.
 - Flow: controller → application service → repository interface (Domain) → Dapper repository (Data).
 - SQL and Dapper multi-mapping live only in Data projects.
 - DI registration in `Setup/DependencyInjection.cs`; mappings in `Setup/AutoMapperConfig.cs`.
