@@ -119,7 +119,7 @@ namespace RankingUp.Domain.Matches
         {
             if (tour is null)
             {
-                this.AddNotification("Campeonato/Ranking invalido!");
+                this.AddNotification("match.session_not_found", "Campeonato/Ranking invalido!");
                 return;
             }
 
@@ -131,7 +131,7 @@ namespace RankingUp.Domain.Matches
         {
             if (Team is null)
             {
-                this.AddNotification("Time 1 invalido!");
+                this.AddNotification("match.team_one_not_found", "Time 1 invalido!");
                 return;
             }
 
@@ -143,7 +143,7 @@ namespace RankingUp.Domain.Matches
         {
             if (Team is null)
             {
-                this.AddNotification("Time 2 invalido!");
+                this.AddNotification("match.team_two_not_found", "Time 2 invalido!");
                 return;
             }
 
@@ -160,7 +160,7 @@ namespace RankingUp.Domain.Matches
         public override void Validate()
         {
             if (this.IsFinished && this.TeamOneGamePoints == this.TeamTwoGamePoints)
-                this.AddNotification("Não pode finalizar um Jogo com a mesma pontuação os dois times");
+                this.AddNotification("match.finished_with_tied_score", "Não pode finalizar um Jogo com a mesma pontuação os dois times");
         }
 
 

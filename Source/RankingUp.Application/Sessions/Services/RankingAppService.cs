@@ -136,10 +136,10 @@ namespace RankingUp.Application.Sessions.Services
                 throw new BusinessRuleException("Ranking não encontrado!");
 
             if (orig.IsFinish)
-                noticable.AddNotification("Ranking já foi finalizado!");
+                noticable.AddNotification("session.already_finished", "Ranking já foi finalizado!");
 
             if (!orig.IsActive)
-                noticable.AddNotification("Ranking está inativo!");
+                noticable.AddNotification("session.inactive", "Ranking está inativo!");
 
             orig.StartEvent(UseId, _timeProvider.GetUtcNow().UtcDateTime);
             if (noticable.Valid)
@@ -213,7 +213,7 @@ namespace RankingUp.Application.Sessions.Services
 
             var GamePending = await _matchRepository.GetGameNotFinishTournamentId(orig.UUId);
             if (GamePending is not null && GamePending.Any())
-                noticable.AddNotification("Não é possivel finalizar um ranking com partidas em andamento!");
+                noticable.AddNotification("session.matches_in_progress", "Não é possivel finalizar um ranking com partidas em andamento!");
 
             orig.Disable(UseId);
             if (noticable.Valid)

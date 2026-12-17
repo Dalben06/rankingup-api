@@ -47,7 +47,7 @@ namespace RankingUp.Domain.Sessions
         public void SetTournament(RankingSession? tour)
         {
             if (tour is null)
-                this.AddNotification("Torneio não encontrado!");
+                this.AddNotification("session.not_found", "Torneio não encontrado!");
 
             this.Tournament = tour;
             this.TournamentId = tour?.Id ?? 0;
@@ -56,7 +56,7 @@ namespace RankingUp.Domain.Sessions
         public void SetTeam(Player? players)
         {
             if (players is null)
-                this.AddNotification("Jogador não encontrado!");
+                this.AddNotification("player.not_found", "Jogador não encontrado!");
 
             this.Player = players;
             this.TeamId = players?.Id ?? 0;

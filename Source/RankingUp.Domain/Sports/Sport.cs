@@ -4,7 +4,7 @@ using RankingUp.Domain.Common;
 namespace RankingUp.Domain.Sports
 {
     [Table("Sports")]
-    public class Sport : BaseEntity
+    public class Sport : Entity
     {
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;

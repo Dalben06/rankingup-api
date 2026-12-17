@@ -85,19 +85,19 @@ namespace RankingUp.Application.Sessions.Services
             noticable.AddNotifications(game.Notifications);
 
             if (game.Tournament?.IsFinish ?? false)
-                noticable.AddNotification("O Ranking já foi finalizado");
+                noticable.AddNotification("session.already_finished", "O Ranking já foi finalizado");
 
             if (teamOne is not null && teamTwo is not null && teamOne.Id == teamTwo.Id)
-                noticable.AddNotification("Os times da partida devem ser diferentes");
+                noticable.AddNotification("match.same_team_on_both_sides", "Os times da partida devem ser diferentes");
 
             if (ranking is not null && (teamOne?.TournamentId != ranking.Id || teamTwo?.TournamentId != ranking.Id))
-                noticable.AddNotification("Os times devem pertencer ao Ranking informado");
+                noticable.AddNotification("match.team_not_in_session", "Os times devem pertencer ao Ranking informado");
 
             if (game.Tournament is not null)
             {
                 var gamePlaying = await _matchRepository.GetGameNotFinishTournamentId(game.Tournament.UUId);
                 if (gamePlaying is not null && gamePlaying.Count() >= game.Tournament.MatchSameTime)
-                    noticable.AddNotification("O numero maximo de jogos ao mesmo tempo foi atingido");
+                    noticable.AddNotification("session.simultaneous_matches_limit_reached", "O numero maximo de jogos ao mesmo tempo foi atingido");
             }
 
             if (noticable.Valid)
@@ -127,7 +127,7 @@ namespace RankingUp.Application.Sessions.Services
             var playersInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(TournamentId)).ToList();
             if (playersInQueue.Count <= 1)
             {
-                noticable.AddNotification("Não há jogadores suficientes na Fila");
+                noticable.AddNotification("session.not_enough_players_in_queue", "Não há jogadores suficientes na Fila");
                 return new RequestResponse<RankingGameDetailViewModel>(noticable);
             }
 
@@ -160,18 +160,18 @@ namespace RankingUp.Application.Sessions.Services
             noticable.AddNotifications(game.Notifications);
 
             if (game.Tournament?.IsFinish ?? false)
-                noticable.AddNotification("O Ranking já foi finalizado");
+                noticable.AddNotification("session.already_finished", "O Ranking já foi finalizado");
 
             if (team2 is null || team1.Id == team2.Id)
-                noticable.AddNotification("Não há times diferentes suficientes na Fila");
+                noticable.AddNotification("session.not_enough_distinct_players_in_queue", "Não há times diferentes suficientes na Fila");
 
             if (ranking is not null && (team1.TournamentId != ranking.Id || team2?.TournamentId != ranking.Id))
-                noticable.AddNotification("Os times devem pertencer ao Ranking informado");
+                noticable.AddNotification("match.team_not_in_session", "Os times devem pertencer ao Ranking informado");
 
             if (game.Tournament is not null)
             {
                 if (gamesPlaying is not null && gamesPlaying.Count() >= game.Tournament.MatchSameTime)
-                    noticable.AddNotification("O numero maximo de jogos ao mesmo tempo foi atingido");
+                    noticable.AddNotification("session.simultaneous_matches_limit_reached", "O numero maximo de jogos ao mesmo tempo foi atingido");
             }
 
             if (noticable.Valid)
@@ -212,7 +212,7 @@ namespace RankingUp.Application.Sessions.Services
             noticable.AddNotifications(game.Notifications);
 
             if (game.Tournament?.IsFinish ?? false)
-                noticable.AddNotification("O Ranking já foi finalizado");
+                noticable.AddNotification("session.already_finished", "O Ranking já foi finalizado");
 
             if (noticable.Valid)
             {

@@ -13,12 +13,6 @@ namespace RankingUp.Application.Common.Responses
             Notificacoes = notificacoes;
         }
 
-        public RequestResponse(string Notificacao)
-        {
-            Notificacoes = new Notifiable();
-            this.Notificacoes.AddNotification(Notificacao);
-        }
-
         public RequestResponse(Notifiable Notificacoes)
         {
             this.Notificacoes = Notificacoes;

@@ -1,22 +1,19 @@
-﻿using Dapper.Contrib.Extensions;
+using Dapper.Contrib.Extensions;
 using System.Text.Json.Serialization;
 
 namespace RankingUp.Domain.Common
 {
+    /// <summary>Collects the <see cref="Notification"/>s of a validation; valid while it has none.</summary>
     public class Notifiable
     {
-        public Notifiable()
-        {
-            _notifications = new List<string>();
-        }
-        [JsonIgnore]
-        private List<string> _notifications;
+        private readonly List<Notification> _notifications = [];
+
         [Computed]
         [JsonIgnore]
-        public IList<string> Notifications => this._notifications;
+        public IReadOnlyList<Notification> Notifications => _notifications;
         [Computed]
         [JsonIgnore]
-        public bool HasNotifications => _notifications?.Any() ?? false;
+        public bool HasNotifications => _notifications.Count > 0;
         [Computed]
         [JsonIgnore]
         public bool Invalid => HasNotifications;
@@ -24,45 +21,19 @@ namespace RankingUp.Domain.Common
         [JsonIgnore]
         public bool Valid => !HasNotifications;
 
-        public void AddNotification(string message)
+        public void AddNotification(string code, string message)
         {
-            _notifications.Add(message);
-        }
-        public void AddNotification(string key, string message)
-        {
-            if (!message.StartsWith(key))
-                _notifications.Add($"{key} {message}");
-            else
-                _notifications.Add(message);
+            _notifications.Add(new Notification(code, message));
         }
 
-        public void AddNotifications(IList<string> notifications)
+        public void AddNotification(string code, string message, IReadOnlyDictionary<string, object> args)
         {
-            if (notifications?.Any() ?? false)
-                _notifications.AddRange(notifications);
+            _notifications.Add(new Notification(code, message, args));
         }
 
-        public void AddNotifications(ICollection<string> notifications)
+        public void AddNotifications(IEnumerable<Notification> notifications)
         {
-            if (notifications?.Any() ?? false)
-                _notifications.AddRange(notifications);
-        }
-
-        public void AddNotifications(INotifiable item)
-        {
-            if (item?.HasNotifications ?? false)
-                AddNotifications(item.Notifications);
-        }
-
-        public void AddNotifications(params INotifiable[] items)
-        {
-            foreach (var item in items)
-                AddNotifications(item);
-        }
-
-        public bool Includes(string notification)
-        {
-            return _notifications.Contains(notification);
+            _notifications.AddRange(notifications);
         }
     }
 }

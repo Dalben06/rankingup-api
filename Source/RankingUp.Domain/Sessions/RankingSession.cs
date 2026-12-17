@@ -192,13 +192,15 @@ namespace RankingUp.Domain.Sessions
 
         public override void Validate()
         {
-            if (string.IsNullOrEmpty(Address) || Address.Length > 100) this.AddNotification("O endereço é obrigatorio e deve ter menos de 100 caracteres");
-            if (string.IsNullOrEmpty(AddressNumber) || AddressNumber.Length > 10) this.AddNotification("O numero do endereço é obrigatorio e deve ter menos de 10 caracteres");
-            if (string.IsNullOrEmpty(State) || State.Length > 50) this.AddNotification("O estado é obrigatorio e deve ter menos de 100 caracteres");
-            if (string.IsNullOrEmpty(Country) || Country.Length > 50) this.AddNotification("O Pais é obrigatorio e deve ter menos de 50 caracteres");
-            if (string.IsNullOrEmpty(Phone) || Phone.Length > 50) this.AddNotification("O telefone é obrigatorio e deve ter menos de 50 caracteres");
-            if (string.IsNullOrEmpty(PostalCode) || PostalCode.Length > 30) this.AddNotification("O codigo postal é obrigatorio e deve ter menos de 30 caracteres");
+            if (string.IsNullOrEmpty(Address) || Address.Length > 100) this.AddNotification("session.address_invalid", "O endereço é obrigatorio e deve ter menos de 100 caracteres", MaxLength(100));
+            if (string.IsNullOrEmpty(AddressNumber) || AddressNumber.Length > 10) this.AddNotification("session.address_number_invalid", "O numero do endereço é obrigatorio e deve ter menos de 10 caracteres", MaxLength(10));
+            if (string.IsNullOrEmpty(State) || State.Length > 50) this.AddNotification("session.state_invalid", "O estado é obrigatorio e deve ter menos de 100 caracteres", MaxLength(50));
+            if (string.IsNullOrEmpty(Country) || Country.Length > 50) this.AddNotification("session.country_invalid", "O Pais é obrigatorio e deve ter menos de 50 caracteres", MaxLength(50));
+            if (string.IsNullOrEmpty(Phone) || Phone.Length > 50) this.AddNotification("session.phone_invalid", "O telefone é obrigatorio e deve ter menos de 50 caracteres", MaxLength(50));
+            if (string.IsNullOrEmpty(PostalCode) || PostalCode.Length > 30) this.AddNotification("session.postal_code_invalid", "O codigo postal é obrigatorio e deve ter menos de 30 caracteres", MaxLength(30));
 
         }
+
+        private static Dictionary<string, object> MaxLength(int max) => new() { ["max"] = max };
     }
 }

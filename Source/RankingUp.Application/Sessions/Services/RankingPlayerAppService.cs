@@ -77,18 +77,18 @@ namespace RankingUp.Application.Sessions.Services
             team.Validate();
             noticable.AddNotifications(team.Notifications);
             if (team.Tournament?.IsFinish ?? false)
-                noticable.AddNotification("O Ranking já foi finalizado");
+                noticable.AddNotification("session.already_finished", "O Ranking já foi finalizado");
 
             if (team.Tournament is not null && team.Tournament.OnlyClubMembers)
             {
                 var playersClub = await _playerClubsRepository.GetPlayerAndClubId(team.Tournament.ClubId, team.TeamId);
                 if (playersClub is null)
-                    noticable.AddNotification("Esse Ranking somente permite jogadores associados ao clube");
+                    noticable.AddNotification("session.club_members_only", "Esse Ranking somente permite jogadores associados ao clube");
             }
 
             var playerInRanking = await _participantRepository.GetAllByTournament(model.TournamentUUId);
             if (playerInRanking.Any(x => x.Player!.UUId == model.PlayerUUId))
-                noticable.AddNotification("Jogador já cadastro no Ranking");
+                noticable.AddNotification("session.player_already_joined", "Jogador já cadastro no Ranking");
 
 
             if (noticable.Valid)
@@ -112,7 +112,7 @@ namespace RankingUp.Application.Sessions.Services
 
             var playerIsPlaying = await _matchRepository.GetGameNotFinishByTeamAndTournamentId(orig.Tournament!.UUId, orig.UUId);
             if (playerIsPlaying is not null)
-                noticable.AddNotification("Não pode remover um jogador em uma partida em andamento!");
+                noticable.AddNotification("session.player_in_match_in_progress", "Não pode remover um jogador em uma partida em andamento!");
 
             var playerInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(orig.Tournament.UUId))
                 .FirstOrDefault(player => player.Team!.UUId == orig.UUId);
