@@ -17,6 +17,7 @@ namespace RankingUp.Integration.Tests.Persistence;
 public class SeededDatabaseTests
 {
     private const string Baseline = "RankingUp.Infrastructure.Persistence.Migrations.Scripts.0001_baseline.sql";
+    private const string Users = "RankingUp.Infrastructure.Persistence.Migrations.Scripts.0002_users.sql";
     private const string DemoData = "RankingUp.Infrastructure.Persistence.Migrations.Seed.0001_demo_data.sql";
 
     private static readonly PostgreSqlContainer Database = PostgresContainer.Create();
@@ -35,8 +36,8 @@ public class SeededDatabaseTests
     [TestMethod]
     public async Task Migrations_are_recorded_in_schemaversions()
     {
-        CollectionAssert.AreEqual(new[] { Baseline, DemoData }, _firstRun.ToArray());
-        CollectionAssert.AreEqual(new[] { Baseline, DemoData }, (await AppliedScripts()).ToArray());
+        CollectionAssert.AreEqual(new[] { Baseline, Users, DemoData }, _firstRun.ToArray());
+        CollectionAssert.AreEqual(new[] { Baseline, Users, DemoData }, (await AppliedScripts()).ToArray());
     }
 
     [TestMethod]
