@@ -1,0 +1,29 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Turned on per context during the move to four projects (plan phase 2). -->
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <!-- No vulnerable package with high or critical severity (tech plan decision 19). -->
+  <PropertyGroup>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>high</NuGetAuditLevel>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1903;NU1904</WarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- System.Security.Cryptography.Pkcs 9.0.13, brought only by Microsoft.Data.SqlClient.
+         Remove at plan step 1.6, which removes that package. -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-846f-f764-76mx" />
+    <!-- AutoMapper 12.0.1, pinned because newer versions are commercial (tech plan decision 6).
+         Remove at plan step 2.5, which removes AutoMapper. -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-6vhm-j9h7-f9gh" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-gpwp-5797-mjff" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rvv3-g6hj-g44x" />
+  </ItemGroup>
+
+</Project>
