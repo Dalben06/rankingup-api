@@ -262,14 +262,48 @@ Every step below also needs:
   linux/amd64` exit 0 (2026-12-17, #46).
 
 ### 2.5 Move Tournament as Sessions + Matches
-- [ ] The old Tournament projects and `RankingUp.Background.Service` are gone from `RankingUp.sln`.
-- [ ] `grep -rn AutoMapper` in the Sessions and Matches contexts is empty.
-- [ ] Zero nullable warnings in the moved code.
-- [ ] Smoke passes with identical responses (JSON diff before/after).
-- [ ] `RankingUp.sln` has 4 source projects + 3 test projects.
-- [ ] No AutoMapper package remains.
-- [ ] The three AutoMapper `NuGetAuditSuppress` entries are removed from `Directory.Build.props` and
+- [x] The old Tournament projects and `RankingUp.Background.Service` are gone from `RankingUp.sln`.
+  Evidence: `grep -c "Tournament\|Background" RankingUp.sln` → 0; `Source/RankingUp.Tournament.*` and
+  `Source/RankingUp.Background.Service` deleted. Code now in `Domain/Sessions`, `Domain/Matches`, `Application/Sessions`,
+  `Application/Matches`, `Infrastructure/Persistence/Sessions`, `Infrastructure/Persistence/Matches`; the hosted queue in
+  `Infrastructure/Messaging` (its `QueueTaskEvent` in `Application/Common/Messaging`, because the application services
+  enqueue and may not reference Infrastructure); `RankingHub` in `Api/Hubs`, reached from the handler through
+  `ISessionLiveUpdates` (new rule `Application_does_not_depend_on_aspnetcore` fails on a probe type using SignalR, then
+  passes once removed). Renamed with `[Table]` kept: `Tournaments` → `RankingSession`, `TournamentTeam` →
+  `SessionParticipant` (`TournamentTeams`), `RankingQueue` → `SessionQueueEntry` (`RankingQueues`), `TournamentGame` →
+  `Match` (`TournamentGames`), `RankingTeam` → `SessionStanding`, `RankingTeamDomainService` →
+  `SessionStandingsService`, and their repositories; application services, view models, `TournamentFilter`,
+  `RankingUpdateSignalr` and `SignalrRankingEventType` keep their names (2026-12-17, #PR).
+- [x] `grep -rn AutoMapper` in the Sessions and Matches contexts is empty.
+  Evidence: `grep -rn AutoMapper Source` → exit 1 (no match); mapping in `Application/Sessions/Mappings/SessionMappings.cs`
+  and `Application/Matches/Mappings/MatchMappings.cs`; `Setup/AutoMapperConfig.cs` deleted (2026-12-17, #PR).
+- [x] Zero nullable warnings in the moved code.
+  Evidence: `dotnet build RankingUp.sln -c Release --no-incremental` → 0 warnings, 0 errors; `dotnet format
+  --verify-no-changes` exit 0; `dotnet test` → Domain.Tests 2/2, Architecture.Tests 5/5, Integration.Tests 19/19
+  (2026-12-17, #PR).
+- [x] Smoke passes with identical responses (JSON diff before/after).
+  Evidence: on a fresh `docker compose down -v && up --build --wait`, `main` and this branch return identical JSON and
+  status codes (`diff -r` empty) for `swagger.json` and 88 calls covering every `/api/Ranking` and `/api/RankingHub` route:
+  reads on empty and unknown ids, `CreateRanking` (club info, own info, invalid, missing address, unknown club),
+  `GetByFilter` (distance, dates, pages, finished), `UpdateRanking` (hours unchanged, own info, unknown, invalid),
+  `StartRanking`/`FinishRanking`, `AddPlayer`/`AddPlayerQuickly`/`RemovePlayer` (new, duplicate, unknown, playing),
+  `CreateGame`/`CreateGameUsingQueue` (limits, same team, unknown), `UpdateGame` (partial, tie, final, unknown), standings,
+  `Delete`, `Notify`, on a manual and an automatic-queue ranking. The 21 SignalR messages received by a long-polling client
+  joined to each ranking (`joinned`, and `rankingUpdate` with `PlayerAdded`, `PlayerRemoved`, `GameCreated`, `GameUpdated`,
+  `GameFinished`, `RankingTable`, `RankingStarted`, `RankingFinished`) are identical too. UUIDs, today's timestamps and
+  trace ids normalized; two runs on `main` are identical. `smoke_local.sh` → "smoke OK"; `id -u` in the API container →
+  1654; `docker buildx build --platform linux/amd64` exit 0, image `amd64` with entrypoint `RankingUp.Api.dll`
+  (2026-12-17, #PR).
+- [x] `RankingUp.sln` has 4 source projects + 3 test projects.
+  Evidence: `dotnet sln list` → `RankingUp.Api`, `RankingUp.Application`, `RankingUp.Domain`, `RankingUp.Infrastructure`,
+  `RankingUp.Architecture.Tests`, `RankingUp.Domain.Tests`, `RankingUp.Integration.Tests` (2026-12-17, #PR).
+- [x] No AutoMapper package remains.
+  Evidence: both `AutoMapper` entries gone from `Directory.Packages.props`; `dotnet list RankingUp.sln package
+  --include-transitive | grep -ci automapper` → 0; its Dependabot `ignore` entry removed (2026-12-17, #PR).
+- [x] The three AutoMapper `NuGetAuditSuppress` entries are removed from `Directory.Build.props` and
   restore still passes.
+  Evidence: `grep -c NuGetAuditSuppress Directory.Build.props` → 0; `dotnet restore RankingUp.sln --force` with NuGet
+  Audit passes (2026-12-17, #PR).
 
 ### 2.6 Docs after the consolidation
 - [ ] Every path and command in `CLAUDE.md`, `AGENTS.md`, `README.md` and `current-state.md` exists and
