@@ -2,6 +2,7 @@
 
 Platform for organizing matches, competitions and sports communities, connecting players, clubs and events.
 Full briefing: `doc/briefing.md` · Current state: `doc/current-state.md` · Build plan: `doc/plan-main-workflow.md` ·
+Checklist: `doc/checklist.md` ·
 Product decisions: `doc/product-decisions.md` · Tech decisions: `doc/tech-plan.md` · Spec: `doc/spec-main-workflow.md` ·
 Future features: `doc/future-feature.md`.
 
@@ -25,14 +26,16 @@ Future features: `doc/future-feature.md`.
 
 - Incremental evolution: the system runs at every step; do not break API contracts without an explicit decision.
 - Keep Dapper + hand-written SQL (PostgreSQL). Do not migrate to EF Core.
-- Follow `doc/plan-main-workflow.md` step by step: one small PR per step, each with its own "Done when" checks.
+- Follow `doc/plan-main-workflow.md` step by step: one small PR per step, each with its own "Done when" checks,
+  ticked with evidence in `doc/checklist.md` in the same PR.
 
 ## Commands
 
 ```bash
 dotnet restore RankingUp.sln
-dotnet build RankingUp.sln --no-restore          # only check step (no lint/CI)
+dotnet build RankingUp.sln --no-restore          # unused usings/variables fail the build (.editorconfig)
 dotnet test RankingUp.sln --no-build --no-restore
+dotnet format RankingUp.sln --verify-no-changes   # CI gate; run `dotnet format` to fix
 dotnet run --project Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj
 docker compose up                                # PostgreSQL 17 + API, seeded
 ```

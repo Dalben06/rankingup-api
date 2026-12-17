@@ -1,5 +1,8 @@
 # Repository Guide
 
+Work follows `doc/plan-main-workflow.md` step by step; each step's checks are ticked with evidence in
+`doc/checklist.md` in the same pull request.
+
 ## Toolchain and verification
 
 - Use the .NET 10 SDK selected by `global.json` (`10.0.0`, `latestMinor` roll-forward).
@@ -11,7 +14,9 @@ dotnet build RankingUp.sln --no-restore
 dotnet test RankingUp.sln --no-build --no-restore
 ```
 
-- `dotnet build` is the compile/type-check step; this repository has no configured lint, formatter, codegen, CI, or active pre-commit check.
+- `dotnet build` also enforces `.editorconfig`: unused usings and unused variables are build errors.
+- Formatting is checked with `dotnet format RankingUp.sln --verify-no-changes`; run `dotnet format RankingUp.sln` to fix.
+- CI (`.github/workflows/ci.yml`) runs on every pull request and on `main`: restore with NuGet Audit (high/critical advisories fail), Release build, tests, format check and a `linux/amd64` Docker build. There is no pre-commit hook.
 - Run the only test project with `dotnet test Test/RankingUp.Club.Application.Tests/RankingUp.Club.Application.Tests.csproj`.
 - Focus MSTest runs with `--filter "FullyQualifiedName~<namespace-or-class>"`; the current test project is only an empty scaffold and has no production `ProjectReference`.
 

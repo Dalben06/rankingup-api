@@ -1,6 +1,5 @@
 ﻿using Dapper.Contrib.Extensions;
 using RankingUp.Core.DataAnnotations;
-using System;
 
 namespace RankingUp.Core.Domain
 {

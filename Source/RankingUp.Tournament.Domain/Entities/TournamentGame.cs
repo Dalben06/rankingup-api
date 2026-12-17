@@ -6,7 +6,7 @@ namespace RankingUp.Tournament.Domain.Entities
     public class TournamentGame : AuditEntity
     {
 
-        public TournamentGame():base(0)
+        public TournamentGame() : base(0)
         {
 
         }
@@ -22,7 +22,7 @@ namespace RankingUp.Tournament.Domain.Entities
 
         // new Update/Finish game
         public TournamentGame(int teamOneGamePoints, int teamTwoGamePoints
-            , TournamentTeam teamOne, TournamentTeam teamTwo,Tournaments tour, int UserId, bool isFinished ): base(UserId)
+            , TournamentTeam teamOne, TournamentTeam teamTwo, Tournaments tour, int UserId, bool isFinished) : base(UserId)
         {
             TeamOneGamePoints = teamOneGamePoints;
             TeamTwoGamePoints = teamTwoGamePoints;
@@ -127,14 +127,14 @@ namespace RankingUp.Tournament.Domain.Entities
 
         public void SetTeamOne(TournamentTeam Team)
         {
-            if(Team == null)
+            if (Team == null)
             {
                 this.AddNotification("Time 1 invalido!");
                 return;
             }
 
-            TeamOneId= Team.Id;
-            TeamOne= Team;
+            TeamOneId = Team.Id;
+            TeamOne = Team;
         }
 
         public void SetTeamTwo(TournamentTeam Team)
@@ -162,7 +162,7 @@ namespace RankingUp.Tournament.Domain.Entities
                 this.AddNotification("Não pode finalizar um Jogo com a mesma pontuação os dois times");
         }
 
-       
+
 
     }
 }

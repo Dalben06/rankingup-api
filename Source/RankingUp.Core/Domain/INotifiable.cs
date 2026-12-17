@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace RankingUp.Core.Domain
+﻿namespace RankingUp.Core.Domain
 {
     public interface INotifiable
     {

@@ -1,8 +1,6 @@
-﻿using AutoMapper;
-using RankingUp.Club.Domain.Entities;
+﻿using RankingUp.Club.Domain.Entities;
 using RankingUp.Club.Domain.IRepositories;
 using RankingUp.Core.Data;
-using RankingUp.Core.Extensions;
 using RankingUp.Sport.Domain.Entities;
 
 namespace RankingUp.Club.Data.Repositories
@@ -31,12 +29,12 @@ namespace RankingUp.Club.Data.Repositories
 
              WHERE 1 = 1
              AND Clubs.IsDeleted = FALSE
-             ";          
+             ";
         }
 
-        public Task<Clubs> GetById(Guid Id) => this._baseRepository.GetByIdAsync<Clubs,Sports>(GetDefaultSql(),Id,SQLMap());
+        public Task<Clubs> GetById(Guid Id) => this._baseRepository.GetByIdAsync<Clubs, Sports>(GetDefaultSql(), Id, SQLMap());
         public Task<Clubs> GetById(int Id) => this._baseRepository.GetByIdAsync<Clubs, Sports>(GetDefaultSql(), Id, SQLMap());
-        public Task<IEnumerable<Clubs>> GetClubs(Guid[] Id) => this._baseRepository.GetAsync<Clubs, Sports>(GetDefaultSql() + " AND Clubs.UUId = ANY(@Id)", SQLMap(), new {Id});
+        public Task<IEnumerable<Clubs>> GetClubs(Guid[] Id) => this._baseRepository.GetAsync<Clubs, Sports>(GetDefaultSql() + " AND Clubs.UUId = ANY(@Id)", SQLMap(), new { Id });
         public Task<IEnumerable<Clubs>> GetAll() => this._baseRepository.GetAsync<Clubs, Sports>(GetDefaultSql(), SQLMap());
         public Task<Clubs> InsertAsync(Clubs club) => this._baseRepository.InsertAsync<Clubs>(club);
         public Task<bool> UpdateAsync(Clubs entity) => this._baseRepository.UpdateAsync<Clubs>(entity);
@@ -63,12 +61,12 @@ namespace RankingUp.Club.Data.Repositories
                   AND Clubs.UUId = @ClubId
                 ";
             return _baseRepository.GetAsync<Clubs, Sports>(SQL, SQLMap(), new { ClubId, SportId });
-        } 
+        }
 
-        private Func<Clubs,Sports, Clubs> SQLMap() 
+        private Func<Clubs, Sports, Clubs> SQLMap()
         {
             var dic = new Dictionary<long, Clubs>();
-            return ( Club, Sport) =>
+            return (Club, Sport) =>
             {
                 if (dic.TryGetValue(Club.Id, out Clubs existingClub))
                     Club = existingClub;
@@ -76,7 +74,7 @@ namespace RankingUp.Club.Data.Repositories
                     dic.Add(Club.Id, Club);
 
                 if (Club.Sports == null)
-                    Club.Sports = new List<Sports>();   
+                    Club.Sports = new List<Sports>();
 
                 if (Sport != null && !Club.Sports.Any(x => x.Id == Sport.Id))
                     Club.Sports.Add(Sport);
@@ -85,6 +83,6 @@ namespace RankingUp.Club.Data.Repositories
 
         }
 
-        
+
     }
 }

@@ -1,0 +1,420 @@
+# Rank Up — Build Checklist
+
+Tracks every check of the [build plan](plan-main-workflow.md) and every acceptance criterion of the
+[main workflow spec](spec-main-workflow.md). It is the single place to see what is done and how it was
+verified.
+
+## How to use
+
+- Tick an item (`- [x]`) only after its check actually ran and passed, in the same pull request that
+  made it pass.
+- Under a ticked item, add one evidence line: the command or test that proved it, its result, the date
+  and the pull request. Example: `Evidence: dotnet build → 0 errors; git status clean (2026-12-17, #14)`.
+- An item that can only be checked later (e.g. after merge) stays unticked with a `Pending:` line saying
+  when and how to check it.
+- Spec items are ticked when the named test exists and is green in CI. Test names carry the rule
+  (`R21_FirstWaitingPlayerFacesNextOne`), so `grep -rhoE 'R[0-9]+a?_' Test | sort -u` finds them.
+
+## Definition of done for every step
+
+Every step below also needs:
+1. The pull request's CI is green (from step 0.4 on).
+2. The step's own **Done when** checks pass.
+3. Until step 3.4, `./Scripts/smoke_local.sh` against `docker compose up` still passes. From 3.4 on,
+   the journeys replace it.
+
+---
+
+## Phase 0 — Safety net first
+
+### 0.0 Record the decisions taken while planning
+- [x] Every row of "Decisions taken while planning" is findable in `product-decisions.md`,
+  `spec-main-workflow.md` or `tech-plan.md`.
+  Evidence: one grep per row; 17 of 19 rows were recorded by #13; "Geocoding (R9)" and "Feature order"
+  were only in the plan and became tech-plan decisions 25 and 26 (2026-12-17, #14).
+- [x] Nothing in those docs contradicts the plan; `CLAUDE.md`, `AGENTS.md` and `README.md` point to the
+  plan and stop recommending `TransactionScope`.
+  Evidence: read through the docs (#13); `CLAUDE.md`/`AGENTS.md` mention `TransactionScope` only as
+  "do not add new uses" (2026-12-17, #14).
+
+### 0.1 Fix `.gitignore`
+- [x] After `dotnet build RankingUp.sln -c Release`, `git status` shows nothing new.
+  Evidence: build 0 errors; `git status --porcelain` lists only this PR's edits; 18/18 tests pass;
+  `docker compose up --build --wait` healthy and `smoke_local.sh` → "smoke OK" (2026-12-17, #14).
+
+### 0.2 `Directory.Build.props` + `Directory.Packages.props`
+- [x] `grep -rn 'Version=' Source Test --include=*.csproj` returns nothing.
+  Evidence: grep exit 1 (no match) (2026-12-17, #15).
+- [x] `dotnet list package` shows the same versions as before.
+  Evidence: `dotnet list package --include-transitive` before/after the props, 493 lines, identical. The
+  only change is the separate, owner-approved update of Swashbuckle.AspNetCore 10.1.7 → 10.3.1, which
+  fixes Microsoft.OpenApi 2.4.1 (GHSA-v5pm-xwqc-g5wc, high) (2026-12-17, #15).
+- [x] NuGet Audit turns high/critical advisories (`NU1903`, `NU1904`) into restore errors.
+  Evidence: removing one suppression makes `dotnet restore` fail with `error NU1903`. Suppressed until
+  the step that removes the package: Pkcs via Microsoft.Data.SqlClient (1.6), AutoMapper (2.5) (2026-12-17, #15).
+- [x] Build and tests pass.
+  Evidence: Release build 0 errors; 18/18 tests; `docker compose up --build --wait` healthy, smoke OK,
+  `/swagger/v1/swagger.json` 200 (2026-12-17, #15).
+
+### 0.3 Strict `.editorconfig`
+- [x] Build passes.
+  Evidence: Release build 0 warnings, 0 errors; 18/18 tests; `docker compose up --build --wait` healthy,
+  smoke OK (2026-12-17, #16).
+- [x] Adding an unused `using` to any file breaks `dotnet build`.
+  Evidence: `using System.Text;` added to `RankingUp.Core/Domain/BaseEntity.cs` → `error IDE0005`; file
+  restored (2026-12-17, #16).
+- [x] `dotnet format --verify-no-changes` exits 0.
+  Evidence: `dotnet format RankingUp.sln --verify-no-changes` → exit 0 (2026-12-17, #16).
+
+### 0.4 CI workflow (GitHub Actions)
+- [x] The pull request shows a green check (restore, Release build, tests, format, NuGet Audit,
+  `linux/amd64` Docker build).
+  Evidence: run 49997198780, both jobs green (2026-12-17, #17).
+- [x] A throwaway branch with a failing test shows red.
+  Evidence: draft PR #18 with `Throwaway_CiMustTurnRed` → "Build, test and format" failed (run
+  49997433605); PR closed and branch deleted (2026-12-17, #17).
+- [x] The Actions run takes a few minutes, not tens.
+  Evidence: jobs run in parallel; build/test/format 54 s, Docker 1 min 4 s (2026-12-17, #17).
+
+### 0.5 Dependabot
+- [ ] GitHub → Insights → Dependency graph → Dependabot lists NuGet, GitHub Actions and Docker.
+- [ ] The first run opens at most one grouped pull request per ecosystem.
+  Pending: Dependabot reads its configuration only from the default branch, so both items are checked
+  after #19 is merged into `main`. Config validated locally: three ecosystems, weekly, minor + patch
+  grouped, AutoMapper/MediatR majors ignored (2026-12-17, #19).
+
+---
+
+## Phase 1 — Clean up the running system
+
+### 1.1 Global exception handler
+- [ ] `grep -rn 'ex.Message' Source` is empty.
+- [ ] With the database container stopped, `curl -i localhost:8080/api/Club/GetAll` returns 500 with no
+  stack trace or SQL text.
+- [ ] Smoke passes.
+
+### 1.2 Dockerfile
+- [ ] `docker compose up --build` is healthy.
+- [ ] `docker compose exec api id -u` is not 0.
+- [ ] `docker buildx build --platform linux/amd64 -f Source/RankingUp.WebApp.API/Dockerfile .` succeeds.
+- [ ] A second build with only a `.cs` change skips the restore layer.
+
+### 1.3 CORS and Swagger from configuration
+- [ ] With `ASPNETCORE_ENVIRONMENT=Production`, `/swagger` returns 404.
+- [ ] A request with `Origin: http://evil.example` gets no `Access-Control-Allow-Origin` header.
+
+### 1.4 `TimeProvider` and UTC
+- [ ] `grep -rn 'DateTime.Now\|DateTime.UtcNow' Source` is empty.
+- [ ] Smoke passes.
+
+### 1.5 Table tennis only (R1)
+- [ ] `GET /api/Sport/GetAll` returns exactly one sport, "Table tennis".
+
+### 1.6 PostgreSQL only
+- [ ] `MySqlConnector` and `Microsoft.Data.SqlClient` are gone from `Directory.Packages.props`.
+- [ ] The `NuGetAuditSuppress` for GHSA-846f-f764-76mx is removed from `Directory.Build.props` and
+  restore still passes.
+- [ ] The API starts with only `DatabaseContext:ConnectionString`.
+- [ ] Smoke passes.
+
+---
+
+## Phase 2 — Four projects with a well-structured domain
+
+### 2.1 Skeleton
+- [ ] `dotnet test` runs `RankingUp.Domain.Tests`, `RankingUp.Architecture.Tests` and
+  `RankingUp.Integration.Tests`, including one integration test that reads the seeded sport from a
+  Testcontainers database.
+- [ ] An architecture test fails if a `using RankingUp.Infrastructure` is added to a Domain file.
+- [ ] Smoke passes.
+
+### 2.2 Move Sports
+- [ ] The old Sport projects are gone from `RankingUp.sln`.
+- [ ] `grep -rn AutoMapper` in the Sports context is empty.
+- [ ] Zero nullable warnings in the moved code.
+- [ ] Smoke passes with identical responses (JSON diff before/after).
+
+### 2.3 Move Clubs
+- [ ] The old Club projects are gone from `RankingUp.sln`.
+- [ ] `grep -rn AutoMapper` in the Clubs context is empty.
+- [ ] Zero nullable warnings in the moved code.
+- [ ] Smoke passes with identical responses (JSON diff before/after).
+
+### 2.4 Move Players
+- [ ] The old Player projects are gone from `RankingUp.sln`.
+- [ ] `grep -rn AutoMapper` in the Players context is empty.
+- [ ] Zero nullable warnings in the moved code.
+- [ ] Smoke passes with identical responses (JSON diff before/after).
+
+### 2.5 Move Tournament as Sessions + Matches
+- [ ] The old Tournament projects and `RankingUp.Background.Service` are gone from `RankingUp.sln`.
+- [ ] `grep -rn AutoMapper` in the Sessions and Matches contexts is empty.
+- [ ] Zero nullable warnings in the moved code.
+- [ ] Smoke passes with identical responses (JSON diff before/after).
+- [ ] `RankingUp.sln` has 4 source projects + 3 test projects.
+- [ ] No AutoMapper package remains.
+- [ ] The three AutoMapper `NuGetAuditSuppress` entries are removed from `Directory.Build.props` and
+  restore still passes.
+
+### 2.6 Docs after the consolidation
+- [ ] Every path and command in `CLAUDE.md`, `AGENTS.md`, `README.md` and `current-state.md` exists and
+  runs.
+
+---
+
+## Phase 3 — Foundations for the features
+
+### 3.1 Versioned migrations with DbUp
+- [ ] `docker compose down -v && docker compose up --build --wait` is healthy and `schemaversions`
+  lists `0001`.
+- [ ] Running `migrate` again changes nothing.
+- [ ] Integration tests create their database through the same migrations.
+- [ ] Smoke passes.
+
+### 3.2 Unit of work
+- [ ] `grep -rn TransactionScope Source` is empty.
+- [ ] An integration test shows a use case that fails halfway leaves no row written.
+- [ ] Smoke passes.
+
+### 3.3 Domain base and in-process domain events
+- [ ] `grep -rn QueueTaskEvent Source` is empty.
+- [ ] An integration test shows a rolled-back use case publishes no event.
+- [ ] Smoke passes without its polling loop.
+
+### 3.4 Authentication and the single contract break (journey "Sign up")
+- [ ] Sign up `ana@example.com` → 201 with Ana's player profile.
+- [ ] Same email again → 400 `account.email_already_used`.
+- [ ] A short password → `account.password_too_short`.
+- [ ] Sign in → JWT that expires in 7 days; `GET /api/me` → Ana's profile, a single player.
+- [ ] N wrong passwords in a row → `auth.locked_out`, even with the right password, until the lockout
+  ends.
+- [ ] Join a club without signing in → 401 `auth.sign_in_required`.
+- [ ] Every error response in the suite has a `code` and no Portuguese text.
+- [ ] `grep -rn 'Notificacoes\|ItensPerPage\|TornamentId\|joinned\|GetInicialData' Source` is empty.
+- [ ] A test enforces the `context.rule_snake_case` format, uniqueness, and keeps `doc/error-codes.md`
+  in sync.
+- [ ] `smoke_local.sh` is replaced by the first journeys.
+
+---
+
+## Phase 4 — Continuous deployment to staging
+
+### 4.1 Staging deploy
+- [ ] Merging a pull request updates staging without manual steps, and staging reports the merge
+  commit in `/health/ready`.
+- [ ] A migration that fails on purpose stops the deploy and staging keeps the previous version.
+- [ ] Every item of the local infrastructure document's verification checklist passes.
+- [ ] The `.http` journeys pass against the staging base URL.
+
+---
+
+## Phase 5 — The main workflow
+
+### 5.1 Clubs (journey "Riverside TT Club")
+- [ ] Ana creates Riverside → club exists, "Owner: Ana", no approval step.
+- [ ] Bruno asks to join → "Request sent", Bruno not in members.
+- [ ] Ana approves → Bruno in members and in his "My clubs".
+- [ ] Carla's request rejected → Carla sees the decline.
+- [ ] Bruno also joins Northside → his "My clubs" lists both.
+- [ ] As member, Bruno creating a session → 403 `club.admin_required`; `myRole` is `member`.
+- [ ] Only Ana can change roles and turn the subscription on.
+- [ ] Moving the pin and reloading returns the adjusted point; prices in BRL, times in
+  America/Sao_Paulo.
+
+### 5.2 Matches and friendlies (journey "Friendly Ana vs Bruno")
+- [ ] No format → `match.format_required`.
+- [ ] `11-7, 9-11, 11-5, 11-8` → "Ana 3–1 Bruno (…)", "Waiting for Bruno to confirm".
+- [ ] `11-10` → `match.game_not_won_by_two { game: 1 }`; `12-10` accepted.
+- [ ] Best of 5 with `11-7, 11-5` → `match.winner_needs_games { games: 3 }`.
+- [ ] Four games with 3–0 after the third → `match.ended_after_game { game: 3 }`.
+- [ ] Games-won only ("2–1") accepted in a friendly.
+- [ ] Ana edits game 4 → confirmations reset; Bruno sees `canEdit: false`.
+- [ ] Bruno confirms → "Confirmed"; a second friendly disputed by Bruno → "Friendly discarded".
+- [ ] Both histories list the confirmed match tagged "Friendly"; the discarded one never counts.
+
+### 5.3 Ratings
+- [ ] New player → both ratings "1500 (provisional)".
+- [ ] Domain test: both past 20 matches → +8/−8.
+- [ ] Domain test: both within 20 → +16/−16.
+- [ ] Domain test: at 1500, provisional beats established → +16 winner, −8 loser.
+- [ ] Domain test: discarded or unconfirmed → no change.
+- [ ] Domain test: 25 session matches → general not provisional, competition still provisional.
+- [ ] Journey: confirmed friendly → general shows Ana 1516, Bruno 1484; competition still 1500.
+- [ ] Journey: unconfirmed friendly, fake clock +24 h, job runs → "Confirmed" and ratings changed.
+
+### 5.4 Session (a): create and join (journey "Friday Night Ranking", part 1)
+- [ ] Without a token, `GET` the session → 200 with queue and tables; joining → 401.
+- [ ] Admin creates "Friday Night Ranking", best of 3, 2 tables, automatic, visitor price 10 → "Open",
+  queue empty.
+- [ ] Ana (member) joins → in queue, no price.
+- [ ] Bruno (visitor) joins → in queue, "Visitor fee: 10"; organizer sees "Not paid", marks paid →
+  "Paid".
+- [ ] Club without subscription → `session.visitor_price_requires_subscription`.
+- [ ] Ana, Bruno, Carla, Diego join → queue "1. Ana, 2. Bruno, 3. Carla, 4. Diego" whatever their
+  ratings.
+
+### 5.5 Session (b): pairing, tables and results
+- [ ] Domain tests reproduce every R21–R23 example.
+- [ ] Journey: automatic calling fills Table 1 and Table 2; Eva "Waiting for a free table".
+- [ ] Journey: Ana beats Bruno → next match called at once; Ana and Bruno at the end, Ana ahead; match
+  "Waiting for confirmation".
+- [ ] Journey with manual calling: "Table 1 — free" until the organizer calls the next match.
+- [ ] Integration test: two parallel "Call next match" on one free table create exactly one match.
+
+### 5.6 Session (c): no-show, disputes and closing
+- [ ] Journey reproduces the spec's closing table exactly, total wins = total losses, "Not paid" next
+  to unpaid visitors, 0/0/0 for a player who never played.
+- [ ] Close with an open dispute → `session.dispute_unresolved { match: "Ana vs Bruno" }`; after "Keep
+  result", close works.
+- [ ] After closing: join → `session.closed`; no match is called.
+- [ ] Skip once → end of queue with "Skipped 1×"; second skip → removed, can rejoin at the end.
+
+### 5.7 Session (d): live updates
+- [ ] Two hub connections (one anonymous) receive the new queue within 2 seconds after Eva joins.
+
+### 5.8 Competition (a): creation and registration (journey "Riverside Open", part 1)
+- [ ] Without subscription → `competition.requires_subscription`; owner turns it on → allowed at once.
+- [ ] Fee 50 / member price 30: Ana "Price: 30 (member price)", Bruno "Price: 50"; both "payment
+  pending" until marked paid.
+- [ ] Fake clock 28 Feb / 16 Mar → `competition.registration_not_open` / `registration_closed`.
+- [ ] 16 places full → Gabi "#1 on the waiting list"; a withdrawal → Gabi registered.
+
+### 5.9 Competition (b): groups
+- [ ] 16 players, "groups of 4, 2 qualify": the 4 top-rated head different groups; 5th–8th go D, C, B,
+  A.
+- [ ] 18 players → groups of 5, 5, 4 and 4.
+- [ ] Ana above Bruno on equal wins because she beat him.
+- [ ] Three-way circle ordered by games ratio of those matches, then points ratio.
+- [ ] Group result without per-game scores → `match.game_scores_required`.
+
+### 5.10 Competition (c): knockout and walkover
+- [ ] Quarterfinals 1A×2B, 1B×2A, 1C×2D, 1D×2C; group winners on opposite sides; no same-group pair.
+- [ ] 3 groups × 2 → bracket of 8 with 2 byes to the two best group winners; no same-group pair.
+- [ ] Third-place match on → semifinal losers play it; off → no such match.
+- [ ] Best-of-5 walkover → "Ana 3–0 Bruno (W.O.)", ratings and provisional counts unchanged (2–0 / 4–0
+  for best of 3 / 7), in both histories.
+- [ ] Journey runs to "Champion: Ana"; competition and general ratings changed.
+
+### 5.11 Discovery
+- [ ] Carla without opt-in never appears; with opt-in "about 3 km away".
+- [ ] Carla's stored point differs from the one she sent and sits on the grid; moving the searcher a
+  few hundred meters does not change her distance in steps finer than 1 km.
+- [ ] An automated check fails if any player-discovery response contains latitude, longitude or
+  address.
+- [ ] Player card: name, sport, clubs, distance, no contact fields.
+- [ ] "Clubs near me": "Riverside — 1.2 km" before "Northside — 4.8 km".
+
+---
+
+## Phase 6 — Final acceptance
+
+### 6.1 The whole main workflow, end to end
+- [ ] Journey "A season at Riverside" is green in CI.
+- [ ] The `.http` version runs against staging and every response matches the spec's "Screen shows".
+- [ ] `grep -rhoE 'R[0-9]+a?_' Test | sort -u` lists all 35 rules.
+- [ ] `README.md` status table and `current-state.md` describe what the API now does.
+
+---
+
+## Spec coverage
+
+One item per acceptance criterion. **Step** is where the plan verifies it.
+
+### 1. Sports
+- [ ] **R1** Table tennis is the only sport offered anywhere. — Step 1.5
+
+### 2. Accounts, clubs and players
+- [ ] **R2** Sign up creates an account and a single player profile together. — Step 3.4
+- [ ] **R2** Joining a queue, club or competition without signing in asks to sign in. — Step 3.4
+- [ ] **R2** Errors come as codes so the app shows them in the chosen language (PT/EN). — Step 3.4
+- [ ] **R2** Repeated wrong passwords block sign-in for a while. — Step 3.4
+- [ ] **R3** Join request is pending; the player is not a member yet. — Step 5.1
+- [ ] **R3** Owner or admin approves → member, listed under "My clubs". — Step 5.1
+- [ ] **R3** Owner or admin rejects → not a member, the player sees the decline. — Step 5.1
+- [ ] **R4** A player can be a member of several clubs. — Step 5.1
+- [ ] **R4a** Any signed-in user creates a club at once and becomes its owner. — Step 5.1
+- [ ] **R5** Only the owner manages roles and subscription; admins approve, create, mark payments,
+  resolve disputes; members only take part. — Step 5.1
+- [ ] **R6** Members get the member price; non-members pay the regular price. — Step 5.8
+- [ ] **R7** Without opt-in a player never appears in nearby players. — Step 5.11
+- [ ] **R7** With opt-in only a rounded distance is shown; the exact point is never kept. — Step 5.11
+- [ ] **R8** Player card has name, sport, clubs, distance; no contact. — Step 5.11
+- [ ] **R9** Club address becomes a pin the admin can adjust; it persists. — Step 5.1
+- [ ] **R9** Prices in the club's currency, times in the club's time zone. — Step 5.1
+- [ ] **R9** "Clubs near me" lists clubs with distance, closest first. — Step 5.11
+
+### 3. Matches
+- [ ] **R10** Format is always chosen (best of 3, 5 or 7), nothing preselected. — Step 5.2
+- [ ] **R11** Game-by-game result computes games won and winner. — Step 5.2
+- [ ] **R12** A game not won at 11+ by 2 is rejected, pointing at the game. — Step 5.2
+- [ ] **R12** The winner must have exactly the games needed; extra games are rejected. — Step 5.2
+- [ ] **R12a** Competition match without per-game scores is rejected. — Step 5.9
+- [ ] **R12a** Session match or friendly with games won only is accepted. — Step 5.2
+- [ ] **R13** A result entered by an organizer is final at once. — Step 5.5
+- [ ] **R13** A player's result is pending until the opponent confirms. — Step 5.2
+- [ ] **R14** The author edits until confirmed; edits reset confirmations. — Step 5.2
+- [ ] **R14** No "Edit" on a confirmed result or someone else's result. — Step 5.2
+- [ ] **R15** Closing a session or competition confirms pending, undisputed results. — Steps 5.6, 5.10
+- [ ] **R15** A friendly is confirmed automatically 24 hours after entry. — Step 5.3
+- [ ] **R16** A disputed session or competition match is decided by the organizer. — Step 5.6
+- [ ] **R16** A disputed friendly is discarded and counts for nothing. — Step 5.2
+- [ ] **R17** A confirmed friendly shows as "Friendly" and changes only the general ranking. —
+  Steps 5.2, 5.3
+
+### 4. Real-Time Ranking session
+- [ ] **R18** An admin creates a session that opens for joining. — Step 5.4
+- [ ] **R19** Members join free. — Step 5.4
+- [ ] **R19** Visitors join at once, see the fee, and the organizer marks them paid. — Step 5.4
+- [ ] **R19** Without a subscription there is no visitor price. — Step 5.4
+- [ ] **R20** The queue follows arrival order only. — Step 5.4
+- [ ] **R20** Joining mid-session enters last and does not affect matches in progress. — Step 5.5
+- [ ] **R21** The first waiting player faces the next one. — Step 5.5
+- [ ] **R21** Never the opponent just played; that opponent stays first in line. — Step 5.5
+- [ ] **R21** With only two players, they play each other again. — Step 5.5
+- [ ] **R22** Automatic calling fills a free table without a click. — Step 5.5
+- [ ] **R22** Tables cap simultaneous matches. — Step 5.5
+- [ ] **R22** Manual calling waits for "Call next match". — Step 5.5
+- [ ] **R23** Entering a result frees the table and requeues winner then loser, before
+  confirmation. — Step 5.5
+- [ ] **R24** First skip sends the player to the end with "Skipped 1×". — Step 5.6
+- [ ] **R24** Second skip removes the player, who can rejoin at the end. — Step 5.6
+- [ ] **R25** Queue and tables update live on every open screen. — Step 5.7
+- [ ] **R25** A signed-out viewer sees live updates; any action asks to sign in. — Steps 5.4, 5.7
+- [ ] **R26** Closing blocks joining and calling, confirms pending results and shows the summary. —
+  Step 5.6
+- [ ] **R26** An unresolved dispute blocks closing until resolved. — Step 5.6
+- [ ] **R26** Ties ordered by win %, then games balance. — Step 5.6
+- [ ] **R26** A player who never played shows 0/0/0. — Step 5.6
+
+### 5. Competitions
+- [ ] **R27** Without a subscription a club cannot create competitions. — Step 5.8
+- [ ] **R27** The owner turns the subscription on and competitions unlock at once. — Steps 5.1, 5.8
+- [ ] **R27** Format is groups + knockout, singles only. — Step 5.8
+- [ ] **R28** Registration with a fee is "payment pending" until marked paid. — Step 5.8
+- [ ] **R28** Without a subscription a fee cannot be set. — Step 5.8
+- [ ] **R28a** Registration outside the window is refused. — Step 5.8
+- [ ] **R28a** A full competition puts new registrations on the waiting list. — Step 5.8
+- [ ] **R28a** A withdrawal before closing moves the first waiting player in. — Step 5.8
+- [ ] **R28a** A withdrawal after closing turns remaining matches into walkovers. — Steps 5.8, 5.10
+- [ ] **R29** Top competition-rated players head different groups. — Step 5.9
+- [ ] **R29** The rest follow snake order; uneven counts give some groups one extra player. — Step 5.9
+- [ ] **R29** Two tied players are separated by head-to-head. — Step 5.9
+- [ ] **R29** Three or more tied: matches among them, by wins, games ratio, points ratio. — Step 5.9
+- [ ] **R29** Knockout uses standard crossing, winners on opposite sides, no same-group first
+  round. — Step 5.10
+- [ ] **R29** Qualifiers not a power of two: byes for the best group winners. — Step 5.10
+- [ ] **R29** Third-place match only when the organizer turns it on. — Step 5.10
+- [ ] **R29** An unresolved dispute blocks the dependent phase and closing. — Step 5.10
+- [ ] **R29a** A walkover is a win by all needed games at 11-0, with no rating change. — Step 5.10
+- [ ] **R29a** A walkover shows as "W.O." in history and does not count toward the 20 matches. —
+  Step 5.10
+
+### 6. Rankings
+- [ ] **R30** A confirmed competition match changes both rankings. — Step 5.10
+- [ ] **R30** A confirmed session match or friendly changes only the general ranking. — Steps 5.3, 5.6
+- [ ] **R31** New players start at 1500, provisional. — Step 5.3
+- [ ] **R31** Both past 20 matches → ±8 at equal ratings. — Step 5.3
+- [ ] **R31** Both within 20 matches → ±16 at equal ratings. — Step 5.3
+- [ ] **R31** Mixed status: each player moves by their own K. — Step 5.3
+- [ ] **R31** Unconfirmed or discarded matches change nothing. — Step 5.3
+- [ ] **R31** Each ranking counts its own matches for the provisional period. — Step 5.3

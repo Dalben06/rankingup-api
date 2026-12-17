@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using RankingUp.Background.Service.Interfaces;
 using RankingUp.Background.Service.Service;
 using RankingUp.Core.Communication.Mediator;
 using RankingUp.Core.Domain;
@@ -278,6 +277,6 @@ namespace RankingUp.Tournament.Application.Services
             return new RequestResponse<RankingGameDetailViewModel>(noticable);
         }
 
-        
+
     }
 }

@@ -7,8 +7,8 @@
         public bool Ignore { get; set; }
         public string Order { get; set; }
         public string OrderType { get; set; }
-        public Filter() 
-        { 
+        public Filter()
+        {
             this.CurrentPage = 1;
             this.ItensPerPage = 15;
             this.Ignore = false;

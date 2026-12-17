@@ -67,7 +67,7 @@ namespace RankingUp.Player.Data.Repositories
         public async Task<Players> GetPlayerAndClubId(int ClubId, int PlayerId)
         {
             var SQL = $@" SELECT players.*  {FROM()} AND Clubs.Id = @ClubId AND players.Id = @PlayerId";
-            return (await _baseRepository.GetAsync<Players>(SQL, new { ClubId , PlayerId })).FirstOrDefault();
+            return (await _baseRepository.GetAsync<Players>(SQL, new { ClubId, PlayerId })).FirstOrDefault();
         }
 
         public async Task<PlayerClubs> GetPlayersAndClubId(Guid PlayerId, Guid ClubId)
@@ -76,6 +76,6 @@ namespace RankingUp.Player.Data.Repositories
             return result == null ? null : result.FirstOrDefault();
         }
 
-        
+
     }
 }

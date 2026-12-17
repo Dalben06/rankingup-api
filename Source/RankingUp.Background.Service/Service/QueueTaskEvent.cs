@@ -23,7 +23,7 @@ namespace RankingUp.Background.Service.Service
             }
         }
 
-        private readonly List<Event> _queueTask; 
+        private readonly List<Event> _queueTask;
 
         public void AddTask(Event task)
         {
@@ -31,7 +31,7 @@ namespace RankingUp.Background.Service.Service
                 _queueTask.Add(task);
         }
 
-        public void RemoveTask(Event task) 
+        public void RemoveTask(Event task)
         {
             lock (_queueLock)
                 _queueTask.Remove(task);

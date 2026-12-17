@@ -1,4 +1,3 @@
-using System;
 using Dapper;
 
 namespace RankingUp.WebApp.API.Setup;
