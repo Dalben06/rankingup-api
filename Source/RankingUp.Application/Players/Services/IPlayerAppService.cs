@@ -1,7 +1,7 @@
 ﻿using RankingUp.Application.Common.Responses;
-using RankingUp.Player.Application.ViewModel;
+using RankingUp.Application.Players.ViewModels;
 
-namespace RankingUp.Player.Application.Services
+namespace RankingUp.Application.Players.Services
 {
     public interface IPlayerAppService
     {

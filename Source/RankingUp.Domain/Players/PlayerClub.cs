@@ -2,20 +2,20 @@
 using RankingUp.Domain.Clubs;
 using RankingUp.Domain.Common;
 
-namespace RankingUp.Player.Domain.Entities
+namespace RankingUp.Domain.Players
 {
     [Table("PlayerClubs")]
-    public class PlayerClubs : AuditEntity
+    public sealed class PlayerClub : AuditEntity
     {
         public int PlayerId { get; private set; }
         public int ClubId { get; private set; }
         public bool IsActive { get; private set; }
 
-        public PlayerClubs() : base(0)
+        public PlayerClub() : base(0)
         {
 
         }
-        public PlayerClubs(bool IsActive, int UserId, Club club, Players player) : base(UserId)
+        public PlayerClub(bool IsActive, int UserId, Club club, Player player) : base(UserId)
         {
             this.IsActive = IsActive;
             SetPlayer(player);
@@ -24,21 +24,21 @@ namespace RankingUp.Player.Domain.Entities
         }
 
         [Computed]
-        public Club Club { get; private set; }
+        public Club? Club { get; private set; }
 
         [Computed]
-        public Players Player { get; private set; }
+        public Player? Player { get; private set; }
 
         private void SetClub(Club Club)
         {
             this.Club = Club;
-            this.ClubId = Club?.Id ?? 0;
+            this.ClubId = Club.Id;
         }
 
-        private void SetPlayer(Players Player)
+        private void SetPlayer(Player Player)
         {
             this.Player = Player;
-            this.PlayerId = Player?.Id ?? 0;
+            this.PlayerId = Player.Id;
         }
 
 

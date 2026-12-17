@@ -1,10 +1,8 @@
 ﻿using RankingUp.Domain.Clubs;
-using RankingUp.Infrastructure.Persistence;
-using RankingUp.Player.Domain.Entities;
-using RankingUp.Player.Domain.IRepositories;
+using RankingUp.Domain.Players;
 using RankingUp.Domain.Sports;
 
-namespace RankingUp.Player.Data.Repositories
+namespace RankingUp.Infrastructure.Persistence.Players
 {
     public class PlayerRepository : IPlayerRepository
     {
@@ -43,18 +41,18 @@ namespace RankingUp.Player.Data.Repositories
              ";
         }
 
-        public Task<IEnumerable<Players>> GetAll() => _baseRepository.GetAsync<Players, Sport, Club>(GetDefaultSql(), SQLMap());
-        public Task<Players> GetById(Guid Id) => _baseRepository.GetByIdAsync<Players, Sport, Club>(GetDefaultSql(), Id, SQLMap());
-        public Task<Players> GetById(int Id) => _baseRepository.GetByIdAsync<Players, Sport, Club>(GetDefaultSql(), Id, SQLMap());
-        public Task<Players> InsertAsync(Players entity) => _baseRepository.InsertAsync<Players>(entity);
-        public Task<bool> UpdateAsync(Players entity) => _baseRepository.UpdateAsync<Players>(entity);
-        public Task<bool> DeleteAsync(Players entity) => _baseRepository.DeleteAsync<Players>(entity);
-        private Func<Players, Sport, Club, Players> SQLMap()
+        public Task<IEnumerable<Player>> GetAll() => _baseRepository.GetAsync<Player, Sport, Club>(GetDefaultSql(), SQLMap());
+        public Task<Player?> GetById(Guid Id) => _baseRepository.GetByIdAsync<Player, Sport, Club>(GetDefaultSql(), Id, SQLMap());
+        public Task<Player?> GetById(int Id) => _baseRepository.GetByIdAsync<Player, Sport, Club>(GetDefaultSql(), Id, SQLMap());
+        public Task<Player> InsertAsync(Player entity) => _baseRepository.InsertAsync<Player>(entity);
+        public Task<bool> UpdateAsync(Player entity) => _baseRepository.UpdateAsync<Player>(entity);
+        public Task<bool> DeleteAsync(Player entity) => _baseRepository.DeleteAsync<Player>(entity);
+        private Func<Player, Sport, Club, Player> SQLMap()
         {
-            var dic = new Dictionary<long, Players>();
+            var dic = new Dictionary<long, Player>();
             return (player, Sport, Clubs) =>
             {
-                if (dic.TryGetValue(player.Id, out Players existingplayer))
+                if (dic.TryGetValue(player.Id, out var existingplayer))
                     player = existingplayer;
                 else
                     dic.Add(player.Id, player);
@@ -63,19 +61,19 @@ namespace RankingUp.Player.Data.Repositories
 
                 if (player.Clubs == null) player.Clubs = new List<Club>();
 
-                if (Sport != null && !player.Sports.Any(x => x.Id == Sport.Id))
+                if (Sport is not null && !player.Sports.Any(x => x.Id == Sport.Id))
                     player.Sports.Add(Sport);
 
-                if (Clubs != null && !player.Clubs.Any(x => x.Id == Clubs.Id))
+                if (Clubs is not null && !player.Clubs.Any(x => x.Id == Clubs.Id))
                     player.Clubs.Add(Clubs);
                 return player;
             };
 
         }
 
-        public async Task<Players> GetByPhoneNumber(string phoneNumber)
+        public async Task<Player?> GetByPhoneNumber(string phoneNumber)
         {
-            var result = await _baseRepository.GetAsync<Players, Sport, Club>(GetDefaultSql() + " AND Players.Phone = @phoneNumber", SQLMap(), new { phoneNumber });
+            var result = await _baseRepository.GetAsync<Player, Sport, Club>(GetDefaultSql() + " AND Players.Phone = @phoneNumber", SQLMap(), new { phoneNumber });
             return result.FirstOrDefault();
         }
     }

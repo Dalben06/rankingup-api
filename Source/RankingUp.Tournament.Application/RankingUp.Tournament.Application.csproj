@@ -12,7 +12,6 @@
   <ItemGroup>
     <ProjectReference Include="..\RankingUp.Background.Service\RankingUp.Background.Service.csproj" />
     <ProjectReference Include="..\RankingUp.Application\RankingUp.Application.csproj" />
-    <ProjectReference Include="..\RankingUp.Player.Application\RankingUp.Player.Application.csproj" />
     <ProjectReference Include="..\RankingUp.Tournament.Domain\RankingUp.Tournament.Domain.csproj" />
   </ItemGroup>
 

@@ -18,8 +18,6 @@
     <ProjectReference Include="..\RankingUp.Application\RankingUp.Application.csproj" />
     <ProjectReference Include="..\RankingUp.Background.Service\RankingUp.Background.Service.csproj" />
     <ProjectReference Include="..\RankingUp.Infrastructure\RankingUp.Infrastructure.csproj" />
-    <ProjectReference Include="..\RankingUp.Player.Application\RankingUp.Player.Application.csproj" />
-    <ProjectReference Include="..\RankingUp.Player.Data\RankingUp.Player.Data.csproj" />
     <ProjectReference Include="..\RankingUp.Tournament.Application\RankingUp.Tournament.Application.csproj" />
     <ProjectReference Include="..\RankingUp.Tournament.Data\RankingUp.Tournament.Data.csproj" />
     <ProjectReference Include="..\RankingUp.Tournament.Domain\RankingUp.Tournament.Domain.csproj" />
