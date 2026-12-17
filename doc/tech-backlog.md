@@ -12,6 +12,7 @@ Related: [tech plan](tech-plan.md) · [future features](future-feature.md) (prod
 |---|---|---|---|---|
 | 1 | Swashbuckle.AspNetCore 10 → 11 | Low | Medium | Before step 3.4 adds Swagger security, or a security advisory |
 | 2 | Npgsql 10 → 11 | Low (technical), Medium (policy) | Low | The move to .NET 11 is decided, a security advisory, or step 3.1 needs it |
+| 3 | Auto-queue match created outside the join transaction | Low | Low | Step 5.5 (pairing) rewrites session matches |
 
 Both were reviewed on 2026-12-17 and deferred by the owner. Their Dependabot pull requests (#31, #34)
 were closed, and `.github/dependabot.yml` ignores their major updates until the owner picks them up.
@@ -53,3 +54,18 @@ smoke check and `/swagger/v1/swagger.json` compared with `main`.
 - **Why it waits:** Npgsql's majors follow the .NET majors, so it belongs with the .NET 11 decision.
 - **Revisit when:** the move to .NET 11 is decided, NuGet Audit flags Npgsql 10, or step 3.1's
   `dbup-postgresql` needs a newer Npgsql. Release notes: https://www.npgsql.org/doc/release-notes/11.0.html
+
+## 3. Auto-queue match created outside the join transaction
+
+- **What it is:** since step 3.3 (#52), joining a session (`AddPlayer` in `RankingPlayerAppService`) writes
+  the participant and the queue entry in one transaction. In an `autoQueue` session that has started, the
+  automatic match is then created right after that commit, in its own transaction, as the old event
+  handler did.
+- **Effect:** if creating that match fails, the player stays joined but the request returns 500. A retry
+  of the join fails because the player is already in the session. Nothing is lost:
+  `CreateGameUsingQueue` creates the match later.
+- **Options seen:** create the match in the join transaction (atomic); or log the failure and return
+  success, as post-commit event handlers do.
+- **Why it waits:** the owner merged step 3.3 as it was (2026-12-17); sessions are rebuilt in phase 5.
+- **Revisit when:** step 5.5 (pairing, tables and results) replaces queue pairing; decide there which
+  transaction the automatic match belongs to.
