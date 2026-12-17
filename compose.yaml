@@ -11,8 +11,6 @@ services:
       - "${POSTGRES_PORT}:5432"
     volumes:
       - rankingup-postgres-data:/var/lib/postgresql/data
-      - ./Scripts/recreate_database.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
-      - ./Scripts/seed_local_database.sql:/docker-entrypoint-initdb.d/002-seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -21,7 +19,23 @@ services:
       start_period: 5s
     restart: unless-stopped
 
+  # One-shot: applies the migrations and the local demo data, then exits. Same image as the API.
+  migrate:
+    image: rankingup-back:local
+    build:
+      context: .
+      dockerfile: Source/RankingUp.Api/Dockerfile
+    command: ["migrate", "--seed"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DatabaseContext__ConnectionString: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   api:
+    image: rankingup-back:local
     build:
       context: .
       dockerfile: Source/RankingUp.Api/Dockerfile
@@ -34,6 +48,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health/ready"]
       interval: 10s
