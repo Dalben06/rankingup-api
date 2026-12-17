@@ -1,4 +1,4 @@
-using NetArchTest.Rules;
+﻿using NetArchTest.Rules;
 
 namespace RankingUp.Architecture.Tests;
 
@@ -14,12 +14,7 @@ public class LayerDependencyTests
             .HaveDependencyOnAny(
                 "RankingUp.Application",
                 "RankingUp.Infrastructure",
-                "RankingUp.Api",
-                "RankingUp.Background",
-                "RankingUp.Club",
-                "RankingUp.Player",
-                "RankingUp.Sport",
-                "RankingUp.Tournament")
+                "RankingUp.Api")
             .GetResult();
 
         ArchitectureResult.AssertSuccess(result);
@@ -31,6 +26,18 @@ public class LayerDependencyTests
         var result = Types.InAssembly(Projects.Application)
             .ShouldNot()
             .HaveDependencyOnAny("RankingUp.Infrastructure", "RankingUp.Api")
+            .GetResult();
+
+        ArchitectureResult.AssertSuccess(result);
+    }
+
+    /// <remarks>SignalR lives in the API; the application sends live updates through <c>ISessionLiveUpdates</c>.</remarks>
+    [TestMethod]
+    public void Application_does_not_depend_on_aspnetcore()
+    {
+        var result = Types.InAssembly(Projects.Application)
+            .ShouldNot()
+            .HaveDependencyOn("Microsoft.AspNetCore")
             .GetResult();
 
         ArchitectureResult.AssertSuccess(result);

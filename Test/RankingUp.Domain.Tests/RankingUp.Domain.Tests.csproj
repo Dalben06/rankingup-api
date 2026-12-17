@@ -13,10 +13,8 @@
     <PackageReference Include="coverlet.collector" />
   </ItemGroup>
 
-  <!-- Tournament.Domain until step 2.5 moves it into RankingUp.Domain. -->
   <ItemGroup>
     <ProjectReference Include="..\..\Source\RankingUp.Domain\RankingUp.Domain.csproj" />
-    <ProjectReference Include="..\..\Source\RankingUp.Tournament.Domain\RankingUp.Tournament.Domain.csproj" />
   </ItemGroup>
 
 </Project>

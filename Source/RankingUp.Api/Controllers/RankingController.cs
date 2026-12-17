@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using RankingUp.Tournament.Application.Interfaces;
-using RankingUp.Tournament.Application.ViewModels;
+using RankingUp.Application.Matches.ViewModels;
+using RankingUp.Application.Sessions.Services;
+using RankingUp.Application.Sessions.ViewModels;
+using RankingUp.Domain.Sessions;
 
 namespace RankingUp.Api.Controllers
 {
@@ -30,7 +32,7 @@ namespace RankingUp.Api.Controllers
         }
 
         [HttpPost("GetByFilter")]
-        public async Task<IActionResult> GetByFilter(Tournament.Domain.Entities.Filters.TournamentFilter filter)
+        public async Task<IActionResult> GetByFilter(TournamentFilter filter)
         {
             return HttpResponse(await this._rankingAppService.GetRankingByFilter(filter));
         }

@@ -1,5 +1,4 @@
-﻿using RankingUp.Background.Service.Interfaces;
-using RankingUp.Background.Service.Service;
+﻿using RankingUp.Infrastructure.Messaging;
 
 namespace RankingUp.Api.Setup
 {

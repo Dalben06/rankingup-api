@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
-using RankingUp.Tournament.Application.Hubs;
-using RankingUp.Tournament.Domain.Events;
+using RankingUp.Api.Hubs;
+using RankingUp.Domain.Sessions.Events;
 
 namespace RankingUp.Api.Controllers
 {
