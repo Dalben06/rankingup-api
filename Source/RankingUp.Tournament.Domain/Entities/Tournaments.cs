@@ -124,16 +124,14 @@ namespace RankingUp.Tournament.Domain.Entities
             this.ClubId = clubs.Id;
         }
 
-        public void StartEvent(int UserId)
+        public void StartEvent(int UserId, DateTime now)
         {
-            this.StartDate = DateTime.UtcNow;
-            this.UpdateDate = DateTime.UtcNow;
+            this.StartDate = now;
             this.UpdatePersonId = UserId;
         }
-        public void FinishEvent(int UserId)
+        public void FinishEvent(int UserId, DateTime now)
         {
-            this.FinishDate = DateTime.UtcNow;
-            this.UpdateDate = DateTime.UtcNow;
+            this.FinishDate = now;
             this.UpdatePersonId = UserId;
         }
 
@@ -156,7 +154,6 @@ namespace RankingUp.Tournament.Domain.Entities
 
         public override void Disable(long IdUsuario)
         {
-            DeleteDate = UpdateDate = DateTime.UtcNow;
             DeletePersonId = UpdatePersonId = (int)IdUsuario;
             IsDeleted = true;
             IsActive = false;

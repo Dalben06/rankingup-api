@@ -45,6 +45,7 @@ namespace RankingUp.WebApp.API.Setup
         }
         private static void RegisterCore(this IServiceCollection services)
         {
+            services.AddSingleton(TimeProvider.System);
             services.AddScoped<DbContext>();
             services.AddScoped<DbFactory>();
             services.AddScoped<IBaseRepository, BaseRepository>();

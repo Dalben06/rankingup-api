@@ -6,10 +6,10 @@
         public Guid UUId { get; protected set; }
         public DateTime Timestamp { get; set; }
 
-        protected Message()
+        protected Message(DateTime timestamp)
         {
             MessageType = GetType().Name;
-            Timestamp = DateTime.UtcNow;
+            Timestamp = timestamp;
         }
     }
 }

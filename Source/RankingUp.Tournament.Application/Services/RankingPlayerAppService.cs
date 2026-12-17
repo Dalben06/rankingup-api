@@ -26,6 +26,7 @@ namespace RankingUp.Tournament.Application.Services
         private readonly IMapper _mapper;
         private readonly IMediatorHandler _mediatorHandler;
         private readonly IPlayerAppService _playerAppService;
+        private readonly TimeProvider _timeProvider;
 
         public RankingPlayerAppService(ITournamentsRepository tournamentsRepository,
                                        ITournamentTeamRepository tournamentTeamRepository,
@@ -35,7 +36,8 @@ namespace RankingUp.Tournament.Application.Services
                                        IRankingQueueRepository rankingQueueRepository,
                                        IMapper mapper,
                                        IMediatorHandler mediatorHandler,
-                                       IPlayerAppService playerAppService)
+                                       IPlayerAppService playerAppService,
+                                       TimeProvider timeProvider)
         {
             _tournamentsRepository = tournamentsRepository;
             _tournamentTeamRepository = tournamentTeamRepository;
@@ -46,6 +48,7 @@ namespace RankingUp.Tournament.Application.Services
             _mapper = mapper;
             _mediatorHandler = mediatorHandler;
             _playerAppService = playerAppService;
+            _timeProvider = timeProvider;
         }
 
         public async Task<RequestResponse<IEnumerable<RankingPlayerViewModel>>> GetPlayers(Guid RankingId)
@@ -95,7 +98,7 @@ namespace RankingUp.Tournament.Application.Services
                     team = await _tournamentTeamRepository.InsertAsync(team);
                     scope.Complete();
                 }
-                QueueTaskEvent.Instance.AddTask(new PlayerInRankingEvent(team.UUId, team.Tournament.UUId, model.UserId, Domain.Enums.PlayerRankingActionEnum.Added));
+                QueueTaskEvent.Instance.AddTask(new PlayerInRankingEvent(team.UUId, team.Tournament.UUId, model.UserId, Domain.Enums.PlayerRankingActionEnum.Added, _timeProvider.GetUtcNow().UtcDateTime));
                 return new RequestResponse<RankingPlayerViewModel>(_mapper.Map<RankingPlayerViewModel>(await _tournamentTeamRepository.GetById(team.Id)), noticable);
             }
             return new RequestResponse<RankingPlayerViewModel>(noticable);
@@ -129,7 +132,7 @@ namespace RankingUp.Tournament.Application.Services
                     await _tournamentTeamRepository.DeleteAsync(orig);
                     scope.Complete();
                 }
-                QueueTaskEvent.Instance.AddTask(new PlayerInRankingEvent(orig.UUId, orig.Tournament.UUId, UseId, Domain.Enums.PlayerRankingActionEnum.Deleted));
+                QueueTaskEvent.Instance.AddTask(new PlayerInRankingEvent(orig.UUId, orig.Tournament.UUId, UseId, Domain.Enums.PlayerRankingActionEnum.Deleted, _timeProvider.GetUtcNow().UtcDateTime));
             }
             return new NoContentResponse(noticable);
         }

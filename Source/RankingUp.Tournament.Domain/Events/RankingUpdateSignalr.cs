@@ -7,17 +7,11 @@ namespace RankingUp.Tournament.Domain.Events
     {
         public string EventType { get; set; }
         public object Data { get; set; }
-        public RankingUpdateSignalr(Guid UUId, SignalrRankingEventType type, object data)
+        public RankingUpdateSignalr(Guid UUId, SignalrRankingEventType type, object data, DateTime timestamp) : base(timestamp)
         {
             this.UUId = UUId;
             this.EventType = type.ToString();
             this.Data = data;
         }
-
-        public RankingUpdateSignalr()
-        {
-
-        }
-
     }
 }

@@ -27,7 +27,6 @@ namespace RankingUp.Club.Domain.Entities
         public override void Disable(long IdUsuario)
         {
             this.IsDeleted = true;
-            this.DeleteDate = this.UpdateDate = DateTime.UtcNow;
             this.DeletePersonId = this.UpdatePersonId = (int)IdUsuario;
         }
 

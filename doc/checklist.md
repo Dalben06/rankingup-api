@@ -121,8 +121,15 @@ Every step below also needs:
   18/18 tests, format exit 0, `docker compose up --build --wait` healthy, smoke OK (2026-12-17, #37).
 
 ### 1.4 `TimeProvider` and UTC
-- [ ] `grep -rn 'DateTime.Now\|DateTime.UtcNow' Source` is empty.
-- [ ] Smoke passes.
+- [x] `grep -rn 'DateTime.Now\|DateTime.UtcNow' Source` is empty.
+  Evidence: grep exit 1 (no match). `TimeProvider.System` is injected; `BaseRepository` stamps the audit dates,
+  `StartEvent`/`FinishEvent` and event timestamps take the caller's UTC instant; `TournamentClockTests` use a
+  hand-written `FakeTimeProvider`. Release build 0 warnings, 20/20 tests, format exit 0 (2026-12-17, #38).
+- [x] Smoke passes.
+  Evidence: `docker compose up --build --wait` healthy; `smoke_local.sh` → "smoke OK"; the rows it wrote hold
+  `+00` dates matching the database's UTC clock (queue `CreateDate`/`UpdateDate`/`DeleteDate`, ranking
+  `StartDate`/`FinishDate`); `GET /api/Ranking/GetGames/<id>` returns `createDate` `…+00:00` as before
+  (2026-12-17, #38).
 
 ### 1.5 Table tennis only (R1)
 - [ ] `GET /api/Sport/GetAll` returns exactly one sport, "Table tennis".

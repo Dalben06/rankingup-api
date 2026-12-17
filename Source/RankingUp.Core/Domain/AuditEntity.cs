@@ -18,9 +18,12 @@ namespace RankingUp.Core.Domain
         public int? DeletePersonId { get; set; }
 
 
+        /// <remarks>
+        /// The audit dates are set by the repository when the entity is written, from the injected
+        /// <see cref="TimeProvider"/>.
+        /// </remarks>
         public AuditEntity(int UserId) : base()
         {
-            CreateDate = UpdateDate = DateTime.UtcNow;
             CreatePersonId = UpdatePersonId = UserId;
         }
     }
