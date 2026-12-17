@@ -5,12 +5,12 @@ using RankingUp.Application.Common.Messaging;
 using RankingUp.Infrastructure.Messaging;
 using RankingUp.Infrastructure.Configuration;
 using RankingUp.Infrastructure.Persistence;
-using RankingUp.Player.Application.Services;
-using RankingUp.Player.Data.Repositories;
-using RankingUp.Player.Domain.IRepositories;
 using RankingUp.Application.Sports.Services;
 using RankingUp.Infrastructure.Persistence.Sports;
 using RankingUp.Domain.Sports;
+using RankingUp.Application.Players.Services;
+using RankingUp.Infrastructure.Persistence.Players;
+using RankingUp.Domain.Players;
 using RankingUp.Tournament.Application.Interfaces;
 using RankingUp.Tournament.Application.Services;
 using RankingUp.Tournament.Data.Repositories;
@@ -69,8 +69,8 @@ namespace RankingUp.Api.Setup
         private static void RegisterServicePlayer(this IServiceCollection services)
         {
             services.AddScoped<IPlayerAppService, PlayerAppService>();
-            services.AddScoped<IPlayerClubsRepository, PlayerClubsRepository>();
-            services.AddScoped<IPlayerSportsRepository, PlayerSportsRepository>();
+            services.AddScoped<IPlayerClubRepository, PlayerClubRepository>();
+            services.AddScoped<IPlayerSportRepository, PlayerSportRepository>();
             services.AddScoped<IPlayerRepository, PlayerRepository>();
         }
 

@@ -1,14 +1,14 @@
 ﻿using RankingUp.Application.Common.ViewModels;
 using System.ComponentModel.DataAnnotations;
 
-namespace RankingUp.Player.Application.ViewModel
+namespace RankingUp.Application.Players.ViewModels
 {
-    public class PlayerClubViewModel : BaseViewModel
+    public class PlayerSportViewModel : BaseViewModel
     {
         [Required(ErrorMessage = "O Jogador é obrigatório")]
         public Guid PlayerUUId { get; set; }
-        [Required(ErrorMessage = "O Clube é obrigatório")]
-        public Guid ClubUUId { get; set; }
+        [Required(ErrorMessage = "O Esporte é obrigatório")]
+        public Guid SportUUId { get; set; }
 
     }
 }

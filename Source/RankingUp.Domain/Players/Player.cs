@@ -4,28 +4,29 @@ using RankingUp.Domain.Common;
 using RankingUp.Domain.Common.Extensions;
 using RankingUp.Domain.Sports;
 
-namespace RankingUp.Player.Domain.Entities
+namespace RankingUp.Domain.Players
 {
     [Table("Players")]
-    public class Players : AuditEntity
+    public sealed class Player : AuditEntity
     {
         public int UserId { get; private set; }
-        public string Name { get; private set; }
-        public string Description { get; private set; }
-        public string Phone { get; private set; }
+        public string? Name { get; private set; }
+        public string? Description { get; private set; }
+        public string? Phone { get; private set; }
 
         [Computed]
-        public ICollection<Club> Clubs { get; set; }
+        public ICollection<Club>? Clubs { get; set; }
 
         [Computed]
-        public ICollection<Sport> Sports { get; set; }
+        public ICollection<Sport>? Sports { get; set; }
 
 
-        public Players() : base(0)
+        public Player() : base(0)
         {
         }
 
-        public Players(int userId, string name, string description, string phone) : base(userId)
+        /// <remarks>Name and phone may be null when a player is added quickly to a ranking.</remarks>
+        public Player(int userId, string? name, string? description, string? phone) : base(userId)
         {
             UserId = userId;
             Name = name;

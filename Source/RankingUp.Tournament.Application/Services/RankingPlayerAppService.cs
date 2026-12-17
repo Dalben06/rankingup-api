@@ -4,9 +4,9 @@ using RankingUp.Application.Common.Messaging;
 using RankingUp.Domain.Common;
 using RankingUp.Application.Common.Responses;
 using RankingUp.Domain.Common.Extensions;
-using RankingUp.Player.Application.Services;
-using RankingUp.Player.Application.ViewModel;
-using RankingUp.Player.Domain.IRepositories;
+using RankingUp.Application.Players.Services;
+using RankingUp.Application.Players.ViewModels;
+using RankingUp.Domain.Players;
 using RankingUp.Tournament.Application.Interfaces;
 using RankingUp.Tournament.Application.ViewModels;
 using RankingUp.Tournament.Domain.Entities;
@@ -22,7 +22,7 @@ namespace RankingUp.Tournament.Application.Services
         private readonly ITournamentTeamRepository _tournamentTeamRepository;
         private readonly ITournamentGameRepository _tournamentGameRepository;
         private readonly IPlayerRepository _playerRepository;
-        private readonly IPlayerClubsRepository _playerClubsRepository;
+        private readonly IPlayerClubRepository _playerClubsRepository;
         private readonly IRankingQueueRepository _rankingQueueRepository;
         private readonly IMapper _mapper;
         private readonly IMediatorHandler _mediatorHandler;
@@ -33,7 +33,7 @@ namespace RankingUp.Tournament.Application.Services
                                        ITournamentTeamRepository tournamentTeamRepository,
                                        ITournamentGameRepository tournamentGameRepository,
                                        IPlayerRepository playerRepository,
-                                       IPlayerClubsRepository playerClubsRepository,
+                                       IPlayerClubRepository playerClubsRepository,
                                        IRankingQueueRepository rankingQueueRepository,
                                        IMapper mapper,
                                        IMediatorHandler mediatorHandler,

@@ -1,6 +1,6 @@
 ﻿using Dapper.Contrib.Extensions;
 using RankingUp.Domain.Common;
-using RankingUp.Player.Domain.Entities;
+using RankingUp.Domain.Players;
 
 namespace RankingUp.Tournament.Domain.Entities
 {
@@ -10,7 +10,7 @@ namespace RankingUp.Tournament.Domain.Entities
         {
 
         }
-        public TournamentTeam(Tournaments tournament, Players player, bool IsActive, int UserId) : base(UserId)
+        public TournamentTeam(Tournaments tournament, Player player, bool IsActive, int UserId) : base(UserId)
         {
             SetTournament(tournament);
             SetTeam(player);
@@ -24,7 +24,7 @@ namespace RankingUp.Tournament.Domain.Entities
         [Computed]
         public Tournaments Tournament { get; set; }
         [Computed]
-        public Players Player { get; set; }
+        public Player Player { get; set; }
 
         public void ActivePlayer()
         {
@@ -52,7 +52,7 @@ namespace RankingUp.Tournament.Domain.Entities
             this.TournamentId = tour?.Id ?? 0;
         }
 
-        public void SetTeam(Players players)
+        public void SetTeam(Player players)
         {
             if (players == null)
                 this.AddNotification("Jogador não encontrado!");

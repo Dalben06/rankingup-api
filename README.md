@@ -99,10 +99,6 @@ Source/
 ├── RankingUp.Infrastructure      # Shared base — DapperRepository, DbFactory, Settings, MediatR
 ├── RankingUp.Background.Service  # Hosted background services
 │
-├── RankingUp.Player.Domain
-├── RankingUp.Player.Application
-├── RankingUp.Player.Data
-│
 ├── RankingUp.Tournament.Domain
 ├── RankingUp.Tournament.Application  # Includes SignalR hub notifications
 └── RankingUp.Tournament.Data

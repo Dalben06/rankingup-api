@@ -2,20 +2,20 @@
 using RankingUp.Domain.Common;
 using RankingUp.Domain.Sports;
 
-namespace RankingUp.Player.Domain.Entities
+namespace RankingUp.Domain.Players
 {
     [Table("PlayerSports")]
-    public class PlayerSports : AuditEntity
+    public sealed class PlayerSport : AuditEntity
     {
         public int PlayerId { get; private set; }
         public int SportId { get; private set; }
         public bool IsActive { get; private set; }
 
-        public PlayerSports() : base(0)
+        public PlayerSport() : base(0)
         {
 
         }
-        public PlayerSports(bool IsActive, int UserId, Sport sport, Players player) : base(UserId)
+        public PlayerSport(bool IsActive, int UserId, Sport sport, Player player) : base(UserId)
         {
             this.IsActive = IsActive;
             SetPlayer(player);
@@ -24,21 +24,21 @@ namespace RankingUp.Player.Domain.Entities
         }
 
         [Computed]
-        public Sport Sport { get; private set; }
+        public Sport? Sport { get; private set; }
 
         [Computed]
-        public Players Player { get; private set; }
+        public Player? Player { get; private set; }
 
         private void SetSport(Sport Sport)
         {
             this.Sport = Sport;
-            this.SportId = Sport?.Id ?? 0;
+            this.SportId = Sport.Id;
         }
 
-        private void SetPlayer(Players Player)
+        private void SetPlayer(Player Player)
         {
             this.Player = Player;
-            this.PlayerId = Player?.Id ?? 0;
+            this.PlayerId = Player.Id;
         }
 
         public override void Disable(long IdUsuario)

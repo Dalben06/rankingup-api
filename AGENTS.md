@@ -30,7 +30,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 
 ## Architecture and wiring
 
-- The aggregate slices are Club, Player, Sport, and Tournament; each is split into Domain, Application, and Data projects, with the shared base in `RankingUp.Domain`, `RankingUp.Application` and `RankingUp.Infrastructure` (the slices move into these projects in plan steps 2.2–2.5).
+- Clubs, Players, and Sports live in `RankingUp.Domain`, `RankingUp.Application` and `RankingUp.Infrastructure`, one folder per context; the Tournament slice is still split into Domain, Application, and Data projects and moves in at plan step 2.5.
 - The practical flow is API controller -> application service -> domain repository interface -> Data repository/raw Dapper SQL. Keep SQL and Dapper multi-mapping in Data projects.
 - Register services and repositories in `Source/RankingUp.Api/Setup/DependencyInjection.cs`; register mappings through `Setup/AutoMapperConfig.cs`.
 - Tournament domain events use an in-memory singleton queue polled by a hosted service, then MediatR handlers update persistence and publish SignalR messages. This queue is not durable across process restarts.
