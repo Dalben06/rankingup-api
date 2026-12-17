@@ -77,235 +77,147 @@ namespace RankingUp.Core.Data
 
         public async Task<T> GetByIdAsync<T>(string SQL, long Id) where T : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return await con.QueryFirstAsync<T>(SQL + $" AND {GetTableName<T>()}.Id = @Id", new { Id });
-                }
+                this.OpenConnection(con);
+                return await con.QueryFirstAsync<T>(SQL + $" AND {GetTableName<T>()}.Id = @Id", new { Id });
             }
-            catch (Exception) { throw; }
         }
         public async Task<T1> GetByIdAsync<T1, T2>(string SQL, long Id, Func<T1, T2, T1> map, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T1, T2, T1>(SQL + $" AND {GetTableName<T1>()}.Id = @Id", map, splitOn: splitOn, param: new { Id })).FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T1, T2, T1>(SQL + $" AND {GetTableName<T1>()}.Id = @Id", map, splitOn: splitOn, param: new { Id })).FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
         public async Task<T1> GetByIdAsync<T1, T2, T3>(string SQL, long Id, Func<T1, T2, T3, T1> map, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T1, T2, T3, T1>(SQL + $" AND {GetTableName<T1>()}.Id = @Id", map, splitOn: splitOn, param: new { Id })).FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T1, T2, T3, T1>(SQL + $" AND {GetTableName<T1>()}.Id = @Id", map, splitOn: splitOn, param: new { Id })).FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
         public async Task<T1> GetByIdAsync<T1, T2, T3, T4>(string SQL, long Id, Func<T1, T2, T3, T4, T1> map, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T1, T2, T3, T4, T1>(SQL + $" AND {GetTableName<T1>()}.Id = @Id", map, splitOn: splitOn, param: new { Id })).FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T1, T2, T3, T4, T1>(SQL + $" AND {GetTableName<T1>()}.Id = @Id", map, splitOn: splitOn, param: new { Id })).FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
         public async Task<T1> GetByIdAsync<T1, T2, T3, T4, T5>(string SQL, long Id, Func<T1, T2, T3, T4, T5, T1> map, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T1, T2, T3, T4, T5, T1>(SQL + $" AND {GetTableName<T1>()}.Id = @Id", map, splitOn: splitOn, param: new { Id })).FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T1, T2, T3, T4, T5, T1>(SQL + $" AND {GetTableName<T1>()}.Id = @Id", map, splitOn: splitOn, param: new { Id })).FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
         public async Task<T1> GetByIdAsync<T1, T2, T3, T4, T5, T6>(string SQL, long Id, Func<T1, T2, T3, T4, T5, T6, T1> map, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T1, T2, T3, T4, T5, T6, T1>(SQL + $" AND {GetTableName<T1>()}.Id = @Id", map, splitOn: splitOn, param: new { Id })).FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T1, T2, T3, T4, T5, T6, T1>(SQL + $" AND {GetTableName<T1>()}.Id = @Id", map, splitOn: splitOn, param: new { Id })).FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
 
         public async Task<T> GetByIdAsync<T>(string SQL, Guid UUId) where T : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T>(SQL + $" AND {GetTableName<T>()}.UUId = @UUId", new { UUId }))?.FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T>(SQL + $" AND {GetTableName<T>()}.UUId = @UUId", new { UUId }))?.FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
         public async Task<T1> GetByIdAsync<T1, T2>(string SQL, Guid UUId, Func<T1, T2, T1> map, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T1, T2, T1>(SQL + $" AND {GetTableName<T1>()}.UUId = @UUId", map, splitOn: splitOn, param: new { UUId }))?.FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T1, T2, T1>(SQL + $" AND {GetTableName<T1>()}.UUId = @UUId", map, splitOn: splitOn, param: new { UUId }))?.FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
         public async Task<T1> GetByIdAsync<T1, T2, T3>(string SQL, Guid UUId, Func<T1, T2, T3, T1> map, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T1, T2, T3, T1>(SQL + $" AND {GetTableName<T1>()}.UUId = @UUId", map, splitOn: splitOn, param: new { UUId })).FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T1, T2, T3, T1>(SQL + $" AND {GetTableName<T1>()}.UUId = @UUId", map, splitOn: splitOn, param: new { UUId })).FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
         public async Task<T1> GetByIdAsync<T1, T2, T3, T4>(string SQL, Guid UUId, Func<T1, T2, T3, T4, T1> map, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T1, T2, T3, T4, T1>(SQL + $" AND {GetTableName<T1>()}.UUId = @UUId", map, splitOn: splitOn, param: new { UUId })).FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T1, T2, T3, T4, T1>(SQL + $" AND {GetTableName<T1>()}.UUId = @UUId", map, splitOn: splitOn, param: new { UUId })).FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
         public async Task<T1> GetByIdAsync<T1, T2, T3, T4, T5>(string SQL, Guid UUId, Func<T1, T2, T3, T4, T5, T1> map, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T1, T2, T3, T4, T5, T1>(SQL + $" AND {GetTableName<T1>()}.UUId = @UUId", map, splitOn: splitOn, param: new { UUId })).FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T1, T2, T3, T4, T5, T1>(SQL + $" AND {GetTableName<T1>()}.UUId = @UUId", map, splitOn: splitOn, param: new { UUId })).FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
         public async Task<T1> GetByIdAsync<T1, T2, T3, T4, T5, T6>(string SQL, Guid UUId, Func<T1, T2, T3, T4, T5, T6, T1> map, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    this.OpenConnection(con);
-                    return (await con.QueryAsync<T1, T2, T3, T4, T5, T6, T1>(SQL + $" AND {GetTableName<T1>()}.UUId = @UUId", map, splitOn: splitOn, param: new { UUId })).FirstOrDefault();
-                }
+                this.OpenConnection(con);
+                return (await con.QueryAsync<T1, T2, T3, T4, T5, T6, T1>(SQL + $" AND {GetTableName<T1>()}.UUId = @UUId", map, splitOn: splitOn, param: new { UUId })).FirstOrDefault();
             }
-            catch (Exception) { throw; }
         }
-
-        #endregion
-
-        #region GetFirstOrDefault
-
-        //public Task<T1> GetFirstOrDefaultAsync<T1, T2, T3>(string SQL, Func<T1, T2, T3, T1> map, object param = null, string splitOn = "Id") where T1 : BaseEntity
-        //{
-        //    try
-        //    {
-        //        using (var con = this._context.NewConnection)
-        //        {
-        //            return await con.QueryFirstOrDefault<T1>();
-        //        };
-        //    }
-        //    catch (Exception) { throw; }
-        //}
 
         #endregion
 
         #region Get
         public async Task<IEnumerable<T>> GetAsync<T>(string SQL, object param = null) where T : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    return await con.QueryAsync<T>(SQL, param);
-                }
+                return await con.QueryAsync<T>(SQL, param);
             }
-            catch (Exception) { throw; }
         }
 
         public async Task<IEnumerable<T1>> GetAsync<T1, T2>(string SQL, Func<T1, T2, T1> map, object param = null, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    return (await con.QueryAsync<T1, T2, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
-                }
+                return (await con.QueryAsync<T1, T2, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
             }
-            catch (Exception) { throw; }
         }
         public async Task<IEnumerable<T1>> GetAsync<T1, T2, T3>(string SQL, Func<T1, T2, T3, T1> map, object param = null, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    return (await con.QueryAsync<T1, T2, T3, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
-                }
+                return (await con.QueryAsync<T1, T2, T3, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
             }
-            catch (Exception) { throw; }
         }
         public async Task<IEnumerable<T1>> GetAsync<T1, T2, T3, T4>(string SQL, Func<T1, T2, T3, T4, T1> map, object param = null, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    return (await con.QueryAsync<T1, T2, T3, T4, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
-                }
+                return (await con.QueryAsync<T1, T2, T3, T4, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
             }
-            catch (Exception) { throw; }
         }
         public async Task<IEnumerable<T1>> GetAsync<T1, T2, T3, T4, T5>(string SQL, Func<T1, T2, T3, T4, T5, T1> map, object param = null, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    return (await con.QueryAsync<T1, T2, T3, T4, T5, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
-                }
+                return (await con.QueryAsync<T1, T2, T3, T4, T5, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
             }
-            catch (Exception) { throw; }
         }
         public async Task<IEnumerable<T1>> GetAsync<T1, T2, T3, T4, T5, T6>(string SQL, Func<T1, T2, T3, T4, T5, T6, T1> map, object param = null, string splitOn = "Id") where T1 : BaseEntity
         {
-            try
+            using (var con = this._context.NewConnection)
             {
-                using (var con = this._context.NewConnection)
-                {
-                    return (await con.QueryAsync<T1, T2, T3, T4, T5, T6, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
-                }
+                return (await con.QueryAsync<T1, T2, T3, T4, T5, T6, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
             }
-            catch (Exception) { throw; }
         }
 
 
@@ -314,29 +226,17 @@ namespace RankingUp.Core.Data
         #region Action
         public Task<T> InsertAsync<T>(T entity) where T : BaseEntity
         {
-            try
-            {
-                return this._context.DbConnection.CoreInsertAsync<T>(entity);
-            }
-            catch (Exception) { throw; }
+            return this._context.DbConnection.CoreInsertAsync<T>(entity);
         }
 
         public Task<bool> UpdateAsync<T>(T entity) where T : BaseEntity
         {
-            try
-            {
-                return this._context.DbConnection.CoreUpdateAsync<T>(entity);
-            }
-            catch (Exception) { throw; }
+            return this._context.DbConnection.CoreUpdateAsync<T>(entity);
         }
 
         public Task<bool> DeleteAsync<T>(T entity) where T : BaseEntity
         {
-            try
-            {
-                return this._context.DbConnection.CoreUpdateAsync<T>(entity);
-            }
-            catch (Exception) { throw; }
+            return this._context.DbConnection.CoreUpdateAsync<T>(entity);
         }
         #endregion
 

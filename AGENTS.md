@@ -49,6 +49,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 
 - Treat existing names such as `UUId`, `GetInicialData`, `Notificacoes`, `ItensPerPage`, `TornamentId`, and SignalR event `joinned` as compatibility-sensitive; do not silently correct them.
 - User-facing validation and business messages are predominantly Portuguese; match the surrounding contract.
+- Do not catch exceptions to return their message. `Setup/GlobalExceptionHandler.cs` turns a `BusinessRuleException` (client-facing rule failure) into 400 with its message and any other exception into 500 with a generic message and no internal details.
 - Nullable settings, namespace style, and `DateTime.Now` versus `DateTime.UtcNow` are inconsistent across projects. Match the touched project and keep normalization out of unrelated changes.
 - AutoMapper 12.x and MediatR 12.x are deliberately pinned; do not upgrade them incidentally.
 - Build the API image from the repository root with `docker build -f Source/RankingUp.WebApp.API/Dockerfile -t rankingup-back .`; no canonical container port is configured, so verify runtime binding before documenting or changing port mappings.

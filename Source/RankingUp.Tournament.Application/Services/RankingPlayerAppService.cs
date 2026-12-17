@@ -50,74 +50,53 @@ namespace RankingUp.Tournament.Application.Services
 
         public async Task<RequestResponse<IEnumerable<RankingPlayerViewModel>>> GetPlayers(Guid RankingId)
         {
-            try
-            {
-                return new RequestResponse<IEnumerable<RankingPlayerViewModel>>(
-                    this._mapper.Map<IEnumerable<RankingPlayerViewModel>>(await _tournamentTeamRepository.GetAllByTournament(RankingId))
-                    , new Notifiable());
-            }
-            catch (Exception ex)
-            {
-                return new RequestResponse<IEnumerable<RankingPlayerViewModel>>(ex.Message);
-            }
+            return new RequestResponse<IEnumerable<RankingPlayerViewModel>>(
+                this._mapper.Map<IEnumerable<RankingPlayerViewModel>>(await _tournamentTeamRepository.GetAllByTournament(RankingId))
+                , new Notifiable());
         }
 
         public async Task<RequestResponse<IEnumerable<RankingPlayerQueueViewModel>>> GetPlayersOnQueue(Guid RankingId)
         {
-            try
-            {
-                return new RequestResponse<IEnumerable<RankingPlayerQueueViewModel>>(
-                    this._mapper.Map<IEnumerable<RankingPlayerQueueViewModel>>(await _rankingQueueRepository.GetByTournamentIdOrderByCreateDate(RankingId))
-                    , new Notifiable());
-            }
-            catch (Exception ex)
-            {
-                return new RequestResponse<IEnumerable<RankingPlayerQueueViewModel>>(ex.Message);
-            }
+            return new RequestResponse<IEnumerable<RankingPlayerQueueViewModel>>(
+                this._mapper.Map<IEnumerable<RankingPlayerQueueViewModel>>(await _rankingQueueRepository.GetByTournamentIdOrderByCreateDate(RankingId))
+                , new Notifiable());
         }
         public async Task<RequestResponse<RankingPlayerViewModel>> AddPlayer(RankingPlayerViewModel model)
         {
             var noticable = new Notifiable();
-            try
+
+            var ranking = _tournamentsRepository.GetById(model.TournamentUUId);
+            var player = _playerRepository.GetById(model.PlayerUUId);
+
+            await Task.WhenAll(ranking, player);
+            var team = new TournamentTeam(await ranking, await player, true, model.UserId);
+
+            team.Validate();
+            noticable.AddNotifications(team.Notifications);
+            if (team.Tournament?.IsFinish ?? false)
+                noticable.AddNotification("O Ranking já foi finalizado");
+
+            if (team.Tournament != null && team.Tournament.OnlyClubMembers)
             {
-
-                var ranking = _tournamentsRepository.GetById(model.TournamentUUId);
-                var player = _playerRepository.GetById(model.PlayerUUId);
-
-                await Task.WhenAll(ranking, player);
-                var team = new TournamentTeam(await ranking, await player, true, model.UserId);
-
-                team.Validate();
-                noticable.AddNotifications(team.Notifications);
-                if (team.Tournament?.IsFinish ?? false)
-                    noticable.AddNotification("O Ranking já foi finalizado");
-
-                if (team.Tournament != null && team.Tournament.OnlyClubMembers)
-                {
-                    var playersClub = await _playerClubsRepository.GetPlayerAndClubId(team.Tournament.ClubId, team.TeamId);
-                    if (playersClub is null)
-                        noticable.AddNotification("Esse Ranking somente permite jogadores associados ao clube");
-                }
-
-                var playerInRanking = await _tournamentTeamRepository.GetAllByTournament(model.TournamentUUId);
-                if (playerInRanking.Any(x => x.Player.UUId == model.PlayerUUId))
-                    noticable.AddNotification("Jogador já cadastro no Ranking");
-
-
-                if (noticable.Valid)
-                {
-                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                    {
-                        team = await _tournamentTeamRepository.InsertAsync(team);
-                        scope.Complete();
-                    }
-                    QueueTaskEvent.Instance.AddTask(new PlayerInRankingEvent(team.UUId, team.Tournament.UUId, model.UserId, Domain.Enums.PlayerRankingActionEnum.Added));
-                    return new RequestResponse<RankingPlayerViewModel>(_mapper.Map<RankingPlayerViewModel>(await _tournamentTeamRepository.GetById(team.Id)), noticable);
-                }
+                var playersClub = await _playerClubsRepository.GetPlayerAndClubId(team.Tournament.ClubId, team.TeamId);
+                if (playersClub is null)
+                    noticable.AddNotification("Esse Ranking somente permite jogadores associados ao clube");
             }
-            catch (Exception ex)
+
+            var playerInRanking = await _tournamentTeamRepository.GetAllByTournament(model.TournamentUUId);
+            if (playerInRanking.Any(x => x.Player.UUId == model.PlayerUUId))
+                noticable.AddNotification("Jogador já cadastro no Ranking");
+
+
+            if (noticable.Valid)
             {
-                noticable.AddNotification(ex.Message);
+                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
+                {
+                    team = await _tournamentTeamRepository.InsertAsync(team);
+                    scope.Complete();
+                }
+                QueueTaskEvent.Instance.AddTask(new PlayerInRankingEvent(team.UUId, team.Tournament.UUId, model.UserId, Domain.Enums.PlayerRankingActionEnum.Added));
+                return new RequestResponse<RankingPlayerViewModel>(_mapper.Map<RankingPlayerViewModel>(await _tournamentTeamRepository.GetById(team.Id)), noticable);
             }
             return new RequestResponse<RankingPlayerViewModel>(noticable);
         }
@@ -125,39 +104,32 @@ namespace RankingUp.Tournament.Application.Services
         public async Task<NoContentResponse> RemovePlayer(Guid Id, int UseId)
         {
             var noticable = new Notifiable();
-            try
+            var orig = await _tournamentTeamRepository.GetById(Id);
+
+            if (orig is null)
+                throw new BusinessRuleException("Jogador não encontrado!");
+
+            var playerIsPlaying = await _tournamentGameRepository.GetGameNotFinishByTeamAndTournamentId(orig.Tournament.UUId, orig.UUId);
+            if (playerIsPlaying != null)
+                noticable.AddNotification("Não pode remover um jogador em uma partida em andamento!");
+
+            var playerInQueue = (await _rankingQueueRepository.GetByTournamentIdOrderByCreateDate(orig.Tournament.UUId))
+                .FirstOrDefault(player => player.Team.UUId == orig.UUId);
+
+            orig.Disable(UseId);
+            if (noticable.Valid)
             {
-                var orig = await _tournamentTeamRepository.GetById(Id);
-
-                if (orig is null)
-                    throw new Exception("Jogador não encontrado!");
-
-                var playerIsPlaying = await _tournamentGameRepository.GetGameNotFinishByTeamAndTournamentId(orig.Tournament.UUId, orig.UUId);
-                if (playerIsPlaying != null)
-                    noticable.AddNotification("Não pode remover um jogador em uma partida em andamento!");
-
-                var playerInQueue = (await _rankingQueueRepository.GetByTournamentIdOrderByCreateDate(orig.Tournament.UUId))
-                    .FirstOrDefault(player => player.Team.UUId == orig.UUId);
-
-                orig.Disable(UseId);
-                if (noticable.Valid)
+                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                 {
-                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
+                    if (playerInQueue != null)
                     {
-                        if (playerInQueue != null)
-                        {
-                            playerInQueue.Disable(UseId);
-                            await _rankingQueueRepository.DeleteAsync(playerInQueue);
-                        }
-                        await _tournamentTeamRepository.DeleteAsync(orig);
-                        scope.Complete();
+                        playerInQueue.Disable(UseId);
+                        await _rankingQueueRepository.DeleteAsync(playerInQueue);
                     }
-                    QueueTaskEvent.Instance.AddTask(new PlayerInRankingEvent(orig.UUId, orig.Tournament.UUId, UseId, Domain.Enums.PlayerRankingActionEnum.Deleted));
+                    await _tournamentTeamRepository.DeleteAsync(orig);
+                    scope.Complete();
                 }
-            }
-            catch (Exception ex)
-            {
-                noticable.AddNotification(ex.Message);
+                QueueTaskEvent.Instance.AddTask(new PlayerInRankingEvent(orig.UUId, orig.Tournament.UUId, UseId, Domain.Enums.PlayerRankingActionEnum.Deleted));
             }
             return new NoContentResponse(noticable);
         }
@@ -165,43 +137,35 @@ namespace RankingUp.Tournament.Application.Services
         public async Task<RequestResponse<RankingPlayerViewModel>> AddPlayerQuickly(RankingAddPlayerQuicklyViewModel model)
         {
             var noticable = new Notifiable();
-            try
+            var addPlayerModel = new RankingPlayerViewModel
             {
-                var addPlayerModel = new RankingPlayerViewModel
-                {
-                    IsActive = true,
-                    TournamentUUId = model.TournamentUUId,
-                    UserId = model.UserId,
-                };
+                IsActive = true,
+                TournamentUUId = model.TournamentUUId,
+                UserId = model.UserId,
+            };
 
-                var existPlayerByNumber = await _playerRepository.GetByPhoneNumber(model.PhoneNumber.OnlyNumbers());
-                if (existPlayerByNumber != null)
-                {
-                    addPlayerModel.PlayerUUId = existPlayerByNumber.UUId;
-                    return await AddPlayer(addPlayerModel);
-                }
-
-                var modelCreatePlayer = new PlayerCreateViewModel
-                {
-                    ClubUUId = model.ClubUUId ?? Guid.Empty,
-                    Name = model.Name,
-                    Phone = model.PhoneNumber,
-                    UserId = model.UserId,
-                    Description = model.Description,
-                };
-                var resultPlayerCreate = await _playerAppService.CreatePlayer(modelCreatePlayer);
-                noticable.AddNotifications(resultPlayerCreate.Notificacoes.Notifications);
-
-                if (noticable.Invalid) return new RequestResponse<RankingPlayerViewModel>(noticable);
-
-                addPlayerModel.PlayerUUId = resultPlayerCreate.Model.UUId;
+            var existPlayerByNumber = await _playerRepository.GetByPhoneNumber(model.PhoneNumber.OnlyNumbers());
+            if (existPlayerByNumber != null)
+            {
+                addPlayerModel.PlayerUUId = existPlayerByNumber.UUId;
                 return await AddPlayer(addPlayerModel);
             }
-            catch (Exception ex)
+
+            var modelCreatePlayer = new PlayerCreateViewModel
             {
-                noticable.AddNotification(ex.Message);
-            }
-            return new RequestResponse<RankingPlayerViewModel>(noticable);
+                ClubUUId = model.ClubUUId ?? Guid.Empty,
+                Name = model.Name,
+                Phone = model.PhoneNumber,
+                UserId = model.UserId,
+                Description = model.Description,
+            };
+            var resultPlayerCreate = await _playerAppService.CreatePlayer(modelCreatePlayer);
+            noticable.AddNotifications(resultPlayerCreate.Notificacoes.Notifications);
+
+            if (noticable.Invalid) return new RequestResponse<RankingPlayerViewModel>(noticable);
+
+            addPlayerModel.PlayerUUId = resultPlayerCreate.Model.UUId;
+            return await AddPlayer(addPlayerModel);
         }
     }
 }

@@ -30,88 +30,53 @@ namespace RankingUp.Club.Application.Services
 
         public async Task<RequestResponse<InicialDataViewModel>> GetInicialData()
         {
-            try
+            var result = new InicialDataViewModel
             {
-                var result = new InicialDataViewModel
-                {
-                    Sports = _mapper.Map<IEnumerable<SportViewModel>>(await _sportsRepository.GetAll())
-                };
-                return new RequestResponse<InicialDataViewModel>(result, new Notifiable());
-            }
-            catch (Exception ex)
-            {
-                return new RequestResponse<InicialDataViewModel>(ex.Message);
-            }
+                Sports = _mapper.Map<IEnumerable<SportViewModel>>(await _sportsRepository.GetAll())
+            };
+            return new RequestResponse<InicialDataViewModel>(result, new Notifiable());
         }
 
         public async Task<RequestResponse<IEnumerable<ClubViewModel>>> GetAll()
         {
-            try
-            {
-                return new RequestResponse<IEnumerable<ClubViewModel>>(this._mapper.Map<IEnumerable<ClubViewModel>>(await _clubRepository.GetAll()), new Notifiable());
-            }
-            catch (Exception ex)
-            {
-                return new RequestResponse<IEnumerable<ClubViewModel>>(ex.Message);
-            }
+            return new RequestResponse<IEnumerable<ClubViewModel>>(this._mapper.Map<IEnumerable<ClubViewModel>>(await _clubRepository.GetAll()), new Notifiable());
         }
 
         public async Task<RequestResponse<ClubDetailViewModel>> GetClubById(Guid Id)
         {
-            try
-            {
-                return new RequestResponse<ClubDetailViewModel>(
-                    this._mapper.Map<ClubDetailViewModel>(await _clubRepository.GetById(Id))
-                    , new Notifiable());
-            }
-            catch (Exception ex)
-            {
-                return new RequestResponse<ClubDetailViewModel>(ex.Message);
-            }
+            return new RequestResponse<ClubDetailViewModel>(
+                this._mapper.Map<ClubDetailViewModel>(await _clubRepository.GetById(Id))
+                , new Notifiable());
         }
 
         public async Task<RequestResponse<IEnumerable<ClubViewModel>>> GetClubsFromSports(Guid Id)
         {
-            try
-            {
-                return new RequestResponse<IEnumerable<ClubViewModel>>(this._mapper.Map<IEnumerable<ClubViewModel>>(await _clubRepository.GetClubsBySportId(Id)), new Notifiable());
-            }
-            catch (Exception ex)
-            {
-                return new RequestResponse<IEnumerable<ClubViewModel>>(ex.Message);
-            }
+            return new RequestResponse<IEnumerable<ClubViewModel>>(this._mapper.Map<IEnumerable<ClubViewModel>>(await _clubRepository.GetClubsBySportId(Id)), new Notifiable());
         }
 
         public async Task<RequestResponse<ClubDetailViewModel>> CreateClub(CreateClubViewModel clubDetailViewModel)
         {
             var noticable = new Notifiable();
-            try
+            var club = _mapper.Map<Clubs>(clubDetailViewModel);
+            noticable.AddNotifications(club.Notifications);
+
+            IEnumerable<Sports> sports = Enumerable.Empty<Sports>();
+            if (clubDetailViewModel.SportsUUId.Any())
+                sports = await _sportsRepository.GetByIds(clubDetailViewModel.SportsUUId.ToArray());
+
+            if (noticable.Valid)
             {
-                var club = _mapper.Map<Clubs>(clubDetailViewModel);
-                noticable.AddNotifications(club.Notifications);
-
-                IEnumerable<Sports> sports = Enumerable.Empty<Sports>();
-                if (clubDetailViewModel.SportsUUId.Any())
-                    sports = await _sportsRepository.GetByIds(clubDetailViewModel.SportsUUId.ToArray());
-
-                if (noticable.Valid)
+                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                 {
-                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
+                    club = await _clubRepository.InsertAsync(club);
+                    if (sports.Any())
                     {
-                        club = await _clubRepository.InsertAsync(club);
-                        if (sports.Any())
-                        {
-                            foreach (var sport in sports)
-                                await _clubSportRepository.InsertAsync(new ClubSport(club.Id, sport.Id, club.CreatePersonId));
-                        }
-                        scope.Complete();
+                        foreach (var sport in sports)
+                            await _clubSportRepository.InsertAsync(new ClubSport(club.Id, sport.Id, club.CreatePersonId));
                     }
-                    return new RequestResponse<ClubDetailViewModel>(_mapper.Map<ClubDetailViewModel>(await _clubRepository.GetById(club.UUId)), noticable);
+                    scope.Complete();
                 }
-            }
-            catch (Exception ex)
-            {
-                noticable.AddNotification(ex.Message);
+                return new RequestResponse<ClubDetailViewModel>(_mapper.Map<ClubDetailViewModel>(await _clubRepository.GetById(club.UUId)), noticable);
             }
             return new RequestResponse<ClubDetailViewModel>(noticable);
         }
@@ -119,31 +84,24 @@ namespace RankingUp.Club.Application.Services
         public async Task<RequestResponse<ClubDetailViewModel>> UpdateClub(ClubDetailViewModel clubDetailViewModel)
         {
             var noticable = new Notifiable();
-            try
+            var club = _mapper.Map<Clubs>(clubDetailViewModel);
+            var orig = await _clubRepository.GetById(club.UUId);
+
+            if (orig is null)
+                noticable.AddNotification("Clube não encontrado!");
+
+            club.Validate();
+            noticable.AddNotifications(club.Notifications);
+
+            if (noticable.Valid)
             {
-                var club = _mapper.Map<Clubs>(clubDetailViewModel);
-                var orig = await _clubRepository.GetById(club.UUId);
-
-                if (orig is null)
-                    noticable.AddNotification("Clube não encontrado!");
-
-                club.Validate();
-                noticable.AddNotifications(club.Notifications);
-
-                if (noticable.Valid)
+                club.Id = orig.Id;
+                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                 {
-                    club.Id = orig.Id;
-                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                    {
-                        await _clubRepository.UpdateAsync(club);
-                        scope.Complete();
-                    }
-                    return new RequestResponse<ClubDetailViewModel>(_mapper.Map<ClubDetailViewModel>(await _clubRepository.GetById(club.UUId)), noticable);
+                    await _clubRepository.UpdateAsync(club);
+                    scope.Complete();
                 }
-            }
-            catch (Exception ex)
-            {
-                noticable.AddNotification(ex.Message);
+                return new RequestResponse<ClubDetailViewModel>(_mapper.Map<ClubDetailViewModel>(await _clubRepository.GetById(club.UUId)), noticable);
             }
             return new RequestResponse<ClubDetailViewModel>(noticable);
         }
@@ -151,34 +109,27 @@ namespace RankingUp.Club.Application.Services
         public async Task<NoContentResponse> DisableClub(Guid Id, int UserId)
         {
             var noticable = new Notifiable();
-            try
+            var orig = await _clubRepository.GetById(Id);
+
+            if (orig is null)
+                throw new BusinessRuleException("Clube não encontrado!");
+
+            orig.Disable(UserId);
+
+            if (noticable.Valid)
             {
-                var orig = await _clubRepository.GetById(Id);
-
-                if (orig is null)
-                    throw new Exception("Clube não encontrado!");
-
-                orig.Disable(UserId);
-
-                if (noticable.Valid)
+                var sports = (await this._clubSportRepository.GetSportFromClubId(Id)).Select(x => { x.Disable(UserId); return x; });
+                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                 {
-                    var sports = (await this._clubSportRepository.GetSportFromClubId(Id)).Select(x => { x.Disable(UserId); return x; });
-                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
+                    if (sports.Any())
                     {
-                        if (sports.Any())
-                        {
-                            foreach (var sport in sports)
-                                await _clubSportRepository.DeleteAsync(sport);
-                        }
-
-                        await _clubRepository.DeleteAsync(orig);
-                        scope.Complete();
+                        foreach (var sport in sports)
+                            await _clubSportRepository.DeleteAsync(sport);
                     }
+
+                    await _clubRepository.DeleteAsync(orig);
+                    scope.Complete();
                 }
-            }
-            catch (Exception ex)
-            {
-                noticable.AddNotification(ex.Message);
             }
             return new NoContentResponse(noticable);
         }
@@ -187,36 +138,29 @@ namespace RankingUp.Club.Application.Services
         {
             var noticable = new Notifiable();
             var viewModel = new ClubSportViewModel();
-            try
+
+
+            var club = await _clubRepository.GetById(clubDetailViewModel.ClubUUId);
+            if (club is null)
+                throw new BusinessRuleException("Clube não encontrado!");
+
+            var sport = await _sportsRepository.GetById(clubDetailViewModel.SportUUId);
+            if (sport is null)
+                throw new BusinessRuleException("Esporte não encontrado!");
+
+            var exist = await _clubRepository.GetClubAndSportId(clubDetailViewModel.ClubUUId, clubDetailViewModel.SportUUId);
+            if (exist != null && exist.Any())
+                throw new BusinessRuleException("Esporte ja cadastrado!");
+
+            if (noticable.Valid)
             {
-
-
-                var club = await _clubRepository.GetById(clubDetailViewModel.ClubUUId);
-                if (club is null)
-                    throw new Exception("Clube não encontrado!");
-
-                var sport = await _sportsRepository.GetById(clubDetailViewModel.SportUUId);
-                if (sport is null)
-                    throw new Exception("Esporte não encontrado!");
-
-                var exist = await _clubRepository.GetClubAndSportId(clubDetailViewModel.ClubUUId, clubDetailViewModel.SportUUId);
-                if (exist != null && exist.Any())
-                    throw new Exception("Esporte ja cadastrado!");
-
-                if (noticable.Valid)
+                ClubSport result;
+                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                 {
-                    ClubSport result;
-                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                    {
-                        result = await _clubSportRepository.InsertAsync(new ClubSport(club.Id, sport.Id, clubDetailViewModel.UserId));
-                        scope.Complete();
-                    }
-                    viewModel = _mapper.Map<ClubSportViewModel>(await _clubSportRepository.GetById(result.UUId));
+                    result = await _clubSportRepository.InsertAsync(new ClubSport(club.Id, sport.Id, clubDetailViewModel.UserId));
+                    scope.Complete();
                 }
-            }
-            catch (Exception ex)
-            {
-                noticable.AddNotification(ex.Message);
+                viewModel = _mapper.Map<ClubSportViewModel>(await _clubSportRepository.GetById(result.UUId));
             }
             return new RequestResponse<ClubSportViewModel>(viewModel, noticable);
         }
@@ -225,30 +169,23 @@ namespace RankingUp.Club.Application.Services
         public async Task<NoContentResponse> RemoveSportOnClub(Guid Id, int UserId)
         {
             var noticable = new Notifiable();
-            try
+            var orig = await _clubSportRepository.GetById(Id);
+
+            if (orig is null)
+                throw new BusinessRuleException("Esporte do Clube não encontrado!");
+
+            orig.Disable(UserId);
+            if (noticable.Valid)
             {
-                var orig = await _clubSportRepository.GetById(Id);
 
-                if (orig is null)
-                    throw new Exception("Esporte do Clube não encontrado!");
-
-                orig.Disable(UserId);
-                if (noticable.Valid)
+                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                 {
 
-                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                    {
-
-                        await _clubSportRepository.DeleteAsync(orig);
+                    await _clubSportRepository.DeleteAsync(orig);
 
 
-                        scope.Complete();
-                    }
+                    scope.Complete();
                 }
-            }
-            catch (Exception ex)
-            {
-                noticable.AddNotification(ex.Message);
             }
             return new NoContentResponse(noticable);
         }

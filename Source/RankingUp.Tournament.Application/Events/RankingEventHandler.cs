@@ -46,165 +46,130 @@ namespace RankingUp.Tournament.Application.Events
 
         public async Task Handle(PlayerInRankingEvent notification, CancellationToken cancellationToken)
         {
-            try
-            {
-                var tournament = await _tournamentsRepository.GetById(notification.TournamentUUId);
+            var tournament = await _tournamentsRepository.GetById(notification.TournamentUUId);
 
-                if (notification.Action == PlayerRankingActionEnum.Added)
+            if (notification.Action == PlayerRankingActionEnum.Added)
+            {
+                var team = await _tournamentTeamRepository.GetById(notification.UUId);
+                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                 {
-                    var team = await _tournamentTeamRepository.GetById(notification.UUId);
+                    await _rankingQueueRepository.InsertAsync(new RankingQueue(tournament, team, notification.UserId));
+                    scope.Complete();
+                }
+            }
+            else
+            {
+                var playerInQueue = (await _rankingQueueRepository.GetByTournamentIdOrderByCreateDate(notification.TournamentUUId))
+                    ?.FirstOrDefault(x => x.Team.UUId == notification.UUId);
+
+                if (playerInQueue != null)
+                {
                     using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                     {
-                        await _rankingQueueRepository.InsertAsync(new RankingQueue(tournament, team, notification.UserId));
+                        playerInQueue.Disable(notification.UserId);
+                        await _rankingQueueRepository.DeleteAsync(playerInQueue);
                         scope.Complete();
                     }
                 }
-                else
-                {
-                    var playerInQueue = (await _rankingQueueRepository.GetByTournamentIdOrderByCreateDate(notification.TournamentUUId))
-                        ?.FirstOrDefault(x => x.Team.UUId == notification.UUId);
 
-                    if (playerInQueue != null)
-                    {
-                        using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                        {
-                            playerInQueue.Disable(notification.UserId);
-                            await _rankingQueueRepository.DeleteAsync(playerInQueue);
-                            scope.Complete();
-                        }
-                    }
-
-                }
-
-                var signalrEvent = new RankingUpdateSignalr(
-                    notification.UUId,
-                    notification.Action == PlayerRankingActionEnum.Added ? SignalrRankingEventType.PlayerAdded : SignalrRankingEventType.PlayerRemoved,
-                    notification.Action == PlayerRankingActionEnum.Added
-                    ? _mapper.Map<RankingPlayerViewModel>(await _tournamentTeamRepository.GetById(notification.UUId))
-                    : new RankingPlayerViewModel { UUId = notification.UUId, TournamentUUId = notification.TournamentUUId });
-
-
-                await this._hubContext.Clients.Groups(notification.TournamentUUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
-
-                if (tournament.AutoQueue && notification.Action == PlayerRankingActionEnum.Added && tournament.IsStart && !tournament.IsFinish)
-                    await _rankingGameService.CreateGameUsingQueue(notification.TournamentUUId, notification.UserId);
             }
-            catch (Exception)
-            {
-                throw;
-            }
+
+            var signalrEvent = new RankingUpdateSignalr(
+                notification.UUId,
+                notification.Action == PlayerRankingActionEnum.Added ? SignalrRankingEventType.PlayerAdded : SignalrRankingEventType.PlayerRemoved,
+                notification.Action == PlayerRankingActionEnum.Added
+                ? _mapper.Map<RankingPlayerViewModel>(await _tournamentTeamRepository.GetById(notification.UUId))
+                : new RankingPlayerViewModel { UUId = notification.UUId, TournamentUUId = notification.TournamentUUId });
+
+
+            await this._hubContext.Clients.Groups(notification.TournamentUUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
+
+            if (tournament.AutoQueue && notification.Action == PlayerRankingActionEnum.Added && tournament.IsStart && !tournament.IsFinish)
+                await _rankingGameService.CreateGameUsingQueue(notification.TournamentUUId, notification.UserId);
         }
 
         public async Task Handle(RankingStartedEvent notification, CancellationToken cancellationToken)
         {
-            try
-            {
-                var tournament = await _tournamentsRepository.GetById(notification.UUId);
-                var signalrEvent = new RankingUpdateSignalr(
-                   notification.UUId,
-                   SignalrRankingEventType.RankingStarted,
-                   _mapper.Map<RankingDetailViewModel>(tournament));
-                await this._hubContext.Clients.Group(notification.UUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
+            var tournament = await _tournamentsRepository.GetById(notification.UUId);
+            var signalrEvent = new RankingUpdateSignalr(
+               notification.UUId,
+               SignalrRankingEventType.RankingStarted,
+               _mapper.Map<RankingDetailViewModel>(tournament));
+            await this._hubContext.Clients.Group(notification.UUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
 
-                if (tournament.AutoQueue)
+            if (tournament.AutoQueue)
+            {
+                var playersInQueue = await this._rankingQueueRepository.GetByTournamentIdOrderByCreateDate(notification.UUId);
+                if (playersInQueue.Any())
                 {
-                    var playersInQueue = await this._rankingQueueRepository.GetByTournamentIdOrderByCreateDate(notification.UUId);
-                    if (playersInQueue.Any())
-                    {
-                        for (int i = 0; i < playersInQueue.Count(); i += 2)
-                            await _rankingGameService.CreateGameUsingQueue(notification.UUId, notification.UserId);
-                    }
+                    for (int i = 0; i < playersInQueue.Count(); i += 2)
+                        await _rankingGameService.CreateGameUsingQueue(notification.UUId, notification.UserId);
                 }
+            }
 
-            }
-            catch (Exception)
-            {
-                throw;
-            }
         }
 
         public async Task Handle(RankingEndedEvent notification, CancellationToken cancellationToken)
         {
-            try
-            {
-                var tournament = await _tournamentsRepository.GetById(notification.UUId);
-                var signalrEvent = new RankingUpdateSignalr(
-                   notification.UUId,
-                   SignalrRankingEventType.RankingFinished,
-                   _mapper.Map<RankingDetailViewModel>(tournament));
-                await this._hubContext.Clients.Groups(notification.UUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
+            var tournament = await _tournamentsRepository.GetById(notification.UUId);
+            var signalrEvent = new RankingUpdateSignalr(
+               notification.UUId,
+               SignalrRankingEventType.RankingFinished,
+               _mapper.Map<RankingDetailViewModel>(tournament));
+            await this._hubContext.Clients.Groups(notification.UUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
 
 
-            }
-            catch (Exception)
-            {
-                throw;
-            }
         }
 
         public async Task Handle(RankingGameCreatedEvent notification, CancellationToken cancellationToken)
         {
-            try
-            {
 
-                var signalrEvent = new RankingUpdateSignalr(
-                   notification.UUId,
-                   SignalrRankingEventType.GameCreated,
-                   _mapper.Map<RankingGameDetailViewModel>(await _tournamentGameRepository.GetById(notification.UUId)));
+            var signalrEvent = new RankingUpdateSignalr(
+               notification.UUId,
+               SignalrRankingEventType.GameCreated,
+               _mapper.Map<RankingGameDetailViewModel>(await _tournamentGameRepository.GetById(notification.UUId)));
 
-                await this._hubContext.Clients.Groups(notification.TournamentId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
+            await this._hubContext.Clients.Groups(notification.TournamentId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
 
-            }
-            catch (Exception)
-            {
-                throw;
-            }
         }
 
         public async Task Handle(RankingGameUpdatedEvent notification, CancellationToken cancellationToken)
         {
-            try
+            var tournament = await _tournamentsRepository.GetById(notification.TournamentId);
+            var game = await _tournamentGameRepository.GetById(notification.UUId);
+            var signalrEvent = new RankingUpdateSignalr(
+               notification.UUId,
+               notification.IsFinished ? SignalrRankingEventType.GameFinished : SignalrRankingEventType.GameUpdated,
+               _mapper.Map<RankingGameDetailViewModel>(game));
+
+            await this._hubContext.Clients.Groups(notification.TournamentId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
+
+            if (notification.IsFinished && notification.NeedCreateMatch && tournament.IsStart && !tournament.IsFinish)
             {
-                var tournament = await _tournamentsRepository.GetById(notification.TournamentId);
-                var game = await _tournamentGameRepository.GetById(notification.UUId);
-                var signalrEvent = new RankingUpdateSignalr(
-                   notification.UUId,
-                   notification.IsFinished ? SignalrRankingEventType.GameFinished : SignalrRankingEventType.GameUpdated,
-                   _mapper.Map<RankingGameDetailViewModel>(game));
-
-                await this._hubContext.Clients.Groups(notification.TournamentId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
-
-                if (notification.IsFinished && notification.NeedCreateMatch && tournament.IsStart && !tournament.IsFinish)
+                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                 {
-                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                    {
-                        await _rankingQueueRepository.InsertAsync(new RankingQueue(tournament, game.TeamOne, notification.UserId));
-                        await _rankingQueueRepository.InsertAsync(new RankingQueue(tournament, game.TeamTwo, notification.UserId));
-                        scope.Complete();
-                    }
-
-                    if (tournament.AutoQueue)
-                    {
-                        var newTableRanking = await _rankingGameService.GetRankingPlayers(notification.TournamentId);
-                        if (newTableRanking.Model.Any())
-                        {
-                            var signalrEventRankingPlayers = new RankingUpdateSignalr(
-                               notification.UUId,
-                               SignalrRankingEventType.RankingTable,
-                               newTableRanking.Model);
-                            await this._hubContext.Clients.Groups(notification.TournamentId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEventRankingPlayers);
-                        }
-
-                        await _rankingGameService.CreateGameUsingQueue(notification.TournamentId, notification.UserId);
-                    }
+                    await _rankingQueueRepository.InsertAsync(new RankingQueue(tournament, game.TeamOne, notification.UserId));
+                    await _rankingQueueRepository.InsertAsync(new RankingQueue(tournament, game.TeamTwo, notification.UserId));
+                    scope.Complete();
                 }
 
+                if (tournament.AutoQueue)
+                {
+                    var newTableRanking = await _rankingGameService.GetRankingPlayers(notification.TournamentId);
+                    if (newTableRanking.Model.Any())
+                    {
+                        var signalrEventRankingPlayers = new RankingUpdateSignalr(
+                           notification.UUId,
+                           SignalrRankingEventType.RankingTable,
+                           newTableRanking.Model);
+                        await this._hubContext.Clients.Groups(notification.TournamentId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEventRankingPlayers);
+                    }
 
+                    await _rankingGameService.CreateGameUsingQueue(notification.TournamentId, notification.UserId);
+                }
             }
-            catch (Exception)
-            {
-                throw;
-            }
+
+
         }
 
     }
