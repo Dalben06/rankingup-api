@@ -104,10 +104,17 @@ Every step below also needs:
   restarting postgres (2026-12-17, #35).
 
 ### 1.2 Dockerfile
-- [ ] `docker compose up --build` is healthy.
-- [ ] `docker compose exec api id -u` is not 0.
-- [ ] `docker buildx build --platform linux/amd64 -f Source/RankingUp.WebApp.API/Dockerfile .` succeeds.
-- [ ] A second build with only a `.cs` change skips the restore layer.
+- [x] `docker compose up --build` is healthy.
+  Evidence: `docker compose up --build --wait` → postgres and api Healthy; `smoke_local.sh` → "smoke OK"
+  (2026-12-17, #36).
+- [x] `docker compose exec api id -u` is not 0.
+  Evidence: prints `1654` (the image's `app` user) (2026-12-17, #36).
+- [x] `docker buildx build --platform linux/amd64 -f Source/RankingUp.WebApp.API/Dockerfile .` succeeds.
+  Evidence: exit 0 on an arm64 Mac (emulated) (2026-12-17, #36).
+- [x] A second build with only a `.cs` change skips the restore layer.
+  Evidence: after appending a comment to `RankingUp.Core/Domain/BaseEntity.cs`, `--progress=plain` shows
+  `[build 19/20] RUN dotnet restore … CACHED` while `COPY Source/` and `dotnet publish` ran again; file
+  restored (2026-12-17, #36).
 
 ### 1.3 CORS and Swagger from configuration
 - [ ] With `ASPNETCORE_ENVIRONMENT=Production`, `/swagger` returns 404.
