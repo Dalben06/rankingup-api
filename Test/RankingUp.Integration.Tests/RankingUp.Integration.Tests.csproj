@@ -16,7 +16,7 @@
 
   <!-- Club.Application and Sport.Data until steps 2.2 and 2.3 move them into the four projects. -->
   <ItemGroup>
-    <ProjectReference Include="..\..\Source\RankingUp.Club.Application\RankingUp.Club.Application.csproj" />
+    <ProjectReference Include="..\..\Source\RankingUp.Application\RankingUp.Application.csproj" />
     <ProjectReference Include="..\..\Source\RankingUp.Infrastructure\RankingUp.Infrastructure.csproj" />
   </ItemGroup>
 

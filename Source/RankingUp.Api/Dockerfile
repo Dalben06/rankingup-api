@@ -12,9 +12,6 @@ COPY global.json Directory.Build.props Directory.Packages.props ./
 COPY Source/RankingUp.Api/RankingUp.Api.csproj Source/RankingUp.Api/
 COPY Source/RankingUp.Application/RankingUp.Application.csproj Source/RankingUp.Application/
 COPY Source/RankingUp.Background.Service/RankingUp.Background.Service.csproj Source/RankingUp.Background.Service/
-COPY Source/RankingUp.Club.Application/RankingUp.Club.Application.csproj Source/RankingUp.Club.Application/
-COPY Source/RankingUp.Club.Data/RankingUp.Club.Data.csproj Source/RankingUp.Club.Data/
-COPY Source/RankingUp.Club.Domain/RankingUp.Club.Domain.csproj Source/RankingUp.Club.Domain/
 COPY Source/RankingUp.Domain/RankingUp.Domain.csproj Source/RankingUp.Domain/
 COPY Source/RankingUp.Infrastructure/RankingUp.Infrastructure.csproj Source/RankingUp.Infrastructure/
 COPY Source/RankingUp.Player.Application/RankingUp.Player.Application.csproj Source/RankingUp.Player.Application/

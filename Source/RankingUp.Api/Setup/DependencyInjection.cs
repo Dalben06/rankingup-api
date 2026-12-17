@@ -1,6 +1,6 @@
-﻿using RankingUp.Club.Application.Services;
-using RankingUp.Club.Data.Repositories;
-using RankingUp.Club.Domain.IRepositories;
+﻿using RankingUp.Application.Clubs.Services;
+using RankingUp.Infrastructure.Persistence.Clubs;
+using RankingUp.Domain.Clubs;
 using RankingUp.Application.Common.Messaging;
 using RankingUp.Infrastructure.Messaging;
 using RankingUp.Infrastructure.Configuration;

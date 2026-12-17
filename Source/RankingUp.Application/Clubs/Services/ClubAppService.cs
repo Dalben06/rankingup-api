@@ -1,14 +1,13 @@
-﻿using AutoMapper;
-using RankingUp.Club.Application.ViewModels;
-using RankingUp.Club.Domain.Entities;
-using RankingUp.Club.Domain.IRepositories;
+﻿using RankingUp.Application.Clubs.Mappings;
+using RankingUp.Application.Clubs.ViewModels;
+using RankingUp.Domain.Clubs;
 using RankingUp.Domain.Common;
 using RankingUp.Application.Common.Responses;
-using RankingUp.Application.Sports.ViewModels;
+using RankingUp.Application.Sports.Mappings;
 using RankingUp.Domain.Sports;
 using System.Transactions;
 
-namespace RankingUp.Club.Application.Services
+namespace RankingUp.Application.Clubs.Services
 {
     public class ClubAppService : IClubAppService
     {
@@ -16,14 +15,11 @@ namespace RankingUp.Club.Application.Services
         private readonly IClubRepository _clubRepository;
         private readonly IClubSportRepository _clubSportRepository;
         private readonly ISportRepository _sportRepository;
-        private readonly IMapper _mapper;
         public ClubAppService(IClubRepository clubRepository
-                                , IMapper mapper
                                 , IClubSportRepository clubSportRepository
                                 , ISportRepository sportRepository)
         {
             _clubRepository = clubRepository;
-            _mapper = mapper;
             _clubSportRepository = clubSportRepository;
             _sportRepository = sportRepository;
         }
@@ -32,32 +28,30 @@ namespace RankingUp.Club.Application.Services
         {
             var result = new InicialDataViewModel
             {
-                Sports = _mapper.Map<IEnumerable<SportViewModel>>(await _sportRepository.GetAll())
+                Sports = (await _sportRepository.GetAll()).ToViewModels()
             };
             return new RequestResponse<InicialDataViewModel>(result, new Notifiable());
         }
 
         public async Task<RequestResponse<IEnumerable<ClubViewModel>>> GetAll()
         {
-            return new RequestResponse<IEnumerable<ClubViewModel>>(this._mapper.Map<IEnumerable<ClubViewModel>>(await _clubRepository.GetAll()), new Notifiable());
+            return new RequestResponse<IEnumerable<ClubViewModel>>((await _clubRepository.GetAll()).ToViewModels(), new Notifiable());
         }
 
         public async Task<RequestResponse<ClubDetailViewModel>> GetClubById(Guid Id)
         {
-            return new RequestResponse<ClubDetailViewModel>(
-                this._mapper.Map<ClubDetailViewModel>(await _clubRepository.GetById(Id))
-                , new Notifiable());
+            return DetailResponse(await _clubRepository.GetById(Id), new Notifiable());
         }
 
         public async Task<RequestResponse<IEnumerable<ClubViewModel>>> GetClubsFromSports(Guid Id)
         {
-            return new RequestResponse<IEnumerable<ClubViewModel>>(this._mapper.Map<IEnumerable<ClubViewModel>>(await _clubRepository.GetClubsBySportId(Id)), new Notifiable());
+            return new RequestResponse<IEnumerable<ClubViewModel>>((await _clubRepository.GetClubsBySportId(Id)).ToViewModels(), new Notifiable());
         }
 
         public async Task<RequestResponse<ClubDetailViewModel>> CreateClub(CreateClubViewModel clubDetailViewModel)
         {
             var noticable = new Notifiable();
-            var club = _mapper.Map<Clubs>(clubDetailViewModel);
+            var club = clubDetailViewModel.ToEntity();
             noticable.AddNotifications(club.Notifications);
 
             IEnumerable<Sport> sports = Enumerable.Empty<Sport>();
@@ -76,7 +70,7 @@ namespace RankingUp.Club.Application.Services
                     }
                     scope.Complete();
                 }
-                return new RequestResponse<ClubDetailViewModel>(_mapper.Map<ClubDetailViewModel>(await _clubRepository.GetById(club.UUId)), noticable);
+                return DetailResponse(await _clubRepository.GetById(club.UUId), noticable);
             }
             return new RequestResponse<ClubDetailViewModel>(noticable);
         }
@@ -84,7 +78,7 @@ namespace RankingUp.Club.Application.Services
         public async Task<RequestResponse<ClubDetailViewModel>> UpdateClub(ClubDetailViewModel clubDetailViewModel)
         {
             var noticable = new Notifiable();
-            var club = _mapper.Map<Clubs>(clubDetailViewModel);
+            var club = clubDetailViewModel.ToEntity();
             var orig = await _clubRepository.GetById(club.UUId);
 
             if (orig is null)
@@ -93,7 +87,7 @@ namespace RankingUp.Club.Application.Services
             club.Validate();
             noticable.AddNotifications(club.Notifications);
 
-            if (noticable.Valid)
+            if (orig is not null && noticable.Valid)
             {
                 club.Id = orig.Id;
                 using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
@@ -101,7 +95,7 @@ namespace RankingUp.Club.Application.Services
                     await _clubRepository.UpdateAsync(club);
                     scope.Complete();
                 }
-                return new RequestResponse<ClubDetailViewModel>(_mapper.Map<ClubDetailViewModel>(await _clubRepository.GetById(club.UUId)), noticable);
+                return DetailResponse(await _clubRepository.GetById(club.UUId), noticable);
             }
             return new RequestResponse<ClubDetailViewModel>(noticable);
         }
@@ -160,7 +154,11 @@ namespace RankingUp.Club.Application.Services
                     result = await _clubSportRepository.InsertAsync(new ClubSport(club.Id, sport.Id, clubDetailViewModel.UserId));
                     scope.Complete();
                 }
-                viewModel = _mapper.Map<ClubSportViewModel>(await _clubSportRepository.GetById(result.UUId));
+                var inserted = await _clubSportRepository.GetById(result.UUId);
+                if (inserted is null)
+                    return new RequestResponse<ClubSportViewModel>(noticable);
+
+                viewModel = inserted.ToViewModel();
             }
             return new RequestResponse<ClubSportViewModel>(viewModel, noticable);
         }
@@ -190,6 +188,9 @@ namespace RankingUp.Club.Application.Services
             return new NoContentResponse(noticable);
         }
 
-
+        private static RequestResponse<ClubDetailViewModel> DetailResponse(Club? club, Notifiable notifiable)
+            => club is null
+                ? new RequestResponse<ClubDetailViewModel>(notifiable)
+                : new RequestResponse<ClubDetailViewModel>(club.ToDetailViewModel(), notifiable);
     }
 }

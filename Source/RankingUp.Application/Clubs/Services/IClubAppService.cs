@@ -1,7 +1,7 @@
-﻿using RankingUp.Club.Application.ViewModels;
+﻿using RankingUp.Application.Clubs.ViewModels;
 using RankingUp.Application.Common.Responses;
 
-namespace RankingUp.Club.Application.Services
+namespace RankingUp.Application.Clubs.Services
 {
     public interface IClubAppService
     {

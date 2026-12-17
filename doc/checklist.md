@@ -209,10 +209,31 @@ Every step below also needs:
   `smoke_local.sh` → "smoke OK", same output apart from the generated ids (2026-12-17, #44).
 
 ### 2.3 Move Clubs
-- [ ] The old Club projects are gone from `RankingUp.sln`.
-- [ ] `grep -rn AutoMapper` in the Clubs context is empty.
-- [ ] Zero nullable warnings in the moved code.
-- [ ] Smoke passes with identical responses (JSON diff before/after).
+- [x] The old Club projects are gone from `RankingUp.sln`.
+  Evidence: `grep -c "RankingUp.Club" RankingUp.sln` → 0; `dotnet sln list` → 11 source + 3 test projects;
+  `Source/RankingUp.Club.*` deleted; code now in `RankingUp.Domain/Clubs`, `RankingUp.Application/Clubs` and
+  `RankingUp.Infrastructure/Persistence/Clubs`; entity `Clubs` renamed `Club` with `[Table("Clubs")]`;
+  unused `ECategory` deleted (2026-12-17, #45).
+- [x] `grep -rn AutoMapper` in the Clubs context is empty.
+  Evidence: `grep -rn AutoMapper Source/RankingUp.Domain/Clubs Source/RankingUp.Application/Clubs
+  Source/RankingUp.Infrastructure/Persistence/Clubs` → no match; mapping in
+  `Application/Clubs/Mappings/ClubMappings.cs`; the Player profile bridges `Club → ClubViewModel` through
+  `ToViewModel()` until 2.4 (2026-12-17, #45).
+- [x] Zero nullable warnings in the moved code.
+  Evidence: `dotnet build RankingUp.sln --no-incremental` → 0 warnings, 0 errors; `dotnet format
+  --verify-no-changes` exit 0; `dotnet test` → Domain.Tests 2/2, Architecture.Tests 4/4,
+  Integration.Tests 19/19 (2026-12-17, #45).
+- [x] Smoke passes with identical responses (JSON diff before/after).
+  Evidence: on a fresh `docker compose down -v && up --build --wait`, `main` and this branch return identical
+  JSON and status codes (`diff -r` empty) for `swagger.json` and 48 calls: club reads (`GetInicialData`,
+  `GetAll`, `GetClub`, `GetClubsBySport`, seeded and unknown), `CreateClub` (full with a sport, minimal with
+  null optional fields, no `uuId`, invalid), `UpdateClub` (full, optional fields to null, unknown, invalid),
+  `Club/AddSport` (new, duplicate, unknown sport, unknown club), `RemoveSport` (existing, unknown),
+  `DisableClub` (existing, unknown), `CreatePlayer` with a club, `Player/AddClub` (new, duplicate, unknown),
+  player reads by club, `CreateRanking` with a club (and unknown club), `GetRankingsByClub`; generated UUIDs
+  normalized; two runs on `main` are identical. `smoke_local.sh` → "smoke OK". Accepted change:
+  `CreateClub` without `sportsUUId` now creates the club (200) and `"sportsUUId": null` returns a 400
+  validation error; both returned 500 on `main` (2026-12-17, #45).
 
 ### 2.4 Move Players
 - [ ] The old Player projects are gone from `RankingUp.sln`.

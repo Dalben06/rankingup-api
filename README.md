@@ -99,10 +99,6 @@ Source/
 ├── RankingUp.Infrastructure      # Shared base — DapperRepository, DbFactory, Settings, MediatR
 ├── RankingUp.Background.Service  # Hosted background services
 │
-├── RankingUp.Club.Domain         # Club aggregate — entities, interfaces
-├── RankingUp.Club.Application    # Club use cases, AutoMapper profiles, MediatR handlers
-├── RankingUp.Club.Data           # Club Dapper repositories
-│
 ├── RankingUp.Player.Domain
 ├── RankingUp.Player.Application
 ├── RankingUp.Player.Data

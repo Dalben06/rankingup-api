@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using RankingUp.Club.Application.Services;
-using RankingUp.Club.Application.ViewModels;
+using RankingUp.Application.Clubs.Services;
+using RankingUp.Application.Clubs.ViewModels;
 
 namespace RankingUp.Api.Controllers
 {

@@ -2,7 +2,7 @@
 using RankingUp.Domain.Common;
 using RankingUp.Domain.Sports;
 
-namespace RankingUp.Club.Domain.Entities
+namespace RankingUp.Domain.Clubs
 {
     [Table("ClubSports")]
     public class ClubSport : AuditEntity
@@ -10,9 +10,9 @@ namespace RankingUp.Club.Domain.Entities
         public int ClubId { get; set; }
         public int SportId { get; set; }
         [Computed]
-        public Clubs Club { get; set; }
+        public Club? Club { get; set; }
         [Computed]
-        public Sport Sport { get; set; }
+        public Sport? Sport { get; set; }
 
         public ClubSport() : base(0)
         {

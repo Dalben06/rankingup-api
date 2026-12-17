@@ -1,7 +1,6 @@
-﻿using RankingUp.Club.Domain.Entities;
-using RankingUp.Domain.Common.Repositories;
+﻿using RankingUp.Domain.Common.Repositories;
 
-namespace RankingUp.Club.Domain.IRepositories
+namespace RankingUp.Domain.Clubs
 {
     public interface IClubSportRepository : IInsertRepository<ClubSport>, IUpdateRepository<ClubSport>, IDeleteRepository<ClubSport>, IGetRepository<ClubSport>
     {

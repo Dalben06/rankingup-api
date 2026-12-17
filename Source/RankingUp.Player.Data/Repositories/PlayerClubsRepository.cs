@@ -1,4 +1,4 @@
-﻿using RankingUp.Club.Domain.Entities;
+﻿using RankingUp.Domain.Clubs;
 using RankingUp.Infrastructure.Persistence;
 using RankingUp.Player.Domain.Entities;
 using RankingUp.Player.Domain.IRepositories;
@@ -52,10 +52,10 @@ namespace RankingUp.Player.Data.Repositories
         public Task<bool> UpdateAsync(PlayerClubs entity) => _baseRepository.UpdateAsync<PlayerClubs>(entity);
         public Task<bool> DeleteAsync(PlayerClubs entity) => _baseRepository.DeleteAsync<PlayerClubs>(entity);
 
-        public Task<IEnumerable<Clubs>> GetClubsFromPlayer(Guid Id)
+        public Task<IEnumerable<Club>> GetClubsFromPlayer(Guid Id)
         {
             var SQL = $@" SELECT Clubs.*  {FROM()} AND Players.UUId = @Id";
-            return _baseRepository.GetAsync<Clubs>(SQL, new { Id });
+            return _baseRepository.GetAsync<Club>(SQL, new { Id });
         }
 
         public Task<IEnumerable<Players>> GetPlayersFromClub(Guid Id)
