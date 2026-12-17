@@ -26,8 +26,8 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Configure both `DatabaseContext:DatabaseType` and `DatabaseContext:ConnectionString` through User Secrets or environment variables, never tracked `appsettings*.json` files.
 - `DatabaseType` values are `1` MySQL, `2` SQL Server, and `3` PostgreSQL. Local development and `compose.yaml` use PostgreSQL; `Scripts/recreate_database.sql` and `Scripts/seed_local_database.sql` are PostgreSQL-specific.
 - `Scripts/recreate_database.sql` is PostgreSQL-specific and destructive; do not run it as a routine setup or verification step.
-- Local launch profiles use `http://localhost:5216` and `https://localhost:7056`; Swagger is always enabled and SignalR is mapped at `/api/rankinghub`.
-- CORS currently permits only `http://localhost:5173` with credentials.
+- Local launch profiles use `http://localhost:5216` and `https://localhost:7056`; Swagger is enabled outside Production and SignalR is mapped at `/api/rankinghub`.
+- CORS allows the origins in `Cors:AllowedOrigins` with credentials: `http://localhost:5173` in `appsettings.Development.json`, none in `appsettings.json`.
 
 ## Architecture and wiring
 
