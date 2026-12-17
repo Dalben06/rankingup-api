@@ -114,8 +114,10 @@ Every step below also needs:
 
 ### 1.6 PostgreSQL only
 - [ ] `MySqlConnector` and `Microsoft.Data.SqlClient` are gone from `Directory.Packages.props`.
-- [ ] The `NuGetAuditSuppress` for GHSA-846f-f764-76mx is removed from `Directory.Build.props` and
+- [x] The `NuGetAuditSuppress` for GHSA-846f-f764-76mx is removed from `Directory.Build.props` and
   restore still passes.
+  Evidence: done early: Microsoft.Data.SqlClient 7.1.2 (#25) brings a fixed Pkcs, so the suppression
+  was dropped; restore with audit passes (2026-12-17).
 - [ ] The API starts with only `DatabaseContext:ConnectionString`.
 - [ ] Smoke passes.
 
