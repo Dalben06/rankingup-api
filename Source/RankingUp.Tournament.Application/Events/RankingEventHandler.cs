@@ -28,10 +28,10 @@ namespace RankingUp.Tournament.Application.Events
         private readonly IMapper _mapper;
 
         public RankingEventHandler(ITournamentsRepository tournamentsRepository,
-                                   ITournamentTeamRepository tournamentTeamRepository, 
-                                   ITournamentGameRepository tournamentGameRepository, 
-                                   IRankingQueueRepository rankingQueueRepository, 
-                                   IHubContext<RankingHub> hubContext, 
+                                   ITournamentTeamRepository tournamentTeamRepository,
+                                   ITournamentGameRepository tournamentGameRepository,
+                                   IRankingQueueRepository rankingQueueRepository,
+                                   IHubContext<RankingHub> hubContext,
                                    IMapper mapper,
                                    IRankingGameService rankingGameService)
         {
@@ -106,7 +106,7 @@ namespace RankingUp.Tournament.Application.Events
                    _mapper.Map<RankingDetailViewModel>(tournament));
                 await this._hubContext.Clients.Group(notification.UUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
 
-                if (tournament.AutoQueue )
+                if (tournament.AutoQueue)
                 {
                     var playersInQueue = await this._rankingQueueRepository.GetByTournamentIdOrderByCreateDate(notification.UUId);
                     if (playersInQueue.Any())
@@ -133,7 +133,7 @@ namespace RankingUp.Tournament.Application.Events
                    SignalrRankingEventType.RankingFinished,
                    _mapper.Map<RankingDetailViewModel>(tournament));
                 await this._hubContext.Clients.Groups(notification.UUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
-                
+
 
             }
             catch (Exception)
@@ -182,8 +182,8 @@ namespace RankingUp.Tournament.Application.Events
                         await _rankingQueueRepository.InsertAsync(new RankingQueue(tournament, game.TeamTwo, notification.UserId));
                         scope.Complete();
                     }
-                    
-                    if(tournament.AutoQueue)
+
+                    if (tournament.AutoQueue)
                     {
                         var newTableRanking = await _rankingGameService.GetRankingPlayers(notification.TournamentId);
                         if (newTableRanking.Model.Any())
@@ -198,7 +198,7 @@ namespace RankingUp.Tournament.Application.Events
                         await _rankingGameService.CreateGameUsingQueue(notification.TournamentId, notification.UserId);
                     }
                 }
-                
+
 
             }
             catch (Exception)

@@ -7,6 +7,14 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
 
+  <!-- Code style rules of .editorconfig run in the build. IDE0005 (unused usings) only runs in the
+       build when the documentation file is generated; CS1591 (missing XML comments) stays off. -->
+  <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
   <!-- No vulnerable package with high or critical severity (tech plan decision 19). -->
   <PropertyGroup>
     <NuGetAudit>true</NuGetAudit>

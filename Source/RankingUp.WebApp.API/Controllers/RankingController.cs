@@ -30,7 +30,7 @@ namespace RankingUp.WebApp.API.Controllers
         }
 
         [HttpPost("GetByFilter")]
-        public async Task<IActionResult> GetByFilter( Tournament.Domain.Entities.Filters.TournamentFilter filter)
+        public async Task<IActionResult> GetByFilter(Tournament.Domain.Entities.Filters.TournamentFilter filter)
         {
             return HttpResponse(await this._rankingAppService.GetRankingByFilter(filter));
         }
@@ -56,7 +56,7 @@ namespace RankingUp.WebApp.API.Controllers
         [HttpGet("GetGames/{Id}")]
         public async Task<IActionResult> GetMatches(Guid Id, bool? isFinished)
         {
-            return HttpResponse(await this._rankingGameAppService.GetGames(Id,isFinished));
+            return HttpResponse(await this._rankingGameAppService.GetGames(Id, isFinished));
         }
 
         [HttpGet("GetPlayersOnQueue/{Id}")]
@@ -68,7 +68,7 @@ namespace RankingUp.WebApp.API.Controllers
         [HttpGet("GetGamesGoing/{Id}")]
         public async Task<IActionResult> GetGamesGoing(Guid Id)
         {
-            return HttpResponse(await this._rankingGameAppService.GetGames(Id,false));
+            return HttpResponse(await this._rankingGameAppService.GetGames(Id, false));
         }
 
         [HttpGet("GetRankingsByClub/{Id}")]
@@ -92,13 +92,13 @@ namespace RankingUp.WebApp.API.Controllers
         [HttpPost("StartRanking/{Id}")]
         public async Task<IActionResult> StartRanking(Guid Id)
         {
-            return HttpResponse(await this._rankingAppService.StartRanking(Id,1));
+            return HttpResponse(await this._rankingAppService.StartRanking(Id, 1));
         }
 
         [HttpPost("FinishRanking/{Id}")]
         public async Task<IActionResult> FinishRanking(Guid Id)
         {
-            return HttpResponse(await this._rankingAppService.EndRanking(Id,1));
+            return HttpResponse(await this._rankingAppService.EndRanking(Id, 1));
         }
 
         [HttpPost("AddPlayer")]
@@ -121,7 +121,7 @@ namespace RankingUp.WebApp.API.Controllers
         [HttpPost("CreateGameUsingQueue/{TornamentId}")]
         public async Task<IActionResult> CreateGameBasedQueue(Guid TornamentId)
         {
-            return HttpResponse(await this._rankingGameAppService.CreateGameUsingQueue(TornamentId,1));
+            return HttpResponse(await this._rankingGameAppService.CreateGameUsingQueue(TornamentId, 1));
         }
 
         [HttpPut("UpdateGame")]

@@ -4,7 +4,6 @@ using RankingUp.Club.Domain.IRepositories;
 using RankingUp.Core.Communication.Mediator;
 using RankingUp.Core.Domain;
 using RankingUp.Core.ViewModels;
-using RankingUp.Player.Domain.IRepositories;
 using RankingUp.Tournament.Application.Interfaces;
 using RankingUp.Tournament.Application.ViewModels;
 using RankingUp.Tournament.Domain.DomainServices;
@@ -75,10 +74,10 @@ namespace RankingUp.Tournament.Application.Services
 
         public async Task<RequestResponse<RankingDetailViewModel>> GetRanking(Guid Id)
         {
-            
+
             try
             {
-               
+
                 var result = await _tournamentsRepository.GetById(Id);
 
                 var gamesTask = _tournamentGameRepository.GetAllGamesByTournamentId(Id);

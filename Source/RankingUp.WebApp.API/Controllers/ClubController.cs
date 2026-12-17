@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using RankingUp.Club.Application.Services;
 using RankingUp.Club.Application.ViewModels;
 
@@ -13,7 +12,7 @@ namespace RankingUp.WebApp.API.Controllers
 
         public ClubController(IClubAppService clubAppService)
         {
-            this._clubAppService= clubAppService;
+            this._clubAppService = clubAppService;
         }
 
         [HttpGet("GetInicialData")]
@@ -63,7 +62,7 @@ namespace RankingUp.WebApp.API.Controllers
         [HttpDelete("DisableClub/{Id}")]
         public async Task<IActionResult> DisableClub(Guid Id)
         {
-            return HttpResponse(await this._clubAppService.DisableClub(Id,1));
+            return HttpResponse(await this._clubAppService.DisableClub(Id, 1));
         }
 
         [HttpDelete("RemoveSport/{Id}")]

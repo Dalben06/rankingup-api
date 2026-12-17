@@ -36,15 +36,15 @@ namespace RankingUp.Tournament.Data.Repositories
              ";
         }
 
-        public Task<IEnumerable<TournamentTeam>> GetAllByTournament(Guid Id) 
-            => _baseRepository.GetAsync<TournamentTeam, Tournaments, Players>(GetDefaultSql() + " AND Tournaments.UUId = @Id", SQLMapPlayer(), new {Id});
+        public Task<IEnumerable<TournamentTeam>> GetAllByTournament(Guid Id)
+            => _baseRepository.GetAsync<TournamentTeam, Tournaments, Players>(GetDefaultSql() + " AND Tournaments.UUId = @Id", SQLMapPlayer(), new { Id });
         public Task<TournamentTeam> GetById(Guid Id) => _baseRepository.GetByIdAsync<TournamentTeam, Tournaments, Players>(GetDefaultSql(), Id, SQLMapPlayer());
         public Task<TournamentTeam> GetById(int Id) => _baseRepository.GetByIdAsync<TournamentTeam, Tournaments, Players>(GetDefaultSql(), Id, SQLMapPlayer());
         public Task<TournamentTeam> InsertAsync(TournamentTeam entity) => _baseRepository.InsertAsync<TournamentTeam>(entity);
         public Task<bool> UpdateAsync(TournamentTeam entity) => _baseRepository.UpdateAsync<TournamentTeam>(entity);
         public Task<bool> DeleteAsync(TournamentTeam entity) => _baseRepository.DeleteAsync<TournamentTeam>(entity);
 
-        private Func<TournamentTeam, Tournaments,Players, TournamentTeam> SQLMapPlayer()
+        private Func<TournamentTeam, Tournaments, Players, TournamentTeam> SQLMapPlayer()
         {
             var dic = new Dictionary<long, TournamentTeam>();
             return (team, Tour, player) =>
@@ -65,6 +65,6 @@ namespace RankingUp.Tournament.Data.Repositories
 
         }
 
-       
+
     }
 }

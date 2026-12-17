@@ -1,6 +1,5 @@
 ﻿using RankingUp.Club.Domain.Entities;
 using RankingUp.Core.Data;
-using RankingUp.Core.Extensions;
 using RankingUp.Player.Domain.Entities;
 using RankingUp.Player.Domain.IRepositories;
 using RankingUp.Sport.Domain.Entities;
@@ -44,16 +43,16 @@ namespace RankingUp.Player.Data.Repositories
              ";
         }
 
-        public Task<IEnumerable<Players>> GetAll() => _baseRepository.GetAsync<Players, Sports, Clubs>(GetDefaultSql(),SQLMap());
+        public Task<IEnumerable<Players>> GetAll() => _baseRepository.GetAsync<Players, Sports, Clubs>(GetDefaultSql(), SQLMap());
         public Task<Players> GetById(Guid Id) => _baseRepository.GetByIdAsync<Players, Sports, Clubs>(GetDefaultSql(), Id, SQLMap());
         public Task<Players> GetById(int Id) => _baseRepository.GetByIdAsync<Players, Sports, Clubs>(GetDefaultSql(), Id, SQLMap());
         public Task<Players> InsertAsync(Players entity) => _baseRepository.InsertAsync<Players>(entity);
         public Task<bool> UpdateAsync(Players entity) => _baseRepository.UpdateAsync<Players>(entity);
         public Task<bool> DeleteAsync(Players entity) => _baseRepository.DeleteAsync<Players>(entity);
-        private Func<Players, Sports , Clubs, Players> SQLMap()
+        private Func<Players, Sports, Clubs, Players> SQLMap()
         {
             var dic = new Dictionary<long, Players>();
-            return (player, Sport,Clubs) =>
+            return (player, Sport, Clubs) =>
             {
                 if (dic.TryGetValue(player.Id, out Players existingplayer))
                     player = existingplayer;

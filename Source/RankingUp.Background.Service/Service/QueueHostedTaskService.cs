@@ -7,7 +7,7 @@ namespace RankingUp.Background.Service.Service
     public sealed class QueueHostedTaskService : BackgroundService
     {
         private readonly IRunEventTaskService _runEventTaskService;
-        private const int MaxQueueMillisegundsSecundsToRead = 100; 
+        private const int MaxQueueMillisegundsSecundsToRead = 100;
 
         public QueueHostedTaskService(IRunEventTaskService runEventTaskService)
         {

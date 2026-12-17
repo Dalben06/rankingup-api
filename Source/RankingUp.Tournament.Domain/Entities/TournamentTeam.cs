@@ -10,11 +10,11 @@ namespace RankingUp.Tournament.Domain.Entities
         {
 
         }
-        public TournamentTeam(Tournaments tournament, Players player,bool IsActive, int UserId) : base(UserId)
+        public TournamentTeam(Tournaments tournament, Players player, bool IsActive, int UserId) : base(UserId)
         {
             SetTournament(tournament);
             SetTeam(player);
-            this.IsActive= IsActive;
+            this.IsActive = IsActive;
         }
 
         public int TournamentId { get; private set; }
@@ -63,10 +63,10 @@ namespace RankingUp.Tournament.Domain.Entities
             this.TeamId = players?.Id ?? 0;
         }
 
-        public override void Validate() 
+        public override void Validate()
         {
-           
-        
+
+
         }
     }
 }

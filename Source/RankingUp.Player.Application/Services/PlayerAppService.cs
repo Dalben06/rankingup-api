@@ -88,7 +88,7 @@ namespace RankingUp.Player.Application.Services
 
                 if (playerModel.SportUUId != Guid.Empty)
                     sport = await _sportsRepository.GetById(playerModel.SportUUId);
-                else if(club != null && club.Sports != null && club.Sports.Any())
+                else if (club != null && club.Sports != null && club.Sports.Any())
                     sport = club.Sports.FirstOrDefault();
 
 
@@ -98,10 +98,10 @@ namespace RankingUp.Player.Application.Services
                     using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                     {
                         player = await _playerRepository.InsertAsync(player);
-                        if(club != null)
+                        if (club != null)
                             await _playerClubsRepository.InsertAsync(new PlayerClubs(true, player.CreatePersonId, club, player));
 
-                        if(sport != null) 
+                        if (sport != null)
                             await _playerSportsRepository.InsertAsync(new PlayerSports(true, player.CreatePersonId, sport, player));
 
                         scope.Complete();
@@ -128,7 +128,7 @@ namespace RankingUp.Player.Application.Services
                 if (orig is null)
                     noticable.AddNotification("Jogador não encontrado!");
 
-               
+
                 noticable.AddNotifications(player.Notifications);
                 if (noticable.Valid)
                 {
@@ -166,7 +166,7 @@ namespace RankingUp.Player.Application.Services
                 if (noticable.Valid)
                 {
                     PlayerSports result;
-                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled    ))
+                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
                     {
                         result = await _playerSportsRepository.InsertAsync(new PlayerSports(true, model.UserId, sport, player));
                         scope.Complete();
@@ -210,7 +210,7 @@ namespace RankingUp.Player.Application.Services
 
         public async Task<RequestResponse<PlayerClubViewModel>> AddClub(PlayerClubViewModel model)
         {
-           var noticable = new Notifiable();
+            var noticable = new Notifiable();
             var viewModel = new PlayerClubViewModel();
             try
             {
@@ -220,8 +220,8 @@ namespace RankingUp.Player.Application.Services
                 var club = await _clubRepository.GetById(model.ClubUUId);
                 if (club is null) throw new Exception("Clube não encontrado!");
 
-                var exist = await  _playerClubsRepository.GetPlayersAndClubId(model.PlayerUUId, model.ClubUUId);
-                if(exist != null) throw new Exception("Jogador já cadastro ao Clube!");
+                var exist = await _playerClubsRepository.GetPlayersAndClubId(model.PlayerUUId, model.ClubUUId);
+                if (exist != null) throw new Exception("Jogador já cadastro ao Clube!");
 
 
                 if (noticable.Valid)
