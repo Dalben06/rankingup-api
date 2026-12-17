@@ -34,9 +34,9 @@ see; it does not prescribe how it is built.
 ### R2 — Sign up with email and password; one account is one player
 
 - **Given** a person without an account
-  **When** they sign up with email and password
+  **When** they sign up with name, email and password
   **Then** they get an account and a player profile together.
-  - *You do:* "Sign up" → email `ana@example.com` → password → "Create account".
+  - *You do:* "Sign up" → name `Ana` → email `ana@example.com` → password → "Create account".
   - *Screen shows:* Ana's player profile. No option to create a second player under the same account.
 - **Given** a person who is not signed in
   **When** they try to join a queue, a club or a competition
