@@ -364,9 +364,23 @@ Every step below also needs:
   --verify-no-changes` exit 0 (2026-12-17, #51).
 
 ### 3.3 Domain base and in-process domain events
-- [ ] `grep -rn QueueTaskEvent Source` is empty.
-- [ ] An integration test shows a rolled-back use case publishes no event.
-- [ ] Smoke passes without its polling loop.
+- [x] `grep -rn QueueTaskEvent Source` is empty.
+  Evidence: `grep -rn QueueTaskEvent Source` → no output, exit 1; `QueueTaskEvent`, `QueueHostedTaskService`,
+  `RunEventTaskService` and `IEventQueue` are deleted, and services publish the aggregates' events through
+  `IMediatorHandler.PublishDomainEvents` after `CommitAsync()` (2026-12-17, #PR).
+- [x] An integration test shows a rolled-back use case publishes no event.
+  Evidence: `DomainEventDispatchTests.AddPlayer_that_rolls_back_publishes_no_event` (participant and queue entry
+  written, then a failure) → 0 `TournamentTeams` and 0 `RankingQueues` rows, no live update sent; the committed control
+  test → 1, 1 and one `PlayerAdded`; a live-update handler that fails after the commit is logged and the request still
+  succeeds. Publishing before the commit makes the rollback test fail (collection not empty). `dotnet test
+  RankingUp.sln -c Release --no-build` → 2/5/33 (2026-12-17, #PR).
+- [x] Smoke passes without its polling loop.
+  Evidence: `docker compose -p rankingup-phase3 down -v && … up --build --wait` → exit 0, `api` and `postgres` healthy;
+  `./Scripts/smoke_local.sh` (queue read once, right after the two `AddPlayer` calls, expected 2) → "smoke OK"; by
+  hand: an `autoQueue` session has its match as soon as the second `AddPlayer` returns, and after it finishes the next
+  one is created with the queue empty again; starting an `autoQueue` session with two queued players creates one match;
+  removing a queued player empties the queue; errors are still the Portuguese texts; no errors in the API log. Release
+  build 0 warnings, `dotnet format --verify-no-changes` exit 0 (2026-12-17, #PR).
 
 ### 3.4a Accounts, sign-in and JWT (journey "Sign up")
 - [ ] Sign up Ana with `ana@example.com` → 201 with Ana's player profile.
