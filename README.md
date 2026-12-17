@@ -81,8 +81,7 @@ the [build plan](doc/plan-main-workflow.md). Deferred features are in
 | ORM | Dapper + Dapper.Contrib (raw SQL) |
 | Mapping | AutoMapper 12 (MIT) |
 | Messaging | MediatR 12 (MIT) |
-| Database (local default) | PostgreSQL 17 via Npgsql 10 |
-| Database (supported) | MySQL via MySqlConnector 2.5.0, SQL Server via Microsoft.Data.SqlClient |
+| Database | PostgreSQL 17 via Npgsql (the only supported database) |
 | API Docs | Swashbuckle / Swagger UI (`/swagger`) |
 | Containerisation | Docker (multi-stage, built from repo root) |
 
@@ -96,7 +95,7 @@ Clean Architecture with vertical slices per domain aggregate:
 Source/
 ├── RankingUp.WebApp.API          # Entry point — controllers, DI wiring, middleware
 ├── RankingUp.Core                # Cross-cutting — BaseEntity, BaseRepository (Dapper),
-│                                 #   DbFactory, IDbStrategy, Settings, MediatR pipeline
+│                                 #   DbFactory, Settings, MediatR pipeline
 ├── RankingUp.Background.Service  # Hosted background services
 │
 ├── RankingUp.Club.Domain         # Club aggregate — entities, interfaces
@@ -120,8 +119,7 @@ Test/
     └── ViewModels
 ```
 
-The data layer uses a **Strategy + Factory pattern** (`DbFactory` → `IDbStrategy`) to select the
-database driver at runtime based on `appsettings.json DatabaseContext.DatabaseType`.
+`DbFactory` creates the PostgreSQL connections (Npgsql) from `DatabaseContext:ConnectionString`.
 
 Soft-delete is implemented via an `IsDeleted` flag — `DeleteAsync<T>` intentionally calls
 `CoreUpdateAsync` rather than a physical DELETE.
@@ -187,8 +185,7 @@ cd Source/RankingUp.WebApp.API
 dotnet user-secrets set "DatabaseContext:ConnectionString" "Host=localhost;Port=5432;Database=rankingup;Username=rankingup;Password=your_password"
 ```
 
-`DatabaseContext:DatabaseType` values are `1` MySQL, `2` SQL Server, and `3` PostgreSQL. Local
-development defaults to `3`; the schema and seed scripts are PostgreSQL-specific.
+That connection string is the only database setting: PostgreSQL is the only supported database.
 
 ```bash
 dotnet restore
@@ -227,22 +224,13 @@ All runtime dependencies are open-source with permissive licenses.
 | AutoMapper.Extensions.Microsoft.DependencyInjection | 12.0.0 | MIT | Pinned to 12.x |
 | MediatR | 12.0.1 | Apache-2.0 | Pinned to 12.x — 13+ requires commercial license |
 | Dapper.Contrib | 2.0.78 | Apache-2.0 | |
-| MySqlConnector | 2.5.0 | MIT | Replaces GPL-2.0 `MySql.Data` |
-| Npgsql | 10.0.2 | PostgreSQL License | Local/default provider |
-| Microsoft.Data.SqlClient | 7.0.0 | MIT | Replaces deprecated/vulnerable `System.Data.SqlClient` |
+| Npgsql | 10.0.4 | PostgreSQL License | Database driver |
 | Swashbuckle.AspNetCore | 10.1.7 | MIT | |
 | Microsoft.Extensions.Hosting.Abstractions | 10.0.0 | MIT | |
 
 ---
 
-## Database Providers
+## Database
 
-`DbFactory` selects the driver from `DatabaseContext.DatabaseType`:
-
-- `1` — MySQL
-- `2` — SQL Server
-- `3` — PostgreSQL (local default)
-
-`Scripts/recreate_database.sql` and `Scripts/seed_local_database.sql` are PostgreSQL-specific.
-PostgreSQL uses native UUIDs and `TIMESTAMPTZ`, so the Dapper `Guid` handler used for MySQL must
-stay out of the PostgreSQL path.
+PostgreSQL only (tech plan decision 10). `Scripts/recreate_database.sql` and
+`Scripts/seed_local_database.sql` are PostgreSQL scripts; the schema uses native UUIDs and `TIMESTAMPTZ`.

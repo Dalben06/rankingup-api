@@ -23,8 +23,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 ## Runtime configuration
 
 - The API entrypoint is `Source/RankingUp.WebApp.API/Program.cs`; run it with `dotnet run --project Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj`.
-- Configure both `DatabaseContext:DatabaseType` and `DatabaseContext:ConnectionString` through User Secrets or environment variables, never tracked `appsettings*.json` files.
-- `DatabaseType` values are `1` MySQL, `2` SQL Server, and `3` PostgreSQL. Local development and `compose.yaml` use PostgreSQL; `Scripts/recreate_database.sql` and `Scripts/seed_local_database.sql` are PostgreSQL-specific.
+- Configure `DatabaseContext:ConnectionString` through User Secrets or environment variables, never tracked `appsettings*.json` files. PostgreSQL is the only supported database (`DbFactory` creates Npgsql connections); `Scripts/recreate_database.sql` and `Scripts/seed_local_database.sql` are PostgreSQL scripts.
 - `Scripts/recreate_database.sql` is PostgreSQL-specific and destructive; do not run it as a routine setup or verification step.
 - Local launch profiles use `http://localhost:5216` and `https://localhost:7056`; Swagger is always enabled and SignalR is mapped at `/api/rankinghub`.
 - CORS currently permits only `http://localhost:5173` with credentials.
@@ -43,7 +42,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Deletes are soft deletes: call the entity's `Disable(userId)` and then repository `DeleteAsync`. `BaseRepository.DeleteAsync` intentionally performs an update.
 - Normal repository reads must explicitly retain `IsDeleted = FALSE`; there is no global query filter.
 - Existing multi-write services use `TransactionScopeAsyncFlowOption.Enabled`; omitting it breaks transactions across `await`. `TransactionScope` is replaced by an explicit unit of work in step 3.2 of `doc/plan-main-workflow.md` (tech plan decision 22), so do not add new uses.
-- SQL uses PostgreSQL/MySQL-style constructs such as `FALSE` and `LIMIT/OFFSET`; compilation alone does not establish cross-provider compatibility.
+- SQL is written for PostgreSQL (`FALSE`, `LIMIT/OFFSET`, `ON CONFLICT`); compilation alone does not prove it runs, so check new SQL against the compose database.
 
 ## Compatibility and change scope
 
