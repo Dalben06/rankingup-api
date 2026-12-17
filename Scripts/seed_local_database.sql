@@ -2,8 +2,7 @@
 
 INSERT INTO Sports (UUId, Name, Description)
 VALUES
-    ('bec6d441-53aa-42aa-b420-2ef3f18868d2', 'Table Tennis', 'Table tennis'),
-    ('0a8385a6-356f-4de3-a5a4-6ebd1beff72b', 'Magic', 'Magic: The Gathering')
+    ('bec6d441-53aa-42aa-b420-2ef3f18868d2', 'Table tennis', 'Table tennis')
 ON CONFLICT (UUId) DO UPDATE
 SET Name = EXCLUDED.Name,
     Description = EXCLUDED.Description;

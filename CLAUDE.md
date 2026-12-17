@@ -18,7 +18,7 @@ Future features: `doc/future-feature.md`.
   matches with final score, per-event standings (wins/balance), event proximity search, SignalR.
 - **Planned:** scoring by each sport's rules, championships with brackets, player ranking
   across competitions, nearby clubs and players, authentication.
-- **Sports:** table tennis only at launch; "Magic" in the seed/enum is out of scope.
+- **Sports:** table tennis only at launch (R1); the seed and the `ECategory` enum hold only "Table tennis".
 - Do not assume unconfirmed requirements: open rules, formats and criteria are listed in `doc/`.
   Flag the question instead of inventing.
 
@@ -63,8 +63,8 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
 
 ## Configuration
 
-- `DatabaseContext:DatabaseType` (1 MySQL, 2 SQL Server, 3 PostgreSQL) and `ConnectionString` via
-  User Secrets or environment variables, never in `appsettings*.json`.
+- PostgreSQL only: `DatabaseContext:ConnectionString` via User Secrets or environment variables, never in
+  `appsettings*.json`.
 - `Scripts/recreate_database.sql` is destructive: do not run it as a check.
 - No real authentication: `UserId` comes in the request body.
 - Infrastructure details (hosting, network, backups, deploy mechanics) are never written to versioned

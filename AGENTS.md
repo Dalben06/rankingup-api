@@ -23,8 +23,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 ## Runtime configuration
 
 - The API entrypoint is `Source/RankingUp.WebApp.API/Program.cs`; run it with `dotnet run --project Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj`.
-- Configure both `DatabaseContext:DatabaseType` and `DatabaseContext:ConnectionString` through User Secrets or environment variables, never tracked `appsettings*.json` files.
-- `DatabaseType` values are `1` MySQL, `2` SQL Server, and `3` PostgreSQL. Local development and `compose.yaml` use PostgreSQL; `Scripts/recreate_database.sql` and `Scripts/seed_local_database.sql` are PostgreSQL-specific.
+- Configure `DatabaseContext:ConnectionString` through User Secrets or environment variables, never tracked `appsettings*.json` files. PostgreSQL is the only supported database (`DbFactory` creates Npgsql connections); `Scripts/recreate_database.sql` and `Scripts/seed_local_database.sql` are PostgreSQL scripts.
 - `Scripts/recreate_database.sql` is PostgreSQL-specific and destructive; do not run it as a routine setup or verification step.
 - Local launch profiles use `http://localhost:5216` and `https://localhost:7056`; Swagger is enabled outside Production and SignalR is mapped at `/api/rankinghub`.
 - CORS allows the origins in `Cors:AllowedOrigins` with credentials: `http://localhost:5173` in `appsettings.Development.json`, none in `appsettings.json`.
@@ -43,7 +42,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Deletes are soft deletes: call the entity's `Disable(userId)` and then repository `DeleteAsync`. `BaseRepository.DeleteAsync` intentionally performs an update.
 - Normal repository reads must explicitly retain `IsDeleted = FALSE`; there is no global query filter.
 - Existing multi-write services use `TransactionScopeAsyncFlowOption.Enabled`; omitting it breaks transactions across `await`. `TransactionScope` is replaced by an explicit unit of work in step 3.2 of `doc/plan-main-workflow.md` (tech plan decision 22), so do not add new uses.
-- SQL uses PostgreSQL/MySQL-style constructs such as `FALSE` and `LIMIT/OFFSET`; compilation alone does not establish cross-provider compatibility.
+- SQL is written for PostgreSQL (`FALSE`, `LIMIT/OFFSET`, `ON CONFLICT`); compilation alone does not prove it runs, so check new SQL against the compose database.
 
 ## Compatibility and change scope
 
@@ -53,4 +52,4 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Nullable settings and namespace style are inconsistent across projects. Match the touched project and keep normalization out of unrelated changes.
 - Never read `DateTime.Now`/`DateTime.UtcNow`: inject `TimeProvider` (registered as `TimeProvider.System`) and pass the UTC instant into domain methods and events. `BaseRepository` stamps `CreateDate`, `UpdateDate` and `DeleteDate` on insert, update and delete; tests use `FakeTimeProvider`.
 - AutoMapper 12.x and MediatR 12.x are deliberately pinned; do not upgrade them incidentally.
-- Build the API image from the repository root with `docker build -f Source/RankingUp.WebApp.API/Dockerfile -t rankingup-back .`; no canonical container port is configured, so verify runtime binding before documenting or changing port mappings.
+- Build the API image from the repository root with `docker build -f Source/RankingUp.WebApp.API/Dockerfile -t rankingup-back .`. The image listens on port 8080 and runs as the non-root `app` user (UID 1654). The Dockerfile copies every `.csproj` before restoring so source-only changes reuse the restore layer: a new or moved project must be added to that list. CI publishes `linux/amd64` only.
