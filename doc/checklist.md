@@ -43,10 +43,18 @@ Every step below also needs:
   `docker compose up --build --wait` healthy and `smoke_local.sh` → "smoke OK" (2026-12-17, #14).
 
 ### 0.2 `Directory.Build.props` + `Directory.Packages.props`
-- [ ] `grep -rn 'Version=' Source Test --include=*.csproj` returns nothing.
-- [ ] `dotnet list package` shows the same versions as before.
-- [ ] NuGet Audit turns high/critical advisories (`NU1903`, `NU1904`) into restore errors.
-- [ ] Build and tests pass.
+- [x] `grep -rn 'Version=' Source Test --include=*.csproj` returns nothing.
+  Evidence: grep exit 1 (no match) (2026-12-17, #15).
+- [x] `dotnet list package` shows the same versions as before.
+  Evidence: `dotnet list package --include-transitive` before/after the props, 493 lines, identical. The
+  only change is the separate, owner-approved update of Swashbuckle.AspNetCore 10.1.7 → 10.3.1, which
+  fixes Microsoft.OpenApi 2.4.1 (GHSA-v5pm-xwqc-g5wc, high) (2026-12-17, #15).
+- [x] NuGet Audit turns high/critical advisories (`NU1903`, `NU1904`) into restore errors.
+  Evidence: removing one suppression makes `dotnet restore` fail with `error NU1903`. Suppressed until
+  the step that removes the package: Pkcs via Microsoft.Data.SqlClient (1.6), AutoMapper (2.5) (2026-12-17, #15).
+- [x] Build and tests pass.
+  Evidence: Release build 0 errors; 18/18 tests; `docker compose up --build --wait` healthy, smoke OK,
+  `/swagger/v1/swagger.json` 200 (2026-12-17, #15).
 
 ### 0.3 Strict `.editorconfig`
 - [ ] Build passes.
@@ -92,6 +100,8 @@ Every step below also needs:
 
 ### 1.6 PostgreSQL only
 - [ ] `MySqlConnector` and `Microsoft.Data.SqlClient` are gone from `Directory.Packages.props`.
+- [ ] The `NuGetAuditSuppress` for GHSA-846f-f764-76mx is removed from `Directory.Build.props` and
+  restore still passes.
 - [ ] The API starts with only `DatabaseContext:ConnectionString`.
 - [ ] Smoke passes.
 
@@ -131,6 +141,8 @@ Every step below also needs:
 - [ ] Smoke passes with identical responses (JSON diff before/after).
 - [ ] `RankingUp.sln` has 4 source projects + 3 test projects.
 - [ ] No AutoMapper package remains.
+- [ ] The three AutoMapper `NuGetAuditSuppress` entries are removed from `Directory.Build.props` and
+  restore still passes.
 
 ### 2.6 Docs after the consolidation
 - [ ] Every path and command in `CLAUDE.md`, `AGENTS.md`, `README.md` and `current-state.md` exists and
