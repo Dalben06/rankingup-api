@@ -51,10 +51,13 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
 - Flow: controller → application service → repository interface (Domain) → Dapper repository (`Infrastructure/Persistence`).
 - SQL and Dapper multi-mapping live only in `RankingUp.Infrastructure/Persistence`.
 - DI registration in `Setup/DependencyInjection.cs`; mappings are static extension methods in `Application/<Context>/Mappings`.
-- Session events: services enqueue through `IEventQueue`; the in-memory queue (`QueueTaskEvent`) and its hosted service
-  live in `Infrastructure/Messaging` and run the MediatR handlers;
-  SignalR updates go through `ISessionLiveUpdates`, implemented next to the hub in `RankingUp.Api/Hubs`. Not durable;
-  replaced in plan step 3.3.
+- Domain events (tech plan decision 7): aggregates (`AggregateRoot`: `RankingSession`, `Match`) collect them; the use
+  case makes every state change itself (queue writes included) inside its transaction, then calls
+  `IMediatorHandler.PublishDomainEvents` **after** `CommitAsync()`. Handlers only do side effects: SignalR updates go
+  through `ISessionLiveUpdates`, implemented next to the hub in `RankingUp.Api/Hubs`. A handler that fails after the
+  commit is logged and the request still succeeds.
+- Notifications carry an internal `code` + `args` (`Domain/Common/Notification`, format `context.rule_snake_case`);
+  until plan step 3.4b the API still sends their legacy Portuguese `Message`.
 
 ## Conventions
 
