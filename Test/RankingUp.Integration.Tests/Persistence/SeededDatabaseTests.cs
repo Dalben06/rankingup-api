@@ -2,7 +2,7 @@ using DotNet.Testcontainers.Builders;
 using Npgsql;
 using RankingUp.Infrastructure.Configuration;
 using RankingUp.Infrastructure.Persistence;
-using RankingUp.Sport.Data.Repositories;
+using RankingUp.Infrastructure.Persistence.Sports;
 using Testcontainers.PostgreSql;
 
 namespace RankingUp.Integration.Tests.Persistence;
@@ -35,7 +35,7 @@ public class SeededDatabaseTests
         };
         using var repository = new DapperRepository(new DbContext(new DbFactory(settings)), TimeProvider.System);
 
-        var sports = await new SportsRepository(repository).GetAll();
+        var sports = await new SportRepository(repository).GetAll();
 
         Assert.AreEqual("Table tennis", sports.Single().Name);
     }

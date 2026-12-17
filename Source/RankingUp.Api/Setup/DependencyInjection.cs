@@ -8,9 +8,9 @@ using RankingUp.Infrastructure.Persistence;
 using RankingUp.Player.Application.Services;
 using RankingUp.Player.Data.Repositories;
 using RankingUp.Player.Domain.IRepositories;
-using RankingUp.Sport.Application.Services;
-using RankingUp.Sport.Data.Repositories;
-using RankingUp.Sport.Domain.Repositories;
+using RankingUp.Application.Sports.Services;
+using RankingUp.Infrastructure.Persistence.Sports;
+using RankingUp.Domain.Sports;
 using RankingUp.Tournament.Application.Interfaces;
 using RankingUp.Tournament.Application.Services;
 using RankingUp.Tournament.Data.Repositories;
@@ -63,7 +63,7 @@ namespace RankingUp.Api.Setup
         private static void RegisterServiceSport(this IServiceCollection services)
         {
             services.AddScoped<ISportAppService, SportAppService>();
-            services.AddScoped<ISportsRepository, SportsRepository>();
+            services.AddScoped<ISportRepository, SportRepository>();
         }
 
         private static void RegisterServicePlayer(this IServiceCollection services)

@@ -6,8 +6,7 @@ using RankingUp.Application.Common.Responses;
 using RankingUp.Player.Application.ViewModel;
 using RankingUp.Player.Domain.Entities;
 using RankingUp.Player.Domain.IRepositories;
-using RankingUp.Sport.Domain.Entities;
-using RankingUp.Sport.Domain.Repositories;
+using RankingUp.Domain.Sports;
 using System.Transactions;
 
 namespace RankingUp.Player.Application.Services
@@ -18,17 +17,17 @@ namespace RankingUp.Player.Application.Services
         private readonly IPlayerSportsRepository _playerSportsRepository;
         private readonly IPlayerClubsRepository _playerClubsRepository;
         private readonly IClubRepository _clubRepository;
-        private readonly ISportsRepository _sportsRepository;
+        private readonly ISportRepository _sportRepository;
         private readonly IMapper _mapper;
 
         public PlayerAppService(IPlayerRepository playerRepository, IPlayerSportsRepository playerSportsRepository, IPlayerClubsRepository playerClubsRepository
-            , IClubRepository clubRepository, ISportsRepository sportsRepository, IMapper mapper)
+            , IClubRepository clubRepository, ISportRepository sportRepository, IMapper mapper)
         {
             _playerRepository = playerRepository;
             _playerSportsRepository = playerSportsRepository;
             _playerClubsRepository = playerClubsRepository;
             _clubRepository = clubRepository;
-            _sportsRepository = sportsRepository;
+            _sportRepository = sportRepository;
             _mapper = mapper;
         }
 
@@ -59,13 +58,13 @@ namespace RankingUp.Player.Application.Services
             var player = _mapper.Map<Players>(playerModel);
             noticable.AddNotifications(player.Notifications);
             Clubs club = null;
-            Sports sport = null;
+            Sport sport = null;
 
             if (playerModel.ClubUUId != Guid.Empty)
                 club = await _clubRepository.GetById(playerModel.ClubUUId);
 
             if (playerModel.SportUUId != Guid.Empty)
-                sport = await _sportsRepository.GetById(playerModel.SportUUId);
+                sport = await _sportRepository.GetById(playerModel.SportUUId);
             else if (club != null && club.Sports != null && club.Sports.Any())
                 sport = club.Sports.FirstOrDefault();
 
@@ -121,7 +120,7 @@ namespace RankingUp.Player.Application.Services
             var player = await _playerRepository.GetById(model.PlayerUUId);
             if (player is null) throw new BusinessRuleException("Jogador não encontrado!");
 
-            var sport = await _sportsRepository.GetById(model.SportUUId);
+            var sport = await _sportRepository.GetById(model.SportUUId);
             if (sport is null) throw new BusinessRuleException("Esporte não encontrado!");
 
             var exist = await _playerSportsRepository.GetPlayerAndSportId(model.PlayerUUId, model.SportUUId);

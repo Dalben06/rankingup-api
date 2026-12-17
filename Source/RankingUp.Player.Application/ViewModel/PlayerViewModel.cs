@@ -1,6 +1,6 @@
 ﻿using RankingUp.Club.Application.ViewModels;
 using RankingUp.Application.Common.ViewModels;
-using RankingUp.Sport.Application.ViewModels;
+using RankingUp.Application.Sports.ViewModels;
 using System.ComponentModel.DataAnnotations;
 
 namespace RankingUp.Player.Application.ViewModel

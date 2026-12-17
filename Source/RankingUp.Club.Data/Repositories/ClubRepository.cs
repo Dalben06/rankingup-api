@@ -1,7 +1,7 @@
 ﻿using RankingUp.Club.Domain.Entities;
 using RankingUp.Club.Domain.IRepositories;
 using RankingUp.Infrastructure.Persistence;
-using RankingUp.Sport.Domain.Entities;
+using RankingUp.Domain.Sports;
 
 namespace RankingUp.Club.Data.Repositories
 {
@@ -32,15 +32,15 @@ namespace RankingUp.Club.Data.Repositories
              ";
         }
 
-        public Task<Clubs> GetById(Guid Id) => this._baseRepository.GetByIdAsync<Clubs, Sports>(GetDefaultSql(), Id, SQLMap());
-        public Task<Clubs> GetById(int Id) => this._baseRepository.GetByIdAsync<Clubs, Sports>(GetDefaultSql(), Id, SQLMap());
-        public Task<IEnumerable<Clubs>> GetClubs(Guid[] Id) => this._baseRepository.GetAsync<Clubs, Sports>(GetDefaultSql() + " AND Clubs.UUId = ANY(@Id)", SQLMap(), new { Id });
-        public Task<IEnumerable<Clubs>> GetAll() => this._baseRepository.GetAsync<Clubs, Sports>(GetDefaultSql(), SQLMap());
+        public Task<Clubs> GetById(Guid Id) => this._baseRepository.GetByIdAsync<Clubs, Sport>(GetDefaultSql(), Id, SQLMap());
+        public Task<Clubs> GetById(int Id) => this._baseRepository.GetByIdAsync<Clubs, Sport>(GetDefaultSql(), Id, SQLMap());
+        public Task<IEnumerable<Clubs>> GetClubs(Guid[] Id) => this._baseRepository.GetAsync<Clubs, Sport>(GetDefaultSql() + " AND Clubs.UUId = ANY(@Id)", SQLMap(), new { Id });
+        public Task<IEnumerable<Clubs>> GetAll() => this._baseRepository.GetAsync<Clubs, Sport>(GetDefaultSql(), SQLMap());
         public Task<Clubs> InsertAsync(Clubs club) => this._baseRepository.InsertAsync<Clubs>(club);
         public Task<bool> UpdateAsync(Clubs entity) => this._baseRepository.UpdateAsync<Clubs>(entity);
         public Task<bool> DeleteAsync(Clubs entity) => this._baseRepository.DeleteAsync<Clubs>(entity);
         public Task<IEnumerable<Clubs>> GetClubsBySportId(Guid Id)
-           => _baseRepository.GetAsync<Clubs, Sports>(GetDefaultSql() + " AND Sports.UUId = @Id", SQLMap(), new { Id });
+           => _baseRepository.GetAsync<Clubs, Sport>(GetDefaultSql() + " AND Sports.UUId = @Id", SQLMap(), new { Id });
 
         public Task<IEnumerable<Clubs>> GetClubAndSportId(Guid ClubId, Guid SportId)
         {
@@ -60,10 +60,10 @@ namespace RankingUp.Club.Data.Repositories
                  AND Sports.UUId = @SportId 
                   AND Clubs.UUId = @ClubId
                 ";
-            return _baseRepository.GetAsync<Clubs, Sports>(SQL, SQLMap(), new { ClubId, SportId });
+            return _baseRepository.GetAsync<Clubs, Sport>(SQL, SQLMap(), new { ClubId, SportId });
         }
 
-        private Func<Clubs, Sports, Clubs> SQLMap()
+        private Func<Clubs, Sport, Clubs> SQLMap()
         {
             var dic = new Dictionary<long, Clubs>();
             return (Club, Sport) =>
@@ -74,7 +74,7 @@ namespace RankingUp.Club.Data.Repositories
                     dic.Add(Club.Id, Club);
 
                 if (Club.Sports == null)
-                    Club.Sports = new List<Sports>();
+                    Club.Sports = new List<Sport>();
 
                 if (Sport != null && !Club.Sports.Any(x => x.Id == Sport.Id))
                     Club.Sports.Add(Sport);

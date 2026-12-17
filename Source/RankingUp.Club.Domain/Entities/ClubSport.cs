@@ -1,6 +1,6 @@
 ﻿using Dapper.Contrib.Extensions;
 using RankingUp.Domain.Common;
-using RankingUp.Sport.Domain.Entities;
+using RankingUp.Domain.Sports;
 
 namespace RankingUp.Club.Domain.Entities
 {
@@ -12,7 +12,7 @@ namespace RankingUp.Club.Domain.Entities
         [Computed]
         public Clubs Club { get; set; }
         [Computed]
-        public Sports Sport { get; set; }
+        public Sport Sport { get; set; }
 
         public ClubSport() : base(0)
         {

@@ -16,7 +16,7 @@ Survey of the code in `Source/` as of 2026-12-14. Compare with the [briefing](br
 
 ## Planned, not implemented
 
-- Point counting according to each sport's rules (sets/games, point by point). `Sports` has a TODO about per-sport rules.
+- Point counting according to each sport's rules (sets/games, point by point).
 - Championships with brackets: groups, knockout, round robin, fixture tables. `IsSingle` (singles/doubles) is marked "TODO create in DB".
 - Player ranking accumulated across competitions.
 - Nearby club discovery (`Clubs` has no latitude/longitude).

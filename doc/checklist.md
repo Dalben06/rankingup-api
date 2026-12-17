@@ -189,10 +189,24 @@ Every step below also needs:
   `amd64` with entrypoint `RankingUp.Api.dll` (2026-12-17, #43).
 
 ### 2.2 Move Sports
-- [ ] The old Sport projects are gone from `RankingUp.sln`.
-- [ ] `grep -rn AutoMapper` in the Sports context is empty.
-- [ ] Zero nullable warnings in the moved code.
-- [ ] Smoke passes with identical responses (JSON diff before/after).
+- [x] The old Sport projects are gone from `RankingUp.sln`.
+  Evidence: `grep -c "RankingUp.Sport\." RankingUp.sln` → 0; `Source/RankingUp.Sport.*` deleted; code now in
+  `RankingUp.Domain/Sports`, `RankingUp.Application/Sports` and `RankingUp.Infrastructure/Persistence/Sports`
+  (2026-12-17, #44).
+- [x] `grep -rn AutoMapper` in the Sports context is empty.
+  Evidence: `grep -rn AutoMapper Source/*/Sports Source/*/Persistence/Sports` → exit 1 (no match); mapping in
+  `Application/Sports/Mappings/SportMappings.cs` (2026-12-17, #44).
+- [x] Zero nullable warnings in the moved code.
+  Evidence: `dotnet build RankingUp.sln --no-incremental` → 0 warnings, 0 errors; `dotnet format
+  --verify-no-changes` exit 0; `dotnet test` → Domain.Tests 2/2, Architecture.Tests 4/4,
+  Integration.Tests 19/19 (2026-12-17, #44).
+- [x] Smoke passes with identical responses (JSON diff before/after).
+  Evidence: on a fresh `docker compose down -v && up --build --wait`, `main` and this branch return identical
+  JSON and status codes (`diff -r` empty) for `swagger.json` and 20 calls: `Sport/GetAll`, `GetSportById`
+  (seeded and unknown), `Club/GetInicialData`, `GetAll`, `GetClub`, `GetClubsBySport`, `CreateClub` with
+  a sport, `Club/AddSport` (unknown, duplicate), `Player/GetAll`, `GetPlayer`, `GetPlayersFromClub`,
+  `CreatePlayer` with a sport, `Player/AddSport` (unknown, duplicate); generated UUIDs normalized.
+  `smoke_local.sh` → "smoke OK", same output apart from the generated ids (2026-12-17, #44).
 
 ### 2.3 Move Clubs
 - [ ] The old Club projects are gone from `RankingUp.sln`.
