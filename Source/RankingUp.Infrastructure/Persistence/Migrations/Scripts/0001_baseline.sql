@@ -1,6 +1,6 @@
 -- =============================================================================
--- RankingUp - PostgreSQL Recreation Script (Supabase)
--- Generated from domain entities (Dapper.Contrib mapping)
+-- 0001 - Baseline: the schema as it was before versioned migrations (step 3.1).
+-- Applied once by DbUp (`migrate`); later changes go in new numbered scripts.
 --
 -- Type mapping:
 --   int            → INTEGER
@@ -15,20 +15,6 @@
 -- Note: PostgreSQL folds unquoted identifiers to lowercase.
 --       Dapper accesses columns case-insensitively, so this is transparent.
 -- =============================================================================
-
--- -----------------------------------------------------------------------------
--- Drop tables in reverse dependency order (CASCADE handles FK references)
--- -----------------------------------------------------------------------------
-DROP TABLE IF EXISTS RankingQueues   CASCADE;
-DROP TABLE IF EXISTS TournamentGames CASCADE;
-DROP TABLE IF EXISTS TournamentTeams CASCADE;
-DROP TABLE IF EXISTS Tournaments     CASCADE;
-DROP TABLE IF EXISTS PlayerSports    CASCADE;
-DROP TABLE IF EXISTS PlayerClubs     CASCADE;
-DROP TABLE IF EXISTS ClubSports      CASCADE;
-DROP TABLE IF EXISTS Players         CASCADE;
-DROP TABLE IF EXISTS Clubs           CASCADE;
-DROP TABLE IF EXISTS Sports          CASCADE;
 
 -- =============================================================================
 -- 1. Sports

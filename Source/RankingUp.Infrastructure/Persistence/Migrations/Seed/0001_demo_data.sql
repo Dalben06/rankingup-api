@@ -1,4 +1,4 @@
--- Stable local reference and demo data. Safe to run repeatedly.
+-- Local demo data, run only by `migrate --seed` in the Development environment. Safe to run repeatedly.
 
 INSERT INTO Sports (UUId, Name, Description)
 VALUES

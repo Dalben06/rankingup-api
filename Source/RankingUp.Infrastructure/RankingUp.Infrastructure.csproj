@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <PackageReference Include="Dapper.Contrib" />
+    <PackageReference Include="dbup-postgresql" />
     <PackageReference Include="MediatR" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
     <PackageReference Include="Npgsql" />
@@ -10,6 +11,11 @@
   <ItemGroup>
     <ProjectReference Include="..\RankingUp.Application\RankingUp.Application.csproj" />
     <ProjectReference Include="..\RankingUp.Domain\RankingUp.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Persistence\Migrations\Scripts\*.sql" />
+    <EmbeddedResource Include="Persistence\Migrations\Seed\*.sql" />
   </ItemGroup>
 
 </Project>

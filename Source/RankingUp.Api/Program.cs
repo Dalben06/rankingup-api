@@ -1,10 +1,20 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using RankingUp.Api.Setup;
 
-var builder = WebApplication.CreateBuilder(args);
+var migrate = MigrateCommand.IsRequested(args);
+var builder = WebApplication.CreateBuilder(migrate ? [] : args);
 
-if (string.IsNullOrWhiteSpace(builder.Configuration["DatabaseContext:ConnectionString"]))
+var connectionString = builder.Configuration["DatabaseContext:ConnectionString"];
+if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("DatabaseContext:ConnectionString must be configured.");
+
+if (migrate)
+{
+    using var loggerFactory = LoggerFactory.Create(logging => logging
+        .AddConfiguration(builder.Configuration.GetSection("Logging"))
+        .AddSimpleConsole());
+    return MigrateCommand.Run(args[1..], connectionString, builder.Environment, loggerFactory);
+}
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
@@ -47,3 +57,4 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions
 });
 app.MapHealthChecks("/health/ready");
 app.Run();
+return 0;
