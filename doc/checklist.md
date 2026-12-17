@@ -113,13 +113,20 @@ Every step below also needs:
 - [ ] `GET /api/Sport/GetAll` returns exactly one sport, "Table tennis".
 
 ### 1.6 PostgreSQL only
-- [ ] `MySqlConnector` and `Microsoft.Data.SqlClient` are gone from `Directory.Packages.props`.
+- [x] `MySqlConnector` and `Microsoft.Data.SqlClient` are gone from `Directory.Packages.props`.
+  Evidence: grep exit 1 on `Directory.Packages.props`; `dotnet list package --include-transitive` has no
+  MySql, SqlClient or Pkcs entry; restore with NuGet Audit passes (2026-12-17, #PR16).
 - [x] The `NuGetAuditSuppress` for GHSA-846f-f764-76mx is removed from `Directory.Build.props` and
   restore still passes.
   Evidence: done early: Microsoft.Data.SqlClient 7.1.2 (#25) brings a fixed Pkcs, so the suppression
   was dropped; restore with audit passes (2026-12-17).
-- [ ] The API starts with only `DatabaseContext:ConnectionString`.
-- [ ] Smoke passes.
+- [x] The API starts with only `DatabaseContext:ConnectionString`.
+  Evidence: `DatabaseType` removed from `Settings`, `appsettings.json` and `compose.yaml`; the strategies and
+  `DbFactory`'s switch are gone. In the compose container `printenv` lists only
+  `DatabaseContext__ConnectionString`, and the API is Healthy (2026-12-17, #PR16).
+- [x] Smoke passes.
+  Evidence: `docker compose down -v && docker compose up --build --wait` healthy, `smoke_local.sh` → "smoke
+  OK"; Release build 0 warnings, 18/18 tests, format exit 0 (2026-12-17, #PR16).
 
 ---
 

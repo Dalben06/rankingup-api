@@ -7,8 +7,6 @@
   <ItemGroup>
     <PackageReference Include="Dapper.Contrib" />
     <PackageReference Include="MediatR" />
-    <PackageReference Include="Microsoft.Data.SqlClient" />
-    <PackageReference Include="MySqlConnector" />
     <PackageReference Include="Npgsql" />
   </ItemGroup>
 
