@@ -20,7 +20,7 @@ verified.
 Every step below also needs:
 1. The pull request's CI is green (from step 0.4 on).
 2. The step's own **Done when** checks pass.
-3. Until step 3.4, `./Scripts/smoke_local.sh` against `docker compose up` still passes. From 3.4 on,
+3. Until step 3.4c, `./Scripts/smoke_local.sh` against `docker compose up` still passes. From 3.4c on,
    the journeys replace it.
 
 ---
@@ -344,18 +344,26 @@ Every step below also needs:
 - [ ] An integration test shows a rolled-back use case publishes no event.
 - [ ] Smoke passes without its polling loop.
 
-### 3.4 Authentication and the single contract break (journey "Sign up")
-- [ ] Sign up `ana@example.com` → 201 with Ana's player profile.
+### 3.4a Accounts, sign-in and JWT (journey "Sign up")
+- [ ] Sign up Ana with `ana@example.com` → 201 with Ana's player profile.
+- [ ] Sign in → JWT that expires in 7 days; `GET /api/me` → Ana's profile, a single player.
+- [ ] 5 wrong passwords in a row → sign-in blocked, even with the right password, until the lockout
+  ends.
+- [ ] Smoke passes.
+
+### 3.4b Error codes
 - [ ] Same email again → 400 `account.email_already_used`.
 - [ ] A short password → `account.password_too_short`.
-- [ ] Sign in → JWT that expires in 7 days; `GET /api/me` → Ana's profile, a single player.
-- [ ] N wrong passwords in a row → `auth.locked_out`, even with the right password, until the lockout
-  ends.
-- [ ] Join a club without signing in → 401 `auth.sign_in_required`.
+- [ ] The locked-out sign-in → `auth.locked_out`.
 - [ ] Every error response in the suite has a `code` and no Portuguese text.
-- [ ] `grep -rn 'Notificacoes\|ItensPerPage\|TornamentId\|joinned\|GetInicialData' Source` is empty.
 - [ ] A test enforces the `context.rule_snake_case` format, uniqueness, and keeps `doc/error-codes.md`
   in sync.
+- [ ] Smoke passes.
+
+### 3.4c Protected writes, REST routes and legacy names
+- [ ] Join a club without signing in → 401 `auth.sign_in_required`.
+- [ ] `grep -rn 'Notificacoes\|ItensPerPage\|TornamentId\|joinned\|GetInicialData' Source` is empty.
+- [ ] `doc/api-routes.md` lists every old route and its replacement.
 - [ ] `smoke_local.sh` is replaced by the first journeys.
 
 ---

@@ -23,7 +23,7 @@ Rules followed throughout:
 - Questions the docs left open were asked while planning and answered by the owner on 2026-12-14:
   see [Decisions taken while planning](#decisions-taken-while-planning). Nothing is left open.
 
-Out of scope: adapting `rankingup-front` (it stops working at step 3.4 and is adapted once, after
+Out of scope: adapting `rankingup-front` (it stops working at step 3.4c and is adapted once, after
 this plan), production deploy, and everything in [future-feature.md](future-feature.md).
 
 ---
@@ -34,8 +34,8 @@ this plan), production deploy, and everything in [future-feature.md](future-feat
 
 1. The pull request's CI is green (from step 0.4 on).
 2. The step's own **Done when** checks pass, run by you.
-3. Until step 3.4, `./Scripts/smoke_local.sh` against `docker compose up` still passes: the old
-   contract is untouched. From 3.4 on, the journeys replace it.
+3. Until step 3.4c, `./Scripts/smoke_local.sh` against `docker compose up` still passes: the old
+   contract is untouched except for error texts (3.4b). From 3.4c on, the journeys replace it.
 
 ### The imaginary web app (two forms, as chosen)
 
@@ -183,10 +183,14 @@ following the folder layout of decision 3. For each context, in the same PR:
 ## Phase 3 — Foundations for the features
 
 ### 3.1 Versioned migrations with DbUp (decision 9)
-- `0001_baseline.sql` creates today's schema (non-destructive); seed becomes a dev-only script.
+- `0001_baseline.sql` creates today's schema with plain `CREATE TABLE` (non-destructive: no `DROP`).
   Scripts are embedded in `RankingUp.Infrastructure`; the runner is a `migrate` command of the API
-  binary (see gap 3). Compose runs `migrate` before starting the API. `Scripts/recreate_database.sql`
-  is deleted.
+  binary (see gap 3). The seed becomes a dev-only script, embedded in its own folder and run by
+  `migrate --seed`, which refuses to run outside the `Development` environment.
+- Compose gets a one-shot `migrate` service (same image as the API, runs `migrate --seed`); the API
+  service depends on it with `condition: service_completed_successfully`. `Scripts/recreate_database.sql`
+  is deleted. A local volume created before 3.1 has no `schemaversions` table: recreate it once with
+  `docker compose down -v` (local seed data only).
 - **Done when:** `docker compose down -v && docker compose up --build --wait` is healthy and the
   `schemaversions` table lists `0001`; running `migrate` again changes nothing; integration tests
   create their database through the same migrations; smoke passes.
@@ -195,45 +199,77 @@ following the folder layout of decision 3. For each context, in the same PR:
 - One connection and one explicit transaction per use case (`IUnitOfWork`), shared by every
   repository in it; `BaseRepository` (still the only place that touches Dapper.Contrib, decision 12)
   uses it. Replaces `TransactionScope` (24 uses today).
+- `IUnitOfWork` is scoped per HTTP request; the connection opens lazily on first use. Write use cases
+  begin the transaction and call `CommitAsync()` explicitly; reads run without a transaction.
 - **Done when:** `grep -rn TransactionScope Source` is empty; an integration test shows a use case
   that fails halfway leaves no row written; smoke passes.
 
 ### 3.3 Domain base and in-process domain events (decision 7)
 - `Entity`, `AggregateRoot` (collects domain events, as AbcCompany's `BaseEntity.AddDomainEvent`),
   `ValueObject`, `Notification` with `code` + `args` (from today's `Notifiable`), `DomainEvent`.
-- Application services dispatch collected events through MediatR **after commit**. Remove
-  `QueueTaskEvent`, `QueueHostedTaskService` and `RunEventTaskService`; today's SignalR updates become
-  MediatR handlers.
+- State changes that today happen in event handlers (queue inserts and deletes in
+  `RankingEventHandler`) move into the use case itself, inside its unit of work. Domain events carry
+  only side effects (SignalR updates).
+- Application services dispatch collected events through MediatR **after commit**. A handler that
+  fails after the commit is logged and the request still succeeds. Remove `QueueTaskEvent`,
+  `QueueHostedTaskService` and `RunEventTaskService`; today's SignalR updates become MediatR handlers.
+- `Notification` codes stay internal in this step: the API keeps sending today's Portuguese messages
+  until 3.4b (no contract change).
 - **Done when:** `grep -rn QueueTaskEvent Source` is empty; an integration test shows a rolled-back
   use case publishes no event; smoke passes **without its polling loop** (events are now immediate).
 
 ### 3.4 Authentication and the single contract break (decisions 8, 13, 14, 15; R2)
+Split into three pull requests so each one stays reviewable. The front-end project has not started,
+so the contract may change freely; smoke keeps passing in 3.4a and 3.4b and is replaced in 3.4c.
+
+#### 3.4a Accounts, sign-in and JWT
 - ASP.NET Core Identity **core without EF Core** (approved change 2): `AddIdentityCore<User>()` +
-  `SignInManager`, with a Dapper store over the `Users` table implementing `IUserStore`,
-  `IUserPasswordStore`, `IUserEmailStore`, `IUserLockoutStore` and `IUserSecurityStampStore`. Sign-in
-  uses `CheckPasswordSignInAsync` with lockout. No `AddIdentityApiEndpoints`/`MapIdentityApi` (their
-  tokens are not JWT). No new package: Identity core ships with ASP.NET Core.
-- We issue the JWT ourselves (as Equinox's `JwtBuilder`): valid 7 days, no refresh token. Swagger
-  gets the "Authorize" button.
-- Sign-up creates the account **and** its player profile together; every write requires the token;
-  `UserId` comes from it. Identity's own errors (e.g. `PasswordTooShort`) are mapped to codes
-  (`account.password_too_short`).
-- Errors become `{ code, args }` from one catalog per context; a test enforces the
-  `context.rule_snake_case` format and uniqueness, and keeps `doc/error-codes.md` (the list the apps
-  translate) in sync (gap 4).
+  `SignInManager`, with a Dapper store over the `Users` table (a new migration) implementing
+  `IUserStore`, `IUserPasswordStore`, `IUserEmailStore`, `IUserLockoutStore` and
+  `IUserSecurityStampStore`. Sign-in uses `CheckPasswordSignInAsync` with lockout. No
+  `AddIdentityApiEndpoints`/`MapIdentityApi` (their tokens are not JWT). No new package: Identity core
+  ships with ASP.NET Core.
+- Rules: lockout after **5** wrong passwords in a row, for **15 minutes**; password of at least
+  **8 characters**, no other complexity rule.
+- Sign-up takes **name**, email and password, and creates the account **and** its player profile
+  together (one account is one player).
+- We issue the JWT ourselves (as Equinox's `JwtBuilder`): HS256, valid 7 days, no refresh token, fixed
+  issuer and audience; the signing key comes from User Secrets or an environment variable (placeholder
+  in `.env.example`), never from `appsettings*.json`. Swagger gets the "Authorize" button.
+- New endpoints only (sign-up, sign-in, `GET /api/me`); existing endpoints unchanged in this step.
+- Automated journeys start here (first use of `Mvc.Testing`).
+- **Done when (journey "Sign up", R2):**
+  - *Sign up* Ana with `ana@example.com` → 201 with Ana's player profile.
+  - *Sign in* → JWT that expires in 7 days; `GET /api/me` with it → Ana's profile, a single player.
+  - 5 wrong passwords in a row → sign-in blocked, even with the right password, until the lockout ends.
+  - Smoke passes.
+
+#### 3.4b Error codes
+- Errors become `{ code, args }` from one catalog per context, inside today's response envelope; the
+  API never sends text, only codes (R2: the chosen language lives in the app only). Identity's own
+  errors are mapped to codes (e.g. `PasswordTooShort` → `account.password_too_short`).
+- A test enforces the `context.rule_snake_case` format and uniqueness, and keeps `doc/error-codes.md`
+  (the list the apps translate) in sync (gap 4).
+- **Done when:**
+  - Same email again → 400 `account.email_already_used`; a short password →
+    `account.password_too_short`; the locked-out sign-in → `auth.locked_out`.
+  - Every error response in the suite has a `code` and no Portuguese text.
+  - The catalog test passes and `doc/error-codes.md` exists.
+  - Smoke passes.
+
+#### 3.4c Protected writes, REST routes and legacy names
+- Every write requires the token; `UserId` comes from it, never from the body. Public reads follow the
+  product decisions (session viewing is public, live updates included).
 - Legacy names fixed: `UUId`, `Notificacoes`, `ItensPerPage`, `TornamentId`, `joinned`,
   `GetInicialData`; routes become **REST resources** (`POST /api/clubs`,
-  `POST /api/clubs/{id}/membership-requests`, …).
-- The chosen language (R2) lives in the app only; the API never sends text, only codes.
-- `smoke_local.sh` is replaced by the first journeys (first use of `Mvc.Testing`).
-- **Done when (journey "Sign up", R2):**
-  - *Sign up* `ana@example.com` → 201 with Ana's player profile; same email again → 400
-    `account.email_already_used`; a short password → `account.password_too_short`.
-  - *Sign in* → JWT that expires in 7 days; `GET /api/me` with it → Ana's profile, a single player.
-  - N wrong passwords in a row → `auth.locked_out`, even with the right password, until the lockout ends.
+  `POST /api/clubs/{id}/membership-requests`, …). The old → new route and field map is written in
+  `doc/api-routes.md` for review.
+- `smoke_local.sh` is replaced by journeys covering what it checked.
+- **Done when:**
   - *Join a club without signing in* → 401 with `auth.sign_in_required` ("Sign in to continue").
-  - Every error response in the suite has a `code` and no Portuguese text;
-    `grep -rn 'Notificacoes\|ItensPerPage\|TornamentId\|joinned\|GetInicialData' Source` is empty.
+  - `grep -rn 'Notificacoes\|ItensPerPage\|TornamentId\|joinned\|GetInicialData' Source` is empty.
+  - `doc/api-routes.md` lists every old route and its replacement.
+  - The journeys replace `smoke_local.sh` and pass.
 
 ---
 
@@ -493,6 +529,14 @@ Answered by the owner on 2026-12-14. Step 0.0 records them in the product and te
 | Packages | `Mvc.Testing` and `SignalR.Client` approved | 3.4, 5.7 |
 | Image architecture | Published for `linux/amd64` only | 0.4, 1.2 |
 | Sign-in lockout (R2) | Repeated wrong passwords block sign-in for a while (from the Identity choice) | 3.4 |
+| Phase 3 seed (2026-12-17) | `migrate --seed`, embedded, refused outside `Development`; one-shot `migrate` compose service | 3.1 |
+| Unit of work scope (2026-12-17) | One per HTTP request, lazy connection, explicit `CommitAsync()` in writes, no transaction for reads | 3.2 |
+| Domain events (2026-12-17) | State changes stay in the use case; events only for side effects, after commit; post-commit failures logged | 3.3 |
+| Step 3.4 split (2026-12-17) | 3.4a accounts + JWT, 3.4b error codes, 3.4c protected writes + REST routes + names | 3.4 |
+| Contract freedom (2026-12-17) | The front-end project starts later, so 3.4c may reshape every route and field | 3.4c |
+| Lockout and password (2026-12-17) | 5 wrong passwords → 15 minutes locked; password ≥ 8 characters, no other rule | 3.4a |
+| Sign-up fields (2026-12-17) | Name, email and password | 3.4a |
+| JWT key (2026-12-17) | HS256; key from User Secrets or environment variable; fixed issuer and audience | 3.4a |
 | Hosting and infrastructure | Decided; recorded only in the local infrastructure document (`infra/README.md`, not versioned) | 4.1 |
 
 ## Packages
