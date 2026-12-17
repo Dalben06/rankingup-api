@@ -44,16 +44,20 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
 
 ## Architecture
 
-- .NET 10, ASP.NET Core controllers, Dapper, AutoMapper 12 and MediatR 12 (pinned, do not upgrade).
-- Clubs, Players and Sports live in `RankingUp.Domain`, `RankingUp.Application` and `RankingUp.Infrastructure`, one folder per context; the Tournament slice (Domain, Application, Data) still has its own projects and moves in at step 2.5.
-- Flow: controller → application service → repository interface (Domain) → Dapper repository (Data).
-- SQL and Dapper multi-mapping live only in Data projects.
-- DI registration in `Setup/DependencyInjection.cs`; mappings in `Setup/AutoMapperConfig.cs`.
-- Tournament events: in-memory queue + hosted service + MediatR handlers + SignalR (not durable).
+- .NET 10, ASP.NET Core controllers, Dapper and MediatR 12 (pinned, do not upgrade). No AutoMapper.
+- Four projects: `RankingUp.Domain`, `RankingUp.Application`, `RankingUp.Infrastructure`, `RankingUp.Api`, one folder per
+  context (Sports, Clubs, Players, Sessions, Matches).
+- Flow: controller → application service → repository interface (Domain) → Dapper repository (`Infrastructure/Persistence`).
+- SQL and Dapper multi-mapping live only in `RankingUp.Infrastructure/Persistence`.
+- DI registration in `Setup/DependencyInjection.cs`; mappings are static extension methods in `Application/<Context>/Mappings`.
+- Session events: in-memory queue (`QueueTaskEvent`) + hosted service (`Infrastructure/Messaging`) + MediatR handlers;
+  SignalR updates go through `ISessionLiveUpdates`, implemented next to the hub in `RankingUp.Api/Hubs`. Not durable;
+  replaced in plan step 3.3.
 
 ## Conventions
 
-- Entities: integer `Id` + public `UUId`; plural table/entity names.
+- Entities: integer `Id` + public `UUId`; plural table names, kept through `[Table]` when an entity is renamed
+  (e.g. `RankingSession` → `Tournaments`, `Match` → `TournamentGames`).
 - Writes depend on `[Table]`, `[Computed]`, `[Write(false)]`, `[OnlyInsert]`, `[OnlyUpdate]`.
 - Soft delete: `Disable(userId)` + `DeleteAsync` (performs an update). Reads filter `IsDeleted = FALSE`.
 - Multiple writes: existing code uses `TransactionScope` with `TransactionScopeAsyncFlowOption.Enabled`; it is
