@@ -11,10 +11,7 @@ updates:
       nuget-minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Pinned: newer major versions are commercial (tech plan decisions 6 and 12).
-      # AutoMapper is removed at plan step 2.5.
-      - dependency-name: AutoMapper*
-        update-types: ["version-update:semver-major"]
+      # Pinned: newer major versions are commercial (tech plan decision 12).
       - dependency-name: MediatR*
         update-types: ["version-update:semver-major"]
       # The project stays on .NET 10 LTS; the next .NET major is an explicit decision.
