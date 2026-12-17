@@ -51,4 +51,4 @@ dotnet test RankingUp.sln --no-build --no-restore
 - User-facing validation and business messages are predominantly Portuguese; match the surrounding contract.
 - Nullable settings, namespace style, and `DateTime.Now` versus `DateTime.UtcNow` are inconsistent across projects. Match the touched project and keep normalization out of unrelated changes.
 - AutoMapper 12.x and MediatR 12.x are deliberately pinned; do not upgrade them incidentally.
-- Build the API image from the repository root with `docker build -f Source/RankingUp.WebApp.API/Dockerfile -t rankingup-back .`; no canonical container port is configured, so verify runtime binding before documenting or changing port mappings.
+- Build the API image from the repository root with `docker build -f Source/RankingUp.WebApp.API/Dockerfile -t rankingup-back .`. The image listens on port 8080 and runs as the non-root `app` user (UID 1654). The Dockerfile copies every `.csproj` before restoring so source-only changes reuse the restore layer: a new or moved project must be added to that list. CI publishes `linux/amd64` only.
