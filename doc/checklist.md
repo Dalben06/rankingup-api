@@ -350,18 +350,18 @@ Every step below also needs:
 ### 3.2 Unit of work
 - [x] `grep -rn TransactionScope Source` is empty.
   Evidence: `grep -rn TransactionScope Source` → no output, exit 1; the 24 blocks became `BeginTransactionAsync()` /
-  `CommitAsync()` on the request-scoped `IUnitOfWork` (2026-12-17, #PR).
+  `CommitAsync()` on the request-scoped `IUnitOfWork` (2026-12-17, #51).
 - [x] An integration test shows a use case that fails halfway leaves no row written.
   Evidence: `UnitOfWorkTests.CreateClub_that_fails_halfway_leaves_no_row_written` (club and its sport written, then a
   failure) → 0 `Clubs` and 0 `ClubSports` rows; `CreateClub_commits_the_club_and_its_sport` → 1 and 1. With the
   transaction disabled the first test fails (0 expected, 1 found). `dotnet test RankingUp.sln -c Release --no-build`
-  → 2/5/32 (2026-12-17, #PR).
+  → 2/5/32 (2026-12-17, #51).
 - [x] Smoke passes.
   Evidence: `docker compose -p rankingup-phase3 down -v && … up --build --wait` → exit 0, `api` and `postgres` healthy;
   `./Scripts/smoke_local.sh` → "smoke OK"; by hand: an `autoQueue` session created a match on its own after the
   second player joined and again after the first match finished, club create (with sport) → player create (with
   club) → club disable all succeeded, no errors in the API log. Release build 0 warnings, `dotnet format
-  --verify-no-changes` exit 0 (2026-12-17, #PR).
+  --verify-no-changes` exit 0 (2026-12-17, #51).
 
 ### 3.3 Domain base and in-process domain events
 - [ ] `grep -rn QueueTaskEvent Source` is empty.
