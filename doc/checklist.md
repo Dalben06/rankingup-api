@@ -92,16 +92,16 @@ Every step below also needs:
 ### 1.1 Global exception handler
 - [x] `grep -rn 'ex.Message' Source` is empty.
   Evidence: grep exit 1 (no match); 69 `catch (Exception` became 2 (hosted queue loop, health check);
-  Release build 0 warnings, 18/18 tests, format exit 0 (2026-12-17, #PR11).
+  Release build 0 warnings, 18/18 tests, format exit 0 (2026-12-17, #35).
 - [x] With the database container stopped, `curl -i localhost:8080/api/Club/GetAll` returns 500 with no
   stack trace or SQL text.
   Evidence: `docker compose stop postgres` → `HTTP/1.1 500`, body
   `{"success":false,"errors":["Ocorreu um erro inesperado."]}`, the exception only in the API log. A business
   rule keeps its contract: `DELETE /api/Club/DisableClub/<unknown>` → 400 `["Clube não encontrado!"]`
-  (2026-12-17, #PR11).
+  (2026-12-17, #35).
 - [x] Smoke passes.
   Evidence: `docker compose up --build --wait` healthy; `smoke_local.sh` → "smoke OK", again after
-  restarting postgres (2026-12-17, #PR11).
+  restarting postgres (2026-12-17, #35).
 
 ### 1.2 Dockerfile
 - [ ] `docker compose up --build` is healthy.
