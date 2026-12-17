@@ -5,12 +5,12 @@ using RankingUp.Application.Players.ViewModels;
 using RankingUp.Application.Sessions.Mappings;
 using RankingUp.Application.Sessions.ViewModels;
 using RankingUp.Domain.Common;
+using RankingUp.Domain.Common.Repositories;
 using RankingUp.Domain.Common.Extensions;
 using RankingUp.Domain.Matches;
 using RankingUp.Domain.Players;
 using RankingUp.Domain.Sessions;
 using RankingUp.Domain.Sessions.Events;
-using System.Transactions;
 
 namespace RankingUp.Application.Sessions.Services
 {
@@ -26,6 +26,7 @@ namespace RankingUp.Application.Sessions.Services
         private readonly IEventQueue _eventQueue;
         private readonly IPlayerAppService _playerAppService;
         private readonly TimeProvider _timeProvider;
+        private readonly IUnitOfWork _unitOfWork;
 
         public RankingPlayerAppService(IRankingSessionRepository sessionRepository,
                                        ISessionParticipantRepository participantRepository,
@@ -36,7 +37,8 @@ namespace RankingUp.Application.Sessions.Services
                                        IMediatorHandler mediatorHandler,
                                        IEventQueue eventQueue,
                                        IPlayerAppService playerAppService,
-                                       TimeProvider timeProvider)
+                                       TimeProvider timeProvider,
+                                       IUnitOfWork unitOfWork)
         {
             _sessionRepository = sessionRepository;
             _participantRepository = participantRepository;
@@ -48,6 +50,7 @@ namespace RankingUp.Application.Sessions.Services
             _eventQueue = eventQueue;
             _playerAppService = playerAppService;
             _timeProvider = timeProvider;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<RequestResponse<IEnumerable<RankingPlayerViewModel>>> GetPlayers(Guid RankingId)
@@ -67,11 +70,9 @@ namespace RankingUp.Application.Sessions.Services
         {
             var noticable = new Notifiable();
 
-            var ranking = _sessionRepository.GetById(model.TournamentUUId);
-            var player = _playerRepository.GetById(model.PlayerUUId);
-
-            await Task.WhenAll(ranking, player);
-            var team = new SessionParticipant(await ranking, await player, true, model.UserId);
+            var ranking = await _sessionRepository.GetById(model.TournamentUUId);
+            var player = await _playerRepository.GetById(model.PlayerUUId);
+            var team = new SessionParticipant(ranking, player, true, model.UserId);
 
             team.Validate();
             noticable.AddNotifications(team.Notifications);
@@ -92,11 +93,9 @@ namespace RankingUp.Application.Sessions.Services
 
             if (noticable.Valid)
             {
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    team = await _participantRepository.InsertAsync(team);
-                    scope.Complete();
-                }
+                await _unitOfWork.BeginTransactionAsync();
+                team = await _participantRepository.InsertAsync(team);
+                await _unitOfWork.CommitAsync();
                 _eventQueue.Enqueue(new PlayerInRankingEvent(team.UUId, team.Tournament!.UUId, model.UserId, PlayerRankingActionEnum.Added, _timeProvider.GetUtcNow().UtcDateTime));
                 return new RequestResponse<RankingPlayerViewModel>((await _participantRepository.GetById(team.Id))!.ToViewModel(), noticable);
             }
@@ -121,16 +120,14 @@ namespace RankingUp.Application.Sessions.Services
             orig.Disable(UseId);
             if (noticable.Valid)
             {
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
+                await _unitOfWork.BeginTransactionAsync();
+                if (playerInQueue is not null)
                 {
-                    if (playerInQueue is not null)
-                    {
-                        playerInQueue.Disable(UseId);
-                        await _queueRepository.DeleteAsync(playerInQueue);
-                    }
-                    await _participantRepository.DeleteAsync(orig);
-                    scope.Complete();
+                    playerInQueue.Disable(UseId);
+                    await _queueRepository.DeleteAsync(playerInQueue);
                 }
+                await _participantRepository.DeleteAsync(orig);
+                await _unitOfWork.CommitAsync();
                 _eventQueue.Enqueue(new PlayerInRankingEvent(orig.UUId, orig.Tournament.UUId, UseId, PlayerRankingActionEnum.Deleted, _timeProvider.GetUtcNow().UtcDateTime));
             }
             return new NoContentResponse(noticable);

@@ -1,5 +1,4 @@
 using Dapper;
-using DotNet.Testcontainers.Builders;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 using RankingUp.Infrastructure.Configuration;
@@ -20,12 +19,7 @@ public class SeededDatabaseTests
     private const string Baseline = "RankingUp.Infrastructure.Persistence.Migrations.Scripts.0001_baseline.sql";
     private const string DemoData = "RankingUp.Infrastructure.Persistence.Migrations.Seed.0001_demo_data.sql";
 
-    private static readonly PostgreSqlContainer Database = new PostgreSqlBuilder("postgres:17-alpine")
-        // The image initializes on a temporary, socket-only server and then restarts:
-        // ready means a TCP connection from here succeeds.
-        .WithWaitStrategy(Wait.ForUnixContainer().UntilDatabaseIsAvailable(
-            NpgsqlFactory.Instance, wait => wait.WithTimeout(TimeSpan.FromMinutes(2))))
-        .Build();
+    private static readonly PostgreSqlContainer Database = PostgresContainer.Create();
     private static IReadOnlyList<string> _firstRun = [];
 
     [ClassInitialize]
@@ -63,9 +57,9 @@ public class SeededDatabaseTests
         {
             DatabaseContext = new DatabaseContext { ConnectionString = Database.GetConnectionString() }
         };
-        using var repository = new DapperRepository(new DbContext(new DbFactory(settings)), TimeProvider.System);
+        await using var unitOfWork = new UnitOfWork(new DbFactory(settings));
 
-        var sports = await new SportRepository(repository).GetAll();
+        var sports = await new SportRepository(new DapperRepository(unitOfWork, TimeProvider.System)).GetAll();
 
         Assert.AreEqual("Table tennis", sports.Single().Name);
     }

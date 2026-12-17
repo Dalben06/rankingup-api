@@ -3,9 +3,9 @@ using RankingUp.Application.Players.Mappings;
 using RankingUp.Application.Players.ViewModels;
 using RankingUp.Domain.Clubs;
 using RankingUp.Domain.Common;
+using RankingUp.Domain.Common.Repositories;
 using RankingUp.Domain.Players;
 using RankingUp.Domain.Sports;
-using System.Transactions;
 
 namespace RankingUp.Application.Players.Services
 {
@@ -16,15 +16,17 @@ namespace RankingUp.Application.Players.Services
         private readonly IPlayerClubRepository _playerClubsRepository;
         private readonly IClubRepository _clubRepository;
         private readonly ISportRepository _sportRepository;
+        private readonly IUnitOfWork _unitOfWork;
 
         public PlayerAppService(IPlayerRepository playerRepository, IPlayerSportRepository playerSportsRepository, IPlayerClubRepository playerClubsRepository
-            , IClubRepository clubRepository, ISportRepository sportRepository)
+            , IClubRepository clubRepository, ISportRepository sportRepository, IUnitOfWork unitOfWork)
         {
             _playerRepository = playerRepository;
             _playerSportsRepository = playerSportsRepository;
             _playerClubsRepository = playerClubsRepository;
             _clubRepository = clubRepository;
             _sportRepository = sportRepository;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<RequestResponse<PlayerViewModel>> GetPlayer(Guid Id)
@@ -66,17 +68,14 @@ namespace RankingUp.Application.Players.Services
 
             if (noticable.Valid)
             {
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    player = await _playerRepository.InsertAsync(player);
-                    if (club is not null)
-                        await _playerClubsRepository.InsertAsync(new PlayerClub(true, player.CreatePersonId, club, player));
+                await _unitOfWork.BeginTransactionAsync();
+                player = await _playerRepository.InsertAsync(player);
+                if (club is not null)
+                    await _playerClubsRepository.InsertAsync(new PlayerClub(true, player.CreatePersonId, club, player));
 
-                    if (sport is not null)
-                        await _playerSportsRepository.InsertAsync(new PlayerSport(true, player.CreatePersonId, sport, player));
-
-                    scope.Complete();
-                }
+                if (sport is not null)
+                    await _playerSportsRepository.InsertAsync(new PlayerSport(true, player.CreatePersonId, sport, player));
+                await _unitOfWork.CommitAsync();
                 return Response((await _playerRepository.GetById(player.Id))?.ToViewModel(), noticable);
             }
             return new RequestResponse<PlayerViewModel>(noticable);
@@ -97,11 +96,9 @@ namespace RankingUp.Application.Players.Services
             if (noticable.Valid && orig is not null)
             {
                 player.Id = orig.Id;
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    await _playerRepository.UpdateAsync(player);
-                    scope.Complete();
-                }
+                await _unitOfWork.BeginTransactionAsync();
+                await _playerRepository.UpdateAsync(player);
+                await _unitOfWork.CommitAsync();
                 return Response((await _playerRepository.GetById(player.UUId))?.ToViewModel(), noticable);
             }
             return new RequestResponse<PlayerViewModel>(noticable);
@@ -123,11 +120,9 @@ namespace RankingUp.Application.Players.Services
             if (noticable.Valid)
             {
                 PlayerSport result;
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    result = await _playerSportsRepository.InsertAsync(new PlayerSport(true, model.UserId, sport, player));
-                    scope.Complete();
-                }
+                await _unitOfWork.BeginTransactionAsync();
+                result = await _playerSportsRepository.InsertAsync(new PlayerSport(true, model.UserId, sport, player));
+                await _unitOfWork.CommitAsync();
                 viewModel = (await _playerSportsRepository.GetById(result.UUId))?.ToViewModel();
             }
             return Response(viewModel, noticable);
@@ -144,11 +139,9 @@ namespace RankingUp.Application.Players.Services
             orig.Disable(UserId);
             if (noticable.Valid)
             {
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    await _playerSportsRepository.DeleteAsync(orig);
-                    scope.Complete();
-                }
+                await _unitOfWork.BeginTransactionAsync();
+                await _playerSportsRepository.DeleteAsync(orig);
+                await _unitOfWork.CommitAsync();
             }
             return new NoContentResponse(noticable);
         }
@@ -170,11 +163,9 @@ namespace RankingUp.Application.Players.Services
             if (noticable.Valid)
             {
                 PlayerClub result;
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    result = await _playerClubsRepository.InsertAsync(new PlayerClub(true, model.UserId, club, player));
-                    scope.Complete();
-                }
+                await _unitOfWork.BeginTransactionAsync();
+                result = await _playerClubsRepository.InsertAsync(new PlayerClub(true, model.UserId, club, player));
+                await _unitOfWork.CommitAsync();
                 viewModel = (await _playerClubsRepository.GetById(result.UUId))?.ToViewModel();
             }
             return Response(viewModel, noticable);
@@ -191,11 +182,9 @@ namespace RankingUp.Application.Players.Services
             orig.Disable(UserId);
             if (noticable.Valid)
             {
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    await _playerClubsRepository.DeleteAsync(orig);
-                    scope.Complete();
-                }
+                await _unitOfWork.BeginTransactionAsync();
+                await _playerClubsRepository.DeleteAsync(orig);
+                await _unitOfWork.CommitAsync();
             }
             return new NoContentResponse(noticable);
         }

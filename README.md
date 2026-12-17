@@ -104,7 +104,9 @@ Test/
 └── RankingUp.Integration.Tests   # Testcontainers PostgreSQL (needs Docker)
 ```
 
-`DbFactory` creates the PostgreSQL connections (Npgsql) from `DatabaseContext:ConnectionString`.
+`DbFactory` creates the PostgreSQL connections (Npgsql) from `DatabaseContext:ConnectionString`. Each HTTP request
+has one unit of work (`IUnitOfWork`): one connection, opened on first use and shared by every repository. Write use
+cases run inside an explicit transaction (`BeginTransactionAsync()` … `CommitAsync()`); reads run without one.
 
 Soft-delete is implemented via an `IsDeleted` flag — `DeleteAsync<T>` intentionally calls
 `CoreUpdateAsync` rather than a physical DELETE.

@@ -3,10 +3,10 @@ using RankingUp.Application.Matches.Mappings;
 using RankingUp.Application.Sessions.Mappings;
 using RankingUp.Application.Sessions.Services;
 using RankingUp.Application.Sessions.ViewModels;
+using RankingUp.Domain.Common.Repositories;
 using RankingUp.Domain.Matches;
 using RankingUp.Domain.Sessions;
 using RankingUp.Domain.Sessions.Events;
-using System.Transactions;
 
 namespace RankingUp.Application.Sessions.Events
 {
@@ -24,6 +24,7 @@ namespace RankingUp.Application.Sessions.Events
         private readonly IRankingGameService _rankingGameService;
         private readonly ISessionLiveUpdates _liveUpdates;
         private readonly TimeProvider _timeProvider;
+        private readonly IUnitOfWork _unitOfWork;
 
         public RankingEventHandler(IRankingSessionRepository sessionRepository,
                                    ISessionParticipantRepository participantRepository,
@@ -31,7 +32,8 @@ namespace RankingUp.Application.Sessions.Events
                                    ISessionQueueEntryRepository queueRepository,
                                    ISessionLiveUpdates liveUpdates,
                                    IRankingGameService rankingGameService,
-                                   TimeProvider timeProvider)
+                                   TimeProvider timeProvider,
+                                   IUnitOfWork unitOfWork)
         {
             _sessionRepository = sessionRepository;
             _participantRepository = participantRepository;
@@ -40,6 +42,7 @@ namespace RankingUp.Application.Sessions.Events
             _liveUpdates = liveUpdates;
             _rankingGameService = rankingGameService;
             _timeProvider = timeProvider;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task Handle(PlayerInRankingEvent notification, CancellationToken cancellationToken)
@@ -49,11 +52,9 @@ namespace RankingUp.Application.Sessions.Events
             if (notification.Action == PlayerRankingActionEnum.Added)
             {
                 var team = await _participantRepository.GetById(notification.UUId);
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    await _queueRepository.InsertAsync(new SessionQueueEntry(tournament, team, notification.UserId));
-                    scope.Complete();
-                }
+                await _unitOfWork.BeginTransactionAsync();
+                await _queueRepository.InsertAsync(new SessionQueueEntry(tournament, team, notification.UserId));
+                await _unitOfWork.CommitAsync();
             }
             else
             {
@@ -62,12 +63,10 @@ namespace RankingUp.Application.Sessions.Events
 
                 if (playerInQueue is not null)
                 {
-                    using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                    {
-                        playerInQueue.Disable(notification.UserId);
-                        await _queueRepository.DeleteAsync(playerInQueue);
-                        scope.Complete();
-                    }
+                    await _unitOfWork.BeginTransactionAsync();
+                    playerInQueue.Disable(notification.UserId);
+                    await _queueRepository.DeleteAsync(playerInQueue);
+                    await _unitOfWork.CommitAsync();
                 }
 
             }
@@ -144,12 +143,10 @@ namespace RankingUp.Application.Sessions.Events
 
             if (notification.IsFinished && notification.NeedCreateMatch && tournament.IsStart && !tournament.IsFinish)
             {
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    await _queueRepository.InsertAsync(new SessionQueueEntry(tournament, game.TeamOne, notification.UserId));
-                    await _queueRepository.InsertAsync(new SessionQueueEntry(tournament, game.TeamTwo, notification.UserId));
-                    scope.Complete();
-                }
+                await _unitOfWork.BeginTransactionAsync();
+                await _queueRepository.InsertAsync(new SessionQueueEntry(tournament, game.TeamOne, notification.UserId));
+                await _queueRepository.InsertAsync(new SessionQueueEntry(tournament, game.TeamTwo, notification.UserId));
+                await _unitOfWork.CommitAsync();
 
                 if (tournament.AutoQueue)
                 {

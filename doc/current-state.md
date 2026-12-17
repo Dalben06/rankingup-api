@@ -1,6 +1,6 @@
 # Rank Up — Current API State vs. Briefing
 
-Survey of the code in `Source/` as of 2026-12-17, after plan phase 2 (four projects). Compare with the
+Survey of the code in `Source/` as of 2026-12-17, after plan phase 2 (four projects) and steps 3.1–3.2. Compare with the
 [briefing](briefing.md).
 
 ## Where the code lives
@@ -10,8 +10,9 @@ Four projects, one folder per context (Sports, Clubs, Players, Sessions, Matches
 - `RankingUp.Domain` — entities, repository interfaces, domain events and services.
 - `RankingUp.Application` — application services, view models, mappings (extension methods) and event handlers.
 - `RankingUp.Infrastructure` — Dapper repositories and their SQL (`Persistence/`), the DbUp migrations and demo
-  data (`Persistence/Migrations/`, applied by the API's `migrate` command since step 3.1), the in-memory event queue
-  and its hosted service (`Messaging/`).
+  data (`Persistence/Migrations/`, applied by the API's `migrate` command since step 3.1), the unit of work
+  (`UnitOfWork`: one connection per request and an explicit transaction per write use case, since step 3.2), the
+  in-memory event queue and its hosted service (`Messaging/`).
 - `RankingUp.Api` — controllers, the SignalR hub (`Hubs/`) and the wiring (`Setup/`).
 
 Entities have English names; the tables keep the old ones through `[Table]`: `RankingSession` → `Tournaments`,

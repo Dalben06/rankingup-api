@@ -1,6 +1,5 @@
 ﻿using Npgsql;
 using RankingUp.Infrastructure.Configuration;
-using System.Data;
 
 namespace RankingUp.Infrastructure.Persistence
 {
@@ -13,8 +12,6 @@ namespace RankingUp.Infrastructure.Persistence
             this._connectionString = OptionsSettings?.DatabaseContext?.ConnectionString ?? "";
         }
 
-        public IDbConnection GetConnection() => new NpgsqlConnection(this._connectionString);
-
-        public IDbConnection GetNewConnection() => new NpgsqlConnection(this._connectionString);
+        public NpgsqlConnection CreateConnection() => new NpgsqlConnection(this._connectionString);
     }
 }

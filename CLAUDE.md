@@ -62,8 +62,10 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
   (e.g. `RankingSession` → `Tournaments`, `Match` → `TournamentGames`).
 - Writes depend on `[Table]`, `[Computed]`, `[Write(false)]`, `[OnlyInsert]`, `[OnlyUpdate]`.
 - Soft delete: `Disable(userId)` + `DeleteAsync` (performs an update). Reads filter `IsDeleted = FALSE`.
-- Multiple writes: existing code uses `TransactionScope` with `TransactionScopeAsyncFlowOption.Enabled`; it is
-  replaced by an explicit unit of work in plan step 3.2 (tech plan decision 22). Do not add new uses.
+- Transactions: `IUnitOfWork` (one connection per HTTP request, opened on first use, shared by every repository).
+  A write use case calls `BeginTransactionAsync()` before its writes and `CommitAsync()` after them; reads run
+  without a transaction; an uncommitted transaction rolls back when the scope ends (tech plan decision 22).
+  No parallel queries (`Task.WhenAll`) on repositories: they share one connection.
 - Do not fix legacy contract names: `UUId`, `GetInicialData`, `Notificacoes`, `ItensPerPage`,
   `TornamentId`, SignalR event `joinned`.
 
