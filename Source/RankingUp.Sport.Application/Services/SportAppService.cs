@@ -19,30 +19,16 @@ namespace RankingUp.Sport.Application.Services
 
         public async Task<RequestResponse<IEnumerable<SportViewModel>>> GetAllSports()
         {
-            try
-            {
-                return new RequestResponse<IEnumerable<SportViewModel>>(
-                    this._mapper.Map<IEnumerable<SportViewModel>>(await _sportsRepository.GetAll())
-                    , new Notifiable());
-            }
-            catch (Exception ex)
-            {
-                return new RequestResponse<IEnumerable<SportViewModel>>(ex.Message);
-            }
+            return new RequestResponse<IEnumerable<SportViewModel>>(
+                this._mapper.Map<IEnumerable<SportViewModel>>(await _sportsRepository.GetAll())
+                , new Notifiable());
         }
 
         public async Task<RequestResponse<SportViewModel>> GetSportById(Guid Id)
         {
-            try
-            {
-                return new RequestResponse<SportViewModel>(
-                    this._mapper.Map<SportViewModel>(await _sportsRepository.GetById(Id))
-                    , new Notifiable());
-            }
-            catch (Exception ex)
-            {
-                return new RequestResponse<SportViewModel>(ex.Message);
-            }
+            return new RequestResponse<SportViewModel>(
+                this._mapper.Map<SportViewModel>(await _sportsRepository.GetById(Id))
+                , new Notifiable());
         }
     }
 }
