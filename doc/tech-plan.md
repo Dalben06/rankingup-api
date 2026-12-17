@@ -312,12 +312,19 @@ the system running and every change easy to review.
 
 ### 18. Repository visibility
 
-**Decision:** the repository stays private for now.
+**Decision:** the repository is **public** (changed on 2026-12-17; it was "private for now"), and `main`
+is protected.
 
-**Implications on GitHub's Free plan:**
-- GitHub Actions has 2,000 minutes per month, so the workflow must use caching and avoid repeated work.
-- Protected branches are not available for private repositories, so "only merge with green CI" is kept
-  by discipline until the repository is public or on a paid plan.
+**Protection of `main`:**
+- Changes enter only through a pull request (no approval required: there is a single maintainer).
+- The CI checks "Build, test and format" and "Docker image (linux/amd64)" must pass.
+- Force pushes and deleting the branch are blocked.
+
+**Why:**
+- On public repositories GitHub Actions minutes are free and protected branches are available, so
+  "only merge with green CI" is enforced by GitHub instead of by discipline.
+- Nothing about the infrastructure is versioned (decision 24), so making the code public reveals no
+  environment, host or secret.
 
 ### 19. CI gates
 
