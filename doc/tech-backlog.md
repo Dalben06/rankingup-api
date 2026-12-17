@@ -12,7 +12,8 @@ Related: [tech plan](tech-plan.md) · [future features](future-feature.md) (prod
 |---|---|---|---|---|
 | 1 | Swashbuckle.AspNetCore 10 → 11 | Low | Medium | Before step 3.4 adds Swagger security, or a security advisory |
 | 2 | Npgsql 10 → 11 | Low (technical), Medium (policy) | Low | The move to .NET 11 is decided, a security advisory, or step 3.1 needs it |
-| 3 | Auto-queue match created outside the join transaction | Low | Low | Step 5.5 (pairing) rewrites session matches |
+| 3 | Auto-queue match created outside the join transaction | Low | Low | Scheduled as plan step 3.5 (owner, 2026-12-17) |
+| 4 | Remove the `Microsoft.Bcl.Cryptography` pin | Low | Low | `Microsoft.IdentityModel.Tokens` depends on `Microsoft.Bcl.Cryptography` ≥ 10.0.16 |
 
 Both were reviewed on 2026-12-17 and deferred by the owner. Their Dependabot pull requests (#31, #34)
 were closed, and `.github/dependabot.yml` ignores their major updates until the owner picks them up.
@@ -66,6 +67,17 @@ smoke check and `/swagger/v1/swagger.json` compared with `main`.
   `CreateGameUsingQueue` creates the match later.
 - **Options seen:** create the match in the join transaction (atomic); or log the failure and return
   success, as post-commit event handlers do.
-- **Why it waits:** the owner merged step 3.3 as it was (2026-12-17); sessions are rebuilt in phase 5.
-- **Revisit when:** step 5.5 (pairing, tables and results) replaces queue pairing; decide there which
-  transaction the automatic match belongs to.
+- **Decision (owner, 2026-12-17):** create the match in the join transaction. Scheduled as
+  [plan step 3.5](plan-main-workflow.md); this entry closes when 3.5 is merged.
+
+## 4. Remove the `Microsoft.Bcl.Cryptography` pin
+
+- **What it is:** `Microsoft.AspNetCore.Authentication.JwtBearer` (step 3.4a) depends on
+  `Microsoft.IdentityModel.Tokens`, whose every version up to 8.25.0 pulls `Microsoft.Bcl.Cryptography`
+  10.0.2, flagged high by GHSA-jhxf-6qff-p2jg (fixed in 10.0.16). NuGet Audit fails the restore, so step
+  3.4a pins the transitive package to 10.0.16 (owner, 2026-12-17). Suppressing the advisory was rejected.
+- **Why it waits:** no IdentityModel release with the fixed dependency exists yet.
+- **Revisit when:** a `Microsoft.IdentityModel.Tokens` release depends on `Microsoft.Bcl.Cryptography`
+  ≥ 10.0.16 (Dependabot or NuGet shows it).
+- **How:** remove the `PackageVersion` and the `PackageReference` of the pin, then check that
+  `dotnet restore` passes NuGet Audit and `dotnet list package --include-transitive` shows ≥ 10.0.16.
