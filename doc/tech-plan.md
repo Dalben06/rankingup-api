@@ -3,7 +3,7 @@
 Technical decisions made by the owner on 2026-12-14, after comparing the current API with the
 EquinoxProject and AbcCompany reference projects. Product behavior is in
 [spec-main-workflow.md](spec-main-workflow.md); earlier remodel decisions are in
-[remodel-plan.md](remodel-plan.md). Decisions 22–24, and the changes marked in 8, 11, 14, 17 and 20,
+[remodel-plan.md](remodel-plan.md). Decisions 22–26, and the changes marked in 8, 11, 14, 17 and 20,
 were made the same day while planning the build ([plan-main-workflow.md](plan-main-workflow.md)).
 
 This document lists only what was decided. Anything not written here is still open.
@@ -398,3 +398,17 @@ neither: they live in a password manager and in the environments.
 **Why:** the owner does not want the infrastructure described in the repository; it also keeps the
 deployment workflow free of anything that reveals how servers are reached.
 
+
+### 25. Geocoding happens in the web app
+
+**Decision:** the web app turns a club's address into a map point with its map widget, and the admin
+adjusts the pin (R9). The API stores the address and the point; it calls no geocoding service.
+
+**Why:** no paid or rate-limited service in the API, and the admin confirms the point by eye anyway.
+
+### 26. Feature order follows dependencies
+
+**Decision:** the main workflow is built in this order: Clubs → Matches → Ratings → Sessions →
+Competitions → Discovery (phase 5 of [plan-main-workflow.md](plan-main-workflow.md)).
+
+**Why:** each feature only uses what the ones before it built, so every step can be checked end to end.

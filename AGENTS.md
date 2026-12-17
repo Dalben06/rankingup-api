@@ -1,5 +1,8 @@
 # Repository Guide
 
+Work follows `doc/plan-main-workflow.md` step by step; each step's checks are ticked with evidence in
+`doc/checklist.md` in the same pull request.
+
 ## Toolchain and verification
 
 - Use the .NET 10 SDK selected by `global.json` (`10.0.0`, `latestMinor` roll-forward).

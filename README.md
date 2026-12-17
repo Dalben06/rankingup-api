@@ -66,6 +66,7 @@ the [build plan](doc/plan-main-workflow.md). Deferred features are in
 | [doc/current-state.md](doc/current-state.md) | What the API implements today vs. the briefing |
 | [doc/tech-plan.md](doc/tech-plan.md) | Technical decisions |
 | [doc/plan-main-workflow.md](doc/plan-main-workflow.md) | Build plan: from today's code to the main workflow, step by step |
+| [doc/checklist.md](doc/checklist.md) | Every check of the build plan and every spec criterion, ticked with evidence |
 | [doc/remodel-plan.md](doc/remodel-plan.md) | First remodel phases (superseded by the build plan) |
 
 ---
