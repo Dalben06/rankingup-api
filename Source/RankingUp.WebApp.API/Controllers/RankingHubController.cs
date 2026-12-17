@@ -10,11 +10,11 @@ namespace RankingUp.WebApp.API.Controllers
     {
 
         private readonly IHubContext<RankingHub> _hubContext;
-        public RankingHubController(IHubContext<RankingHub> hubContext  ) { _hubContext = hubContext; }
+        public RankingHubController(IHubContext<RankingHub> hubContext) { _hubContext = hubContext; }
 
 
         [HttpPost("Notify/{Id}")]
-        public async Task<IActionResult> Notify(Guid Id,[FromBody] RankingUpdateSignalr model)
+        public async Task<IActionResult> Notify(Guid Id, [FromBody] RankingUpdateSignalr model)
         {
             await this._hubContext.Clients.Groups(Id.ToString().ToLower()).SendAsync("rankingUpdate", model);
             return NoContent();

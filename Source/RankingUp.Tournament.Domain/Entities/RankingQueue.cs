@@ -8,11 +8,11 @@ namespace RankingUp.Tournament.Domain.Entities
         public int TournamentId { get; private set; }
         public int TeamId { get; private set; }
 
-        public RankingQueue(): base(0)
+        public RankingQueue() : base(0)
         {
 
         }
-        public RankingQueue(Tournaments tournaments, TournamentTeam team, int UserId ): base(UserId)
+        public RankingQueue(Tournaments tournaments, TournamentTeam team, int UserId) : base(UserId)
         {
             SetTeam(team);
             SetTournament(tournaments);

@@ -14,7 +14,6 @@ using RankingUp.Tournament.Application.Interfaces;
 using RankingUp.Tournament.Application.Services;
 using RankingUp.Tournament.Data.Repositories;
 using RankingUp.Tournament.Domain.Repositories;
-using RankingUp.WebApp.API.Setup;
 using System.Reflection;
 
 namespace RankingUp.WebApp.API.Setup
@@ -25,7 +24,7 @@ namespace RankingUp.WebApp.API.Setup
         public static void RegisterServices(this IServiceCollection services, IConfiguration configuration)
         {
 
-            services.AddSingleton<Settings>(x => configuration.Get<Settings>());
+            services.AddSingleton<Settings>(x => configuration.Get<Settings>()!);
 
             RegisterConfig(services);
             RegisterCore(services);
@@ -40,7 +39,7 @@ namespace RankingUp.WebApp.API.Setup
         {
             services.RegisterDapperTypeHandlers();
             services.AddAutoMapperConfiguration();
-            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies().Where(x => x.FullName.ToLower().Contains("rankingup")).ToArray();
+            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies().Where(x => x.FullName!.ToLower().Contains("rankingup")).ToArray();
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(assemblies));
             services.AddScoped<IMediatorHandler, MediatorHandler>();
         }

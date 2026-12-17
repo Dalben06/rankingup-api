@@ -75,7 +75,7 @@ namespace RankingUp.Core.Data
 
         #region GetById
 
-        public async Task<T> GetByIdAsync<T>(string SQL,long Id) where T : BaseEntity
+        public async Task<T> GetByIdAsync<T>(string SQL, long Id) where T : BaseEntity
         {
             try
             {
@@ -83,7 +83,7 @@ namespace RankingUp.Core.Data
                 {
                     this.OpenConnection(con);
                     return await con.QueryFirstAsync<T>(SQL + $" AND {GetTableName<T>()}.Id = @Id", new { Id });
-                };
+                }
             }
             catch (Exception) { throw; }
         }
@@ -258,7 +258,7 @@ namespace RankingUp.Core.Data
             {
                 using (var con = this._context.NewConnection)
                 {
-                    return (await con.QueryAsync<T1, T2, T1>(SQL , map, splitOn: splitOn, param: param)).Distinct().ToList();
+                    return (await con.QueryAsync<T1, T2, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
                 }
             }
             catch (Exception) { throw; }
@@ -269,7 +269,7 @@ namespace RankingUp.Core.Data
             {
                 using (var con = this._context.NewConnection)
                 {
-                    return (await con.QueryAsync<T1, T2, T3, T1>(SQL , map, splitOn: splitOn, param: param)).Distinct().ToList();
+                    return (await con.QueryAsync<T1, T2, T3, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
                 }
             }
             catch (Exception) { throw; }
@@ -280,7 +280,7 @@ namespace RankingUp.Core.Data
             {
                 using (var con = this._context.NewConnection)
                 {
-                    return (await con.QueryAsync<T1, T2, T3, T4, T1>(SQL , map, splitOn: splitOn, param: param)).Distinct().ToList();
+                    return (await con.QueryAsync<T1, T2, T3, T4, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
                 }
             }
             catch (Exception) { throw; }
@@ -291,7 +291,7 @@ namespace RankingUp.Core.Data
             {
                 using (var con = this._context.NewConnection)
                 {
-                    return (await con.QueryAsync<T1, T2, T3, T4, T5, T1>(SQL , map, splitOn: splitOn, param: param)).Distinct().ToList();
+                    return (await con.QueryAsync<T1, T2, T3, T4, T5, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
                 }
             }
             catch (Exception) { throw; }
@@ -302,7 +302,7 @@ namespace RankingUp.Core.Data
             {
                 using (var con = this._context.NewConnection)
                 {
-                    return (await con.QueryAsync<T1, T2, T3, T4, T5, T6, T1>(SQL , map, splitOn: splitOn, param: param)).Distinct().ToList();
+                    return (await con.QueryAsync<T1, T2, T3, T4, T5, T6, T1>(SQL, map, splitOn: splitOn, param: param)).Distinct().ToList();
                 }
             }
             catch (Exception) { throw; }
@@ -343,7 +343,7 @@ namespace RankingUp.Core.Data
 
         #region Pagination
 
-        public async Task<Pagination<T>> GetPagination<T>(Filter filter,string sql, object param = null) where T : BaseEntity
+        public async Task<Pagination<T>> GetPagination<T>(Filter filter, string sql, object param = null) where T : BaseEntity
         {
             var result = new Pagination<T>();
 
@@ -365,7 +365,7 @@ namespace RankingUp.Core.Data
                 using (var con = this._context.NewConnection)
                 {
                     this.OpenConnection(con);
-                    result.Datasource = (await con.QueryAsync<T>(GetPaginationSQL<T>(result,sql),param))?.ToList();
+                    result.Datasource = (await con.QueryAsync<T>(GetPaginationSQL<T>(result, sql), param))?.ToList();
                 }
             }
             return result;
@@ -394,14 +394,14 @@ namespace RankingUp.Core.Data
                 using (var con = this._context.NewConnection)
                 {
                     this.OpenConnection(con);
-                    result.Datasource = (await con.QueryAsync<T1,T2,T1>(GetPaginationSQL<T1>(result, sql), map, param)).Distinct().ToList();
+                    result.Datasource = (await con.QueryAsync<T1, T2, T1>(GetPaginationSQL<T1>(result, sql), map, param)).Distinct().ToList();
                 }
             }
             return result;
 
         }
 
-        
+
         #endregion
     }
 }

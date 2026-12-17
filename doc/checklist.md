@@ -43,25 +43,45 @@ Every step below also needs:
   `docker compose up --build --wait` healthy and `smoke_local.sh` → "smoke OK" (2026-12-17, #14).
 
 ### 0.2 `Directory.Build.props` + `Directory.Packages.props`
-- [ ] `grep -rn 'Version=' Source Test --include=*.csproj` returns nothing.
-- [ ] `dotnet list package` shows the same versions as before.
-- [ ] NuGet Audit turns high/critical advisories (`NU1903`, `NU1904`) into restore errors.
-- [ ] Build and tests pass.
+- [x] `grep -rn 'Version=' Source Test --include=*.csproj` returns nothing.
+  Evidence: grep exit 1 (no match) (2026-12-17, #15).
+- [x] `dotnet list package` shows the same versions as before.
+  Evidence: `dotnet list package --include-transitive` before/after the props, 493 lines, identical. The
+  only change is the separate, owner-approved update of Swashbuckle.AspNetCore 10.1.7 → 10.3.1, which
+  fixes Microsoft.OpenApi 2.4.1 (GHSA-v5pm-xwqc-g5wc, high) (2026-12-17, #15).
+- [x] NuGet Audit turns high/critical advisories (`NU1903`, `NU1904`) into restore errors.
+  Evidence: removing one suppression makes `dotnet restore` fail with `error NU1903`. Suppressed until
+  the step that removes the package: Pkcs via Microsoft.Data.SqlClient (1.6), AutoMapper (2.5) (2026-12-17, #15).
+- [x] Build and tests pass.
+  Evidence: Release build 0 errors; 18/18 tests; `docker compose up --build --wait` healthy, smoke OK,
+  `/swagger/v1/swagger.json` 200 (2026-12-17, #15).
 
 ### 0.3 Strict `.editorconfig`
-- [ ] Build passes.
-- [ ] Adding an unused `using` to any file breaks `dotnet build`.
-- [ ] `dotnet format --verify-no-changes` exits 0.
+- [x] Build passes.
+  Evidence: Release build 0 warnings, 0 errors; 18/18 tests; `docker compose up --build --wait` healthy,
+  smoke OK (2026-12-17, #16).
+- [x] Adding an unused `using` to any file breaks `dotnet build`.
+  Evidence: `using System.Text;` added to `RankingUp.Core/Domain/BaseEntity.cs` → `error IDE0005`; file
+  restored (2026-12-17, #16).
+- [x] `dotnet format --verify-no-changes` exits 0.
+  Evidence: `dotnet format RankingUp.sln --verify-no-changes` → exit 0 (2026-12-17, #16).
 
 ### 0.4 CI workflow (GitHub Actions)
-- [ ] The pull request shows a green check (restore, Release build, tests, format, NuGet Audit,
+- [x] The pull request shows a green check (restore, Release build, tests, format, NuGet Audit,
   `linux/amd64` Docker build).
-- [ ] A throwaway branch with a failing test shows red.
-- [ ] The Actions run takes a few minutes, not tens.
+  Evidence: run 49997198780, both jobs green (2026-12-17, #17).
+- [x] A throwaway branch with a failing test shows red.
+  Evidence: draft PR #18 with `Throwaway_CiMustTurnRed` → "Build, test and format" failed (run
+  49997433605); PR closed and branch deleted (2026-12-17, #17).
+- [x] The Actions run takes a few minutes, not tens.
+  Evidence: jobs run in parallel; build/test/format 54 s, Docker 1 min 4 s (2026-12-17, #17).
 
 ### 0.5 Dependabot
 - [ ] GitHub → Insights → Dependency graph → Dependabot lists NuGet, GitHub Actions and Docker.
 - [ ] The first run opens at most one grouped pull request per ecosystem.
+  Pending: Dependabot reads its configuration only from the default branch, so both items are checked
+  after #19 is merged into `main`. Config validated locally: three ecosystems, weekly, minor + patch
+  grouped, AutoMapper/MediatR majors ignored (2026-12-17, #19).
 
 ---
 
@@ -92,6 +112,8 @@ Every step below also needs:
 
 ### 1.6 PostgreSQL only
 - [ ] `MySqlConnector` and `Microsoft.Data.SqlClient` are gone from `Directory.Packages.props`.
+- [ ] The `NuGetAuditSuppress` for GHSA-846f-f764-76mx is removed from `Directory.Build.props` and
+  restore still passes.
 - [ ] The API starts with only `DatabaseContext:ConnectionString`.
 - [ ] Smoke passes.
 
@@ -131,6 +153,8 @@ Every step below also needs:
 - [ ] Smoke passes with identical responses (JSON diff before/after).
 - [ ] `RankingUp.sln` has 4 source projects + 3 test projects.
 - [ ] No AutoMapper package remains.
+- [ ] The three AutoMapper `NuGetAuditSuppress` entries are removed from `Directory.Build.props` and
+  restore still passes.
 
 ### 2.6 Docs after the consolidation
 - [ ] Every path and command in `CLAUDE.md`, `AGENTS.md`, `README.md` and `current-state.md` exists and

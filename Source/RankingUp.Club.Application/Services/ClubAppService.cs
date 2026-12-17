@@ -102,7 +102,7 @@ namespace RankingUp.Club.Application.Services
                         if (sports.Any())
                         {
                             foreach (var sport in sports)
-                                await _clubSportRepository.InsertAsync(new ClubSport(club.Id,sport.Id, club.CreatePersonId));
+                                await _clubSportRepository.InsertAsync(new ClubSport(club.Id, sport.Id, club.CreatePersonId));
                         }
                         scope.Complete();
                     }
@@ -156,7 +156,7 @@ namespace RankingUp.Club.Application.Services
                 var orig = await _clubRepository.GetById(Id);
 
                 if (orig is null)
-                   throw new Exception("Clube não encontrado!");
+                    throw new Exception("Clube não encontrado!");
 
                 orig.Disable(UserId);
 
@@ -200,7 +200,7 @@ namespace RankingUp.Club.Application.Services
                     throw new Exception("Esporte não encontrado!");
 
                 var exist = await _clubRepository.GetClubAndSportId(clubDetailViewModel.ClubUUId, clubDetailViewModel.SportUUId);
-                if(exist != null && exist.Any())
+                if (exist != null && exist.Any())
                     throw new Exception("Esporte ja cadastrado!");
 
                 if (noticable.Valid)
@@ -218,7 +218,7 @@ namespace RankingUp.Club.Application.Services
             {
                 noticable.AddNotification(ex.Message);
             }
-            return new RequestResponse<ClubSportViewModel>(viewModel,noticable);
+            return new RequestResponse<ClubSportViewModel>(viewModel, noticable);
         }
 
 
@@ -240,7 +240,7 @@ namespace RankingUp.Club.Application.Services
                     {
 
                         await _clubSportRepository.DeleteAsync(orig);
-                       
+
 
                         scope.Complete();
                     }
@@ -253,6 +253,6 @@ namespace RankingUp.Club.Application.Services
             return new NoContentResponse(noticable);
         }
 
-        
+
     }
 }

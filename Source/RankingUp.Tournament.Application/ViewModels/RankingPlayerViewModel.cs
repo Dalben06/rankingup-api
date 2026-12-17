@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RankingUp.Tournament.Application.ViewModels
 {
-    public class RankingPlayerViewModel :BaseViewModel
+    public class RankingPlayerViewModel : BaseViewModel
     {
         [Required(ErrorMessage = "Jogador é obrigatório")]
         public Guid PlayerUUId { get; set; }

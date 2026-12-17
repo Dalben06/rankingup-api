@@ -33,8 +33,9 @@ Future features: `doc/future-feature.md`.
 
 ```bash
 dotnet restore RankingUp.sln
-dotnet build RankingUp.sln --no-restore          # only check step (no lint/CI)
+dotnet build RankingUp.sln --no-restore          # unused usings/variables fail the build (.editorconfig)
 dotnet test RankingUp.sln --no-build --no-restore
+dotnet format RankingUp.sln --verify-no-changes   # CI gate; run `dotnet format` to fix
 dotnet run --project Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj
 docker compose up                                # PostgreSQL 17 + API, seeded
 ```

@@ -14,11 +14,11 @@ namespace RankingUp.Club.Domain.Entities
         [Computed]
         public Sports Sport { get; set; }
 
-        public ClubSport(): base(0)
+        public ClubSport() : base(0)
         {
 
         }
-        public ClubSport(int clubId, int sportId, int UserId): base(UserId)
+        public ClubSport(int clubId, int sportId, int UserId) : base(UserId)
         {
             ClubId = clubId;
             SportId = sportId;
@@ -33,7 +33,7 @@ namespace RankingUp.Club.Domain.Entities
 
         public override void Validate()
         {
-           
+
         }
     }
 }

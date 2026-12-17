@@ -28,15 +28,15 @@ namespace RankingUp.Club.Domain.Entities
         public string Email { get; private set; }
         public bool IsActive { get; private set; }
         [Computed]
-        public string CompleteAddress { get {return $"{Address},{AddressNumber} - {AddressComplement}, {AddressDistrict} {State} - {City}, {PostalCode}. {Country}"; } }
+        public string CompleteAddress { get { return $"{Address},{AddressNumber} - {AddressComplement}, {AddressDistrict} {State} - {City}, {PostalCode}. {Country}"; } }
 
-        public Clubs(): base(0)
+        public Clubs() : base(0)
         {
 
         }
         public Clubs(string name, string description, string address, string city, string state,
             string country, string phone, string postalCode,
-            TimeOnly businessHourStart, TimeOnly businessHourEnd, 
+            TimeOnly businessHourStart, TimeOnly businessHourEnd,
             string facebookUrl, string instagramUrl, string twitterUrl, string imageUrl
             , bool isActive, string email, string addressNumber, string addressComplement, string addressDistrict, int UserId) : base(UserId)
         {

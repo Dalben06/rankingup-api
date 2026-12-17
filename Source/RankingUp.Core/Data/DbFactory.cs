@@ -10,7 +10,7 @@ namespace RankingUp.Core.Data
         public DbFactory(Settings OptionsSettings)
         {
             this._connectionString = OptionsSettings?.DatabaseContext?.ConnectionString ?? "";
-            this._provider = OptionsSettings?.DatabaseContext.DatabaseType ?? DatabaseType.MySql ;
+            this._provider = OptionsSettings?.DatabaseContext.DatabaseType ?? DatabaseType.MySql;
         }
 
         public IDbConnection GetConnection()

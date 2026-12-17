@@ -1,5 +1,4 @@
 ﻿using RankingUp.Tournament.Domain.Entities;
-using System.Linq;
 
 namespace RankingUp.Tournament.Domain.DomainServices
 {

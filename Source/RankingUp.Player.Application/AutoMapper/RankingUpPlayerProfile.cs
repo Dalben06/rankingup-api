@@ -10,8 +10,8 @@ namespace RankingUp.Player.Application.AutoMapper
 
         public RankingUpPlayerProfile()
         {
-            CreateMap<PlayerCreateViewModel,Players>()
-                .ConstructUsing(p => new Players(p.UserId,p.Name,p.Description, p.Phone))
+            CreateMap<PlayerCreateViewModel, Players>()
+                .ConstructUsing(p => new Players(p.UserId, p.Name, p.Description, p.Phone))
                 .ForMember(dest => dest.Phone, src => src.MapFrom(src => src.Phone.OnlyNumbers()))
                 .ForMember(dest => dest.UUId, src => src.MapFrom(src => src.UUId == Guid.Empty ? Guid.NewGuid() : src.UUId))
                 .ReverseMap();

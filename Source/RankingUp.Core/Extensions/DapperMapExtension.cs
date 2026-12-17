@@ -2,7 +2,6 @@
 using static Dapper.Contrib.Extensions.SqlMapperExtensions;
 using System.Collections.Concurrent;
 using System.Data;
-using System.Linq;
 using System.Reflection;
 using RankingUp.Core.DataAnnotations;
 using Dapper;

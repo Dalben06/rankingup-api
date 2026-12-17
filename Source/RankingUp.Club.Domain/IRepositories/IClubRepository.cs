@@ -3,7 +3,7 @@ using RankingUp.Core.Data;
 
 namespace RankingUp.Club.Domain.IRepositories
 {
-    public interface IClubRepository : IInsertRepository<Clubs> , IUpdateRepository<Clubs>, IDeleteRepository<Clubs>, IGetRepository<Clubs>
+    public interface IClubRepository : IInsertRepository<Clubs>, IUpdateRepository<Clubs>, IDeleteRepository<Clubs>, IGetRepository<Clubs>
     {
 
         Task<IEnumerable<Clubs>> GetClubsBySportId(Guid Id);

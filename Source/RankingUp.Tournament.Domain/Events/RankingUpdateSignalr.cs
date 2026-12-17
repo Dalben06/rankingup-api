@@ -16,7 +16,7 @@ namespace RankingUp.Tournament.Domain.Events
 
         public RankingUpdateSignalr()
         {
-                
+
         }
 
     }
