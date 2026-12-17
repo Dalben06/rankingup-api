@@ -371,6 +371,9 @@ the project stays on .NET 10 LTS, and moving to a new .NET major is its own deci
 - Major versions can change licenses (as AutoMapper and MediatR did) or break the code, so they are
   never merged automatically.
 
+Major updates reviewed and deferred are tracked in the [technical backlog](tech-backlog.md)
+(Swashbuckle.AspNetCore 11 and Npgsql 11, 2026-12-17).
+
 ---
 
 ## Decisions added while planning the build

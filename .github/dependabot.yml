@@ -20,6 +20,11 @@ updates:
       # The project stays on .NET 10 LTS; the next .NET major is an explicit decision.
       - dependency-name: Microsoft.Extensions.*
         update-types: ["version-update:semver-major"]
+      # Deferred by the owner (doc/tech-backlog.md, items 1 and 2). Remove when an item is picked up.
+      - dependency-name: Swashbuckle.AspNetCore*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Npgsql*
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
