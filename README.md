@@ -107,10 +107,6 @@ Source/
 ├── RankingUp.Player.Application
 ├── RankingUp.Player.Data
 │
-├── RankingUp.Sport.Domain
-├── RankingUp.Sport.Application
-├── RankingUp.Sport.Data
-│
 ├── RankingUp.Tournament.Domain
 ├── RankingUp.Tournament.Application  # Includes SignalR hub notifications
 └── RankingUp.Tournament.Data
