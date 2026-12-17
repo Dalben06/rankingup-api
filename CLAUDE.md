@@ -18,7 +18,7 @@ Future features: `doc/future-feature.md` · Technical backlog: `doc/tech-backlog
   matches with final score, per-event standings (wins/balance), event proximity search, SignalR.
 - **Planned:** scoring by each sport's rules, championships with brackets, player ranking
   across competitions, nearby clubs and players, authentication.
-- **Sports:** table tennis only at launch (R1); the seed and the `ECategory` enum hold only "Table tennis".
+- **Sports:** table tennis only at launch (R1); the seed holds only "Table tennis".
 - Do not assume unconfirmed requirements: open rules, formats and criteria are listed in `doc/`.
   Flag the question instead of inventing.
 
