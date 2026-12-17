@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
-using RankingUp.Core.Domain;
+using RankingUp.Domain.Common;
+using RankingUp.Application.Common.Responses;
 using RankingUp.Sport.Application.ViewModels;
 using RankingUp.Sport.Domain.Repositories;
 

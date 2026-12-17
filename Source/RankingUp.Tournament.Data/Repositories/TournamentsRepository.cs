@@ -1,6 +1,6 @@
 ﻿using RankingUp.Club.Domain.Entities;
-using RankingUp.Core.Data;
-using RankingUp.Core.Domain;
+using RankingUp.Infrastructure.Persistence;
+using RankingUp.Domain.Common;
 using RankingUp.Tournament.Domain.Entities;
 using RankingUp.Tournament.Domain.Entities.Filters;
 using RankingUp.Tournament.Domain.Repositories;
@@ -147,8 +147,8 @@ namespace RankingUp.Tournament.Data.Repositories
             return _baseRepository.GetPagination<Tournaments, Clubs>(filter, sql, SQLMap(), param: filter);
         }
 
-        public Task<Tournaments> GetById(Guid Id) => _baseRepository.GetByIdAsync<Tournaments, Clubs>(GetDefaultSql(), Id, SQLMap());
-        public Task<Tournaments> GetById(int Id) => _baseRepository.GetByIdAsync<Tournaments, Clubs>(GetDefaultSql(), Id, SQLMap());
+        public Task<Tournaments?> GetById(Guid Id) => _baseRepository.GetByIdAsync<Tournaments, Clubs>(GetDefaultSql(), Id, SQLMap());
+        public Task<Tournaments?> GetById(int Id) => _baseRepository.GetByIdAsync<Tournaments, Clubs>(GetDefaultSql(), Id, SQLMap());
         public Task<Tournaments> InsertAsync(Tournaments entity) => _baseRepository.InsertAsync<Tournaments>(entity);
         public Task<bool> UpdateAsync(Tournaments entity) => _baseRepository.UpdateAsync<Tournaments>(entity);
         public Task<bool> DeleteAsync(Tournaments entity) => _baseRepository.DeleteAsync<Tournaments>(entity);

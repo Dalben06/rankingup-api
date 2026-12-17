@@ -1,9 +1,10 @@
 ﻿using RankingUp.Club.Application.Services;
 using RankingUp.Club.Data.Repositories;
 using RankingUp.Club.Domain.IRepositories;
-using RankingUp.Core.Communication.Mediator;
-using RankingUp.Core.Configuration;
-using RankingUp.Core.Data;
+using RankingUp.Application.Common.Messaging;
+using RankingUp.Infrastructure.Messaging;
+using RankingUp.Infrastructure.Configuration;
+using RankingUp.Infrastructure.Persistence;
 using RankingUp.Player.Application.Services;
 using RankingUp.Player.Data.Repositories;
 using RankingUp.Player.Domain.IRepositories;
@@ -48,7 +49,7 @@ namespace RankingUp.Api.Setup
             services.AddSingleton(TimeProvider.System);
             services.AddScoped<DbContext>();
             services.AddScoped<DbFactory>();
-            services.AddScoped<IBaseRepository, BaseRepository>();
+            services.AddScoped<IBaseRepository, DapperRepository>();
         }
 
 

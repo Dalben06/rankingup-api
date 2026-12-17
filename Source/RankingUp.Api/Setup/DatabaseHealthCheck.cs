@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using RankingUp.Core.Data;
+using RankingUp.Infrastructure.Persistence;
 using System.Data.Common;
 
 namespace RankingUp.Api.Setup;

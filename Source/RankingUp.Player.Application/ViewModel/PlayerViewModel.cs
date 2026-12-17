@@ -1,5 +1,5 @@
 ﻿using RankingUp.Club.Application.ViewModels;
-using RankingUp.Core.ViewModels;
+using RankingUp.Application.Common.ViewModels;
 using RankingUp.Sport.Application.ViewModels;
 using System.ComponentModel.DataAnnotations;
 

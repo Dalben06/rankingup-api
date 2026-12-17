@@ -1,4 +1,4 @@
-﻿using RankingUp.Core.Domain;
+﻿using RankingUp.Domain.Common;
 
 namespace RankingUp.Tournament.Domain.Entities.Filters
 {

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using RankingUp.Core.Domain;
+using RankingUp.Domain.Common;
+using RankingUp.Application.Common.Responses;
 
 namespace RankingUp.Api.Controllers
 {

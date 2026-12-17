@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\RankingUp.Infrastructure\RankingUp.Infrastructure.csproj" />
     <ProjectReference Include="..\RankingUp.Sport.Domain\RankingUp.Sport.Domain.csproj" />
   </ItemGroup>
 

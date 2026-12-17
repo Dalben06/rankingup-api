@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using RankingUp.Core.Extensions;
+using RankingUp.Domain.Common.Extensions;
 using RankingUp.Player.Application.ViewModel;
 using RankingUp.Player.Domain.Entities;
 

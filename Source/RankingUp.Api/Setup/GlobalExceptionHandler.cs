@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics;
-using RankingUp.Core.Domain;
+using RankingUp.Domain.Common;
 
 namespace RankingUp.Api.Setup;
 

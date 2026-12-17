@@ -1,7 +1,7 @@
 ﻿using Dapper.Contrib.Extensions;
 using RankingUp.Club.Domain.Entities;
-using RankingUp.Core.Domain;
-using RankingUp.Core.Extensions;
+using RankingUp.Domain.Common;
+using RankingUp.Domain.Common.Extensions;
 using RankingUp.Sport.Domain.Entities;
 
 namespace RankingUp.Player.Domain.Entities

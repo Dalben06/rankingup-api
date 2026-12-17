@@ -1,4 +1,4 @@
-﻿using RankingUp.Core.Data;
+﻿using RankingUp.Infrastructure.Persistence;
 using RankingUp.Player.Domain.Entities;
 using RankingUp.Tournament.Domain.Entities;
 using RankingUp.Tournament.Domain.Repositories;

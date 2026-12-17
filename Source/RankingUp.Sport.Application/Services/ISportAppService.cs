@@ -1,4 +1,4 @@
-﻿using RankingUp.Core.Domain;
+﻿using RankingUp.Application.Common.Responses;
 using RankingUp.Sport.Application.ViewModels;
 
 namespace RankingUp.Sport.Application.Services

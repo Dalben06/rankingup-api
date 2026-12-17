@@ -1,5 +1,5 @@
 ﻿using RankingUp.Club.Domain.Entities;
-using RankingUp.Core.Data;
+using RankingUp.Domain.Common.Repositories;
 
 namespace RankingUp.Club.Domain.IRepositories
 {

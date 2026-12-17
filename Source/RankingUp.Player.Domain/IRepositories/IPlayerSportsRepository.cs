@@ -1,4 +1,4 @@
-﻿using RankingUp.Core.Data;
+﻿using RankingUp.Domain.Common.Repositories;
 using RankingUp.Player.Domain.Entities;
 using RankingUp.Sport.Domain.Entities;
 
