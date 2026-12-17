@@ -1,7 +1,6 @@
 ﻿using RankingUp.Club.Domain.Entities;
 using RankingUp.Club.Domain.IRepositories;
 using RankingUp.Core.Data;
-using RankingUp.Core.Extensions;
 using RankingUp.Sport.Domain.Entities;
 
 namespace RankingUp.Club.Data.Repositories
@@ -41,7 +40,7 @@ namespace RankingUp.Club.Data.Repositories
         public Task<ClubSport> InsertAsync(ClubSport club) => this._baseRepository.InsertAsync<ClubSport>(club);
         public Task<bool> UpdateAsync(ClubSport entity) => this._baseRepository.UpdateAsync<ClubSport>(entity);
         public Task<bool> DeleteAsync(ClubSport entity) => this._baseRepository.DeleteAsync<ClubSport>(entity);
-        public Task<IEnumerable<ClubSport>> GetSportFromClubId(Guid clubId) 
+        public Task<IEnumerable<ClubSport>> GetSportFromClubId(Guid clubId)
             => this._baseRepository.GetAsync<ClubSport, Clubs, Sports>(GetDefaultSql() + " AND Clubs.UUId = @clubId", SQLMap(), new { clubId });
 
 

@@ -5,7 +5,6 @@ using RankingUp.Core.Domain;
 using RankingUp.Core.Extensions;
 using RankingUp.Player.Application.Services;
 using RankingUp.Player.Application.ViewModel;
-using RankingUp.Player.Domain.Entities;
 using RankingUp.Player.Domain.IRepositories;
 using RankingUp.Tournament.Application.Interfaces;
 using RankingUp.Tournament.Application.ViewModels;
@@ -85,8 +84,8 @@ namespace RankingUp.Tournament.Application.Services
                 var ranking = _tournamentsRepository.GetById(model.TournamentUUId);
                 var player = _playerRepository.GetById(model.PlayerUUId);
 
-                await Task.WhenAll(ranking,player);
-                var team = new TournamentTeam(await ranking,await player, true, model.UserId);
+                await Task.WhenAll(ranking, player);
+                var team = new TournamentTeam(await ranking, await player, true, model.UserId);
 
                 team.Validate();
                 noticable.AddNotifications(team.Notifications);
@@ -176,13 +175,13 @@ namespace RankingUp.Tournament.Application.Services
                 };
 
                 var existPlayerByNumber = await _playerRepository.GetByPhoneNumber(model.PhoneNumber.OnlyNumbers());
-                if(existPlayerByNumber != null)
+                if (existPlayerByNumber != null)
                 {
                     addPlayerModel.PlayerUUId = existPlayerByNumber.UUId;
                     return await AddPlayer(addPlayerModel);
                 }
 
-                var modelCreatePlayer = new PlayerCreateViewModel 
+                var modelCreatePlayer = new PlayerCreateViewModel
                 {
                     ClubUUId = model.ClubUUId ?? Guid.Empty,
                     Name = model.Name,

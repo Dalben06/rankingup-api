@@ -11,9 +11,9 @@
             var temp = value.Concat(new List<TSource>() { item });
 
             if (value?.Any() ?? true)
-                value = temp;
+                _ = temp;
             else
-                value = value.Concat(temp);
+                _ = value.Concat(temp);
         }
     }
 }

@@ -5,9 +5,9 @@ namespace RankingUp.Core.Helpers
 {
     public static class DapperHelper
     {
-        public static string GetPropertyKeyName<T>() 
+        public static string GetPropertyKeyName<T>()
         {
-            return typeof(T).GetProperties().FirstOrDefault( prop => prop.CustomAttributes.Any( key => key.AttributeType == typeof(KeyAttribute))).Name;        
+            return typeof(T).GetProperties().FirstOrDefault(prop => prop.CustomAttributes.Any(key => key.AttributeType == typeof(KeyAttribute))).Name;
         }
 
         public static string GetTableName<T>()

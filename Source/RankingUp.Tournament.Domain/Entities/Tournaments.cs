@@ -158,11 +158,11 @@ namespace RankingUp.Tournament.Domain.Entities
         {
             DeleteDate = UpdateDate = DateTime.UtcNow;
             DeletePersonId = UpdatePersonId = (int)IdUsuario;
-            IsDeleted= true;
+            IsDeleted = true;
             IsActive = false;
         }
 
-        public override void Validate() 
+        public override void Validate()
         {
             if (string.IsNullOrEmpty(Address) || Address.Length > 100) this.AddNotification("O endereço é obrigatorio e deve ter menos de 100 caracteres");
             if (string.IsNullOrEmpty(AddressNumber) || AddressNumber.Length > 10) this.AddNotification("O numero do endereço é obrigatorio e deve ter menos de 10 caracteres");

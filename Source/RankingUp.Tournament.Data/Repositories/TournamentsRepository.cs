@@ -71,8 +71,8 @@ namespace RankingUp.Tournament.Data.Repositories
              ";
         }
 
-        public Task<IEnumerable<Tournaments>> GetAll(bool? isRanking) 
-        { 
+        public Task<IEnumerable<Tournaments>> GetAll(bool? isRanking)
+        {
             var sql = GetDefaultSql();
 
             if (isRanking.HasValue)
@@ -109,7 +109,7 @@ namespace RankingUp.Tournament.Data.Repositories
 
             sql += @$" AND Tournaments.IsRanking = @IsRanking";
 
-            if(filter.OnlyFinished.HasValue)
+            if (filter.OnlyFinished.HasValue)
                 sql += filter.OnlyFinished.Value
                     ? " AND Tournaments.FinishDate IS NOT NULL "
                     : " AND Tournaments.FinishDate IS NULL ";
@@ -144,7 +144,7 @@ namespace RankingUp.Tournament.Data.Repositories
             else
                 sql += " ORDER BY Tournaments.Id DESC ";
 
-            return _baseRepository.GetPagination<Tournaments,Clubs>(filter, sql,SQLMap(), param: filter);
+            return _baseRepository.GetPagination<Tournaments, Clubs>(filter, sql, SQLMap(), param: filter);
         }
 
         public Task<Tournaments> GetById(Guid Id) => _baseRepository.GetByIdAsync<Tournaments, Clubs>(GetDefaultSql(), Id, SQLMap());
@@ -173,6 +173,6 @@ namespace RankingUp.Tournament.Data.Repositories
 
         }
 
-        
+
     }
 }

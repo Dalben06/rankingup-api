@@ -11,13 +11,13 @@ namespace RankingUp.Player.Domain.Entities
         public int ClubId { get; private set; }
         public bool IsActive { get; private set; }
 
-        public PlayerClubs(): base(0)
+        public PlayerClubs() : base(0)
         {
 
         }
         public PlayerClubs(bool IsActive, int UserId, Clubs club, Players player) : base(UserId)
         {
-            this.IsActive= IsActive;
+            this.IsActive = IsActive;
             SetPlayer(player);
             SetClub(club);
             Validate();
@@ -51,6 +51,6 @@ namespace RankingUp.Player.Domain.Entities
         }
 
         public override void Validate() { }
-    
+
     }
 }

@@ -2,11 +2,6 @@
 using RankingUp.Player.Domain.Entities;
 using RankingUp.Tournament.Domain.Entities;
 using RankingUp.Tournament.Domain.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RankingUp.Tournament.Data.Repositories
 {
@@ -63,7 +58,7 @@ namespace RankingUp.Tournament.Data.Repositories
             AND ( TeamTwo.UUId = @teamId OR TeamOne.UUId = @teamId )
             ";
 
-           return ( await _baseRepository.GetAsync<TournamentGame, TournamentTeam, Players, TournamentTeam, Players, Tournaments>(SQL, SQLMap(), new { tour, teamId }))?.FirstOrDefault();
+            return (await _baseRepository.GetAsync<TournamentGame, TournamentTeam, Players, TournamentTeam, Players, Tournaments>(SQL, SQLMap(), new { tour, teamId }))?.FirstOrDefault();
         }
 
         public Task<IEnumerable<TournamentGame>> GetGameNotFinishTournamentId(Guid tour)
@@ -74,7 +69,7 @@ namespace RankingUp.Tournament.Data.Repositories
         }
 
         public Task<TournamentGame> GetById(Guid Id) => _baseRepository.GetByIdAsync<TournamentGame, TournamentTeam, Players, TournamentTeam, Players, Tournaments>(GetDefaultSql(), Id, SQLMap());
-        public Task<TournamentGame> GetById(int Id) => _baseRepository.GetByIdAsync<TournamentGame, TournamentTeam,Players, TournamentTeam, Players, Tournaments>(GetDefaultSql(), Id, SQLMap());
+        public Task<TournamentGame> GetById(int Id) => _baseRepository.GetByIdAsync<TournamentGame, TournamentTeam, Players, TournamentTeam, Players, Tournaments>(GetDefaultSql(), Id, SQLMap());
         public Task<TournamentGame> InsertAsync(TournamentGame entity) => _baseRepository.InsertAsync<TournamentGame>(entity);
         public Task<bool> UpdateAsync(TournamentGame entity) => _baseRepository.UpdateAsync<TournamentGame>(entity);
         public Task<bool> DeleteAsync(TournamentGame entity) => _baseRepository.DeleteAsync<TournamentGame>(entity);
@@ -103,6 +98,6 @@ namespace RankingUp.Tournament.Data.Repositories
 
         }
 
-       
+
     }
 }
