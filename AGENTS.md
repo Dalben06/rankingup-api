@@ -17,14 +17,15 @@ dotnet test RankingUp.sln --no-build --no-restore
 - `dotnet build` also enforces `.editorconfig`: unused usings and unused variables are build errors.
 - Formatting is checked with `dotnet format RankingUp.sln --verify-no-changes`; run `dotnet format RankingUp.sln` to fix.
 - CI (`.github/workflows/ci.yml`) runs on every pull request and on `main`: restore with NuGet Audit (high/critical advisories fail), Release build, tests, format check and a `linux/amd64` Docker build. There is no pre-commit hook.
-- Run one test project with `dotnet test Test/<Project>/<Project>.csproj`: `RankingUp.Domain.Tests`, `RankingUp.Architecture.Tests` (NetArchTest rules) or `RankingUp.Integration.Tests` (needs Docker: Testcontainers starts PostgreSQL 17 from `Scripts/*.sql`).
-- Focus MSTest runs with `--filter "FullyQualifiedName~<namespace-or-class>"`. The session clock tests (`Time/`, with a hand-written `FakeTimeProvider`) are in `RankingUp.Domain.Tests`; the layer and naming rules in `RankingUp.Architecture.Tests`; the seeded-database, `ClubDetailViewModel` validation and `QueueTaskEvent` tests in `RankingUp.Integration.Tests`.
+- Run one test project with `dotnet test Test/<Project>/<Project>.csproj`: `RankingUp.Domain.Tests`, `RankingUp.Architecture.Tests` (NetArchTest rules) or `RankingUp.Integration.Tests` (needs Docker: Testcontainers starts PostgreSQL 17 and applies the migrations and seed through `DatabaseMigrator`).
+- Focus MSTest runs with `--filter "FullyQualifiedName~<namespace-or-class>"`. The session clock tests (`Time/`, with a hand-written `FakeTimeProvider`) are in `RankingUp.Domain.Tests`; the layer and naming rules in `RankingUp.Architecture.Tests`; the migrated and seeded database, `MigrateCommand`, `ClubDetailViewModel` validation and `QueueTaskEvent` tests in `RankingUp.Integration.Tests`.
 
 ## Runtime configuration
 
 - The API entrypoint is `Source/RankingUp.Api/Program.cs`; run it with `dotnet run --project Source/RankingUp.Api/RankingUp.Api.csproj`.
-- Configure `DatabaseContext:ConnectionString` through User Secrets or environment variables, never tracked `appsettings*.json` files. PostgreSQL is the only supported database (`DbFactory` creates Npgsql connections); `Scripts/recreate_database.sql` and `Scripts/seed_local_database.sql` are PostgreSQL scripts.
-- `Scripts/recreate_database.sql` is PostgreSQL-specific and destructive; do not run it as a routine setup or verification step.
+- Configure `DatabaseContext:ConnectionString` through User Secrets or environment variables, never tracked `appsettings*.json` files. PostgreSQL is the only supported database (`DbFactory` creates Npgsql connections).
+- The schema comes from DbUp migrations (tech plan decision 9): numbered scripts embedded in `Source/RankingUp.Infrastructure/Persistence/Migrations/Scripts/`, applied by `dotnet run --project Source/RankingUp.Api/RankingUp.Api.csproj -- migrate` (`Setup/MigrateCommand.cs` → `DatabaseMigrator`) and recorded in `schemaversions`. Change the schema only with a new numbered script; never edit an applied one. `migrate --seed` also runs the demo data in `Persistence/Migrations/Seed/` and is refused outside `Development`.
+- `docker compose up` runs a one-shot `migrate` service (`migrate --seed`, same image) before the API starts. A local volume created before step 3.1 has no `schemaversions` table: recreate it once with `docker compose down -v`.
 - Local launch profiles use `http://localhost:5216` and `https://localhost:7056`; Swagger is enabled outside Production and SignalR is mapped at `/api/rankinghub`.
 - CORS allows the origins in `Cors:AllowedOrigins` with credentials: `http://localhost:5173` in `appsettings.Development.json`, none in `appsettings.json`.
 

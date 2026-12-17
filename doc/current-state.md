@@ -9,8 +9,9 @@ Four projects, one folder per context (Sports, Clubs, Players, Sessions, Matches
 
 - `RankingUp.Domain` — entities, repository interfaces, domain events and services.
 - `RankingUp.Application` — application services, view models, mappings (extension methods) and event handlers.
-- `RankingUp.Infrastructure` — Dapper repositories and their SQL (`Persistence/`), the in-memory event queue and its
-  hosted service (`Messaging/`).
+- `RankingUp.Infrastructure` — Dapper repositories and their SQL (`Persistence/`), the DbUp migrations and demo
+  data (`Persistence/Migrations/`, applied by the API's `migrate` command since step 3.1), the in-memory event queue
+  and its hosted service (`Messaging/`).
 - `RankingUp.Api` — controllers, the SignalR hub (`Hubs/`) and the wiring (`Setup/`).
 
 Entities have English names; the tables keep the old ones through `[Table]`: `RankingSession` → `Tournaments`,
