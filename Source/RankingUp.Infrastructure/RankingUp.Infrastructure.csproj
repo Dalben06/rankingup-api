@@ -7,6 +7,7 @@
   <ItemGroup>
     <PackageReference Include="Dapper.Contrib" />
     <PackageReference Include="MediatR" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
     <PackageReference Include="Npgsql" />
   </ItemGroup>
 

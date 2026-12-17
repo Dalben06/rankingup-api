@@ -11,10 +11,13 @@ using RankingUp.Domain.Sports;
 using RankingUp.Application.Players.Services;
 using RankingUp.Infrastructure.Persistence.Players;
 using RankingUp.Domain.Players;
-using RankingUp.Tournament.Application.Interfaces;
-using RankingUp.Tournament.Application.Services;
-using RankingUp.Tournament.Data.Repositories;
-using RankingUp.Tournament.Domain.Repositories;
+using RankingUp.Api.Hubs;
+using RankingUp.Application.Sessions;
+using RankingUp.Application.Sessions.Services;
+using RankingUp.Domain.Matches;
+using RankingUp.Domain.Sessions;
+using RankingUp.Infrastructure.Persistence.Matches;
+using RankingUp.Infrastructure.Persistence.Sessions;
 using System.Reflection;
 
 namespace RankingUp.Api.Setup
@@ -32,14 +35,13 @@ namespace RankingUp.Api.Setup
             RegisterServiceClub(services);
             RegisterServiceSport(services);
             RegisterServicePlayer(services);
-            RegisterServiceTournament(services);
+            RegisterServiceSession(services);
         }
 
 
         private static void RegisterConfig(this IServiceCollection services)
         {
             services.RegisterDapperTypeHandlers();
-            services.AddAutoMapperConfiguration();
             Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies().Where(x => x.FullName!.ToLower().Contains("rankingup")).ToArray();
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(assemblies));
             services.AddScoped<IMediatorHandler, MediatorHandler>();
@@ -74,15 +76,16 @@ namespace RankingUp.Api.Setup
             services.AddScoped<IPlayerRepository, PlayerRepository>();
         }
 
-        private static void RegisterServiceTournament(this IServiceCollection services)
+        private static void RegisterServiceSession(this IServiceCollection services)
         {
-            services.AddScoped<ITournamentsRepository, TournamentsRepository>();
-            services.AddScoped<ITournamentTeamRepository, TournamentTeamRepository>();
-            services.AddScoped<ITournamentGameRepository, TournamentGameRepository>();
-            services.AddScoped<IRankingQueueRepository, RankingQueueRepository>();
+            services.AddScoped<IRankingSessionRepository, RankingSessionRepository>();
+            services.AddScoped<ISessionParticipantRepository, SessionParticipantRepository>();
+            services.AddScoped<IMatchRepository, MatchRepository>();
+            services.AddScoped<ISessionQueueEntryRepository, SessionQueueEntryRepository>();
             services.AddScoped<IRankingAppService, RankingAppService>();
             services.AddScoped<IRankingPlayerService, RankingPlayerAppService>();
             services.AddScoped<IRankingGameService, RankingGameAppService>();
+            services.AddScoped<ISessionLiveUpdates, SessionLiveUpdates>();
         }
     }
 }

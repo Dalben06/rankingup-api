@@ -8,19 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" />
-    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
     <PackageReference Include="Swashbuckle.AspNetCore" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\RankingUp.Application\RankingUp.Application.csproj" />
-    <ProjectReference Include="..\RankingUp.Background.Service\RankingUp.Background.Service.csproj" />
     <ProjectReference Include="..\RankingUp.Infrastructure\RankingUp.Infrastructure.csproj" />
-    <ProjectReference Include="..\RankingUp.Tournament.Application\RankingUp.Tournament.Application.csproj" />
-    <ProjectReference Include="..\RankingUp.Tournament.Data\RankingUp.Tournament.Data.csproj" />
-    <ProjectReference Include="..\RankingUp.Tournament.Domain\RankingUp.Tournament.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

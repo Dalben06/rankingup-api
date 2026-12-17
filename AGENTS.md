@@ -30,14 +30,14 @@ dotnet test RankingUp.sln --no-build --no-restore
 
 ## Architecture and wiring
 
-- Clubs, Players, and Sports live in `RankingUp.Domain`, `RankingUp.Application` and `RankingUp.Infrastructure`, one folder per context; the Tournament slice is still split into Domain, Application, and Data projects and moves in at plan step 2.5.
-- The practical flow is API controller -> application service -> domain repository interface -> Data repository/raw Dapper SQL. Keep SQL and Dapper multi-mapping in Data projects.
-- Register services and repositories in `Source/RankingUp.Api/Setup/DependencyInjection.cs`; register mappings through `Setup/AutoMapperConfig.cs`.
-- Tournament domain events use an in-memory singleton queue polled by a hosted service, then MediatR handlers update persistence and publish SignalR messages. This queue is not durable across process restarts.
+- The code lives in four projects, `RankingUp.Domain`, `RankingUp.Application`, `RankingUp.Infrastructure` and `RankingUp.Api`, with one folder per context (Sports, Clubs, Players, Sessions, Matches).
+- The practical flow is API controller -> application service -> domain repository interface -> repository/raw Dapper SQL in `RankingUp.Infrastructure/Persistence`. Keep SQL and Dapper multi-mapping there.
+- Register services and repositories in `Source/RankingUp.Api/Setup/DependencyInjection.cs`. Mapping is by hand, with static extension methods in `Application/<Context>/Mappings`; there is no AutoMapper.
+- Session domain events are enqueued through `IEventQueue` (`Application/Common/Messaging`); its in-memory singleton implementation, `QueueTaskEvent`, is polled by a hosted service, both in `Infrastructure/Messaging`, then MediatR handlers update persistence and publish SignalR messages through `ISessionLiveUpdates`, implemented with the hub in `RankingUp.Api/Hubs`. The application project does not depend on ASP.NET Core. This queue is not durable across process restarts and is replaced in plan step 3.3.
 
 ## Persistence conventions
 
-- Entities generally use an integer `Id` plus public `UUId`; preserve the established spelling and plural entity/table names because mappings and external contracts rely on them.
+- Entities generally use an integer `Id` plus public `UUId`; table names stay plural and are kept through `[Table]` when an entity is renamed (e.g. `RankingSession` → `Tournaments`), because the schema and external contracts rely on them.
 - Dapper writes depend on attributes such as `[Table]`, `[Computed]`, `[Write(false)]`, `[OnlyInsert]`, and `[OnlyUpdate]`; inspect existing entities before adding persistence fields.
 - Deletes are soft deletes: call the entity's `Disable(userId)` and then repository `DeleteAsync`. `DapperRepository.DeleteAsync` intentionally performs an update.
 - Normal repository reads must explicitly retain `IsDeleted = FALSE`; there is no global query filter.
@@ -51,5 +51,5 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Do not catch exceptions to return their message. `Setup/GlobalExceptionHandler.cs` turns a `BusinessRuleException` (client-facing rule failure) into 400 with its message and any other exception into 500 with a generic message and no internal details.
 - Nullable settings and namespace style are inconsistent across projects. Match the touched project and keep normalization out of unrelated changes.
 - Never read `DateTime.Now`/`DateTime.UtcNow`: inject `TimeProvider` (registered as `TimeProvider.System`) and pass the UTC instant into domain methods and events. `DapperRepository` stamps `CreateDate`, `UpdateDate` and `DeleteDate` on insert, update and delete; tests use `FakeTimeProvider`.
-- AutoMapper 12.x and MediatR 12.x are deliberately pinned; do not upgrade them incidentally.
+- MediatR 12.x is deliberately pinned; do not upgrade it incidentally.
 - Build the API image from the repository root with `docker build -f Source/RankingUp.Api/Dockerfile -t rankingup-back .`. The image listens on port 8080 and runs as the non-root `app` user (UID 1654). The Dockerfile copies every `.csproj` before restoring so source-only changes reuse the restore layer: a new or moved project must be added to that list. CI publishes `linux/amd64` only.

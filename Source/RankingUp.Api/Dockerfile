@@ -11,12 +11,8 @@ WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
 COPY Source/RankingUp.Api/RankingUp.Api.csproj Source/RankingUp.Api/
 COPY Source/RankingUp.Application/RankingUp.Application.csproj Source/RankingUp.Application/
-COPY Source/RankingUp.Background.Service/RankingUp.Background.Service.csproj Source/RankingUp.Background.Service/
 COPY Source/RankingUp.Domain/RankingUp.Domain.csproj Source/RankingUp.Domain/
 COPY Source/RankingUp.Infrastructure/RankingUp.Infrastructure.csproj Source/RankingUp.Infrastructure/
-COPY Source/RankingUp.Tournament.Application/RankingUp.Tournament.Application.csproj Source/RankingUp.Tournament.Application/
-COPY Source/RankingUp.Tournament.Data/RankingUp.Tournament.Data.csproj Source/RankingUp.Tournament.Data/
-COPY Source/RankingUp.Tournament.Domain/RankingUp.Tournament.Domain.csproj Source/RankingUp.Tournament.Domain/
 RUN dotnet restore "Source/RankingUp.Api/RankingUp.Api.csproj"
 COPY Source/ Source/
 

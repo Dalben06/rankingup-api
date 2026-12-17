@@ -1,4 +1,4 @@
-﻿using RankingUp.Tournament.Application.Hubs;
+﻿using RankingUp.Api.Hubs;
 
 namespace RankingUp.Api.Setup
 {

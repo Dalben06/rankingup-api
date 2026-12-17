@@ -79,7 +79,7 @@ the [build plan](doc/plan-main-workflow.md). Deferred features are in
 | API | Minimal Hosting Model, Controllers |
 | Real-time | SignalR (`/api/rankinghub`) |
 | ORM | Dapper + Dapper.Contrib (raw SQL) |
-| Mapping | AutoMapper 12 (MIT) |
+| Mapping | Hand-written extension methods |
 | Messaging | MediatR 12 (MIT) |
 | Database | PostgreSQL 17 via Npgsql (the only supported database) |
 | API Docs | Swashbuckle / Swagger UI (`/swagger`) |
@@ -89,19 +89,14 @@ the [build plan](doc/plan-main-workflow.md). Deferred features are in
 
 ## Architecture
 
-Clean Architecture with vertical slices per domain aggregate:
+Four projects, each with one folder per context (Sports, Clubs, Players, Sessions, Matches):
 
 ```
 Source/
-├── RankingUp.Api                 # Entry point — controllers, DI wiring, middleware
-├── RankingUp.Domain              # Shared base — BaseEntity, Notifiable, domain events
-├── RankingUp.Application         # Shared base — responses, view models, IMediatorHandler
-├── RankingUp.Infrastructure      # Shared base — DapperRepository, DbFactory, Settings, MediatR
-├── RankingUp.Background.Service  # Hosted background services
-│
-├── RankingUp.Tournament.Domain
-├── RankingUp.Tournament.Application  # Includes SignalR hub notifications
-└── RankingUp.Tournament.Data
+├── RankingUp.Api                 # Entry point — controllers, SignalR hub, DI wiring, middleware
+├── RankingUp.Domain              # Entities, repository interfaces, domain events and services
+├── RankingUp.Application         # Application services, view models, mappings, event handlers
+└── RankingUp.Infrastructure      # Dapper repositories and SQL, DbFactory, MediatR, hosted event queue
 
 Test/
 ├── RankingUp.Domain.Tests
@@ -211,8 +206,6 @@ All runtime dependencies are open-source with permissive licenses.
 
 | Package | Version | License | Notes |
 |---|---|---|---|
-| AutoMapper | 12.0.1 | MIT | Pinned to 12.x — 13+ requires commercial license |
-| AutoMapper.Extensions.Microsoft.DependencyInjection | 12.0.0 | MIT | Pinned to 12.x |
 | MediatR | 12.0.1 | Apache-2.0 | Pinned to 12.x — 13+ requires commercial license |
 | Dapper.Contrib | 2.0.78 | Apache-2.0 | |
 | Npgsql | 10.0.4 | PostgreSQL License | Database driver |

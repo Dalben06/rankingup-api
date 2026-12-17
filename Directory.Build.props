@@ -23,12 +23,4 @@
     <WarningsAsErrors>$(WarningsAsErrors);NU1903;NU1904</WarningsAsErrors>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- AutoMapper 12.0.1, pinned because newer versions are commercial (tech plan decision 6).
-         Remove at plan step 2.5, which removes AutoMapper. -->
-    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-6vhm-j9h7-f9gh" />
-    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-gpwp-5797-mjff" />
-    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rvv3-g6hj-g44x" />
-  </ItemGroup>
-
 </Project>

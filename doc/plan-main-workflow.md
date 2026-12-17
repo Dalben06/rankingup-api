@@ -348,7 +348,7 @@ rewritten.
 - Skip once → end of queue with "Skipped 1×"; second skip → removed, can rejoin at the end.
   Dispute → organizer keeps or edits. Close → confirms pending results, blocks while a dispute is
   open, shows the summary sorted by wins → win % → games balance (rewrite of
-  `RankingTeamDomainService`).
+  `SessionStandingsService`).
 - **Done when:**
   - Journey reproduces the spec's closing table exactly (Ana 4/3/1/75%/+4 … Bruno 4/1/3/25%/−3),
     with total wins = total losses, "Not paid" next to unpaid visitors and 0/0/0 for a player who
@@ -410,7 +410,7 @@ rewritten.
 - Player opt-in location: the point is **stored already snapped to a ~1 km grid**, so it cannot be
   triangulated by moving one's own location; the distance is shown **rounded to whole km** ("less
   than 1 km" below that); no neighborhood. Nearby players and nearby clubs, closest first, reusing
-  the distance SQL in `TournamentsRepository` (event proximity search).
+  the distance SQL in `RankingSessionRepository` (event proximity search).
 - **Done when:**
   - Carla without opt-in never appears; with opt-in she shows as "about 3 km away".
   - The stored point for Carla differs from the one she sent and sits on the grid; moving the
@@ -528,6 +528,6 @@ Not taken, by decision: Equinox's command + validator + handler per use case and
 
 Existing code reused: `ApiController.HttpResponse` envelope (decision 13);
 `Notifiable` → `Notification(code, args)`; `BaseRepository` as the Dapper.Contrib boundary;
-`MediatorHandler` for event dispatch; `RankingHub` for R25; `RankingTeamDomainService` as the start
-of R26; the distance SQL in `TournamentsRepository` for discovery; `DatabaseHealthCheck` and the
+`MediatorHandler` for event dispatch; `RankingHub` for R25; `SessionStandingsService` as the start
+of R26; the distance SQL in `RankingSessionRepository` for discovery; `DatabaseHealthCheck` and the
 `/health` endpoints.
