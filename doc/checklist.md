@@ -172,13 +172,13 @@ Every step below also needs:
   Evidence: `dotnet test RankingUp.sln -c Release` → Domain.Tests 2/2, Architecture.Tests 4/4,
   Integration.Tests 19/19; `SeededDatabaseTests.Seeded_sport_is_table_tennis` reads "Table tennis" through
   `DbFactory` → `DapperRepository` → `SportsRepository` from `postgres:17-alpine` built by `Scripts/*.sql`
-  (~5 s, 4 runs in a row). Release build 0 warnings, format exit 0 (2026-12-17, #?).
+  (~5 s, 4 runs in a row). Release build 0 warnings, format exit 0 (2026-12-17, #43).
 - [x] An architecture test fails if a `using RankingUp.Infrastructure` is added to a Domain file.
   Evidence: a Domain → Infrastructure project reference is a cycle and does not build, so the proof used a
   temporary binary reference to the built `RankingUp.Infrastructure.dll` and a Domain file with
   `using RankingUp.Infrastructure.Persistence;` and `typeof(DbFactory)` →
   `Domain_depends_on_no_other_project` failed with "Failing types: RankingUp.Domain.Common.ArchitectureProbe"
-  (1 failed, 3 passed); reverted → 4/4 (2026-12-17, #?).
+  (1 failed, 3 passed); reverted → 4/4 (2026-12-17, #43).
 - [x] Smoke passes.
   Evidence: `docker compose down -v && docker compose up --build --wait` healthy, `smoke_local.sh` → "smoke
   OK". Contract: `/swagger/v1/swagger.json` (`jq -S`) differs from `main` only in `info.title`
@@ -186,7 +186,7 @@ Every step below also needs:
   `GET /api/Sport/GetAll` → 500 `{"success":false,"errors":["Ocorreu um erro inesperado."]}`, identical to
   `main`; `DELETE /api/Club/DisableClub/<unknown uuid>` → 400 "Clube não encontrado!", identical to `main`;
   `id -u` in the API container → 1654; `docker buildx build --platform linux/amd64` exit 0, image
-  `amd64` with entrypoint `RankingUp.Api.dll` (2026-12-17, #?).
+  `amd64` with entrypoint `RankingUp.Api.dll` (2026-12-17, #43).
 
 ### 2.2 Move Sports
 - [ ] The old Sport projects are gone from `RankingUp.sln`.
