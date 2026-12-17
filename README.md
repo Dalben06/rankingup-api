@@ -195,8 +195,17 @@ Allowed CORS origins come from `Cors:AllowedOrigins`: `appsettings.Development.j
 dotnet test RankingUp.sln
 ```
 
-The test project covers the Club application ViewModel validation rules. There is no configured
-lint, formatter, or codegen step; `dotnet build` is the type-check.
+Three test projects:
+
+- `RankingUp.Domain.Tests` — domain rules (today the session clock tests, with a hand-written `FakeTimeProvider`).
+- `RankingUp.Architecture.Tests` — NetArchTest rules for the dependency direction between the four projects and
+  naming.
+- `RankingUp.Integration.Tests` — needs Docker: Testcontainers starts PostgreSQL 17 from `Scripts/*.sql`; also the
+  view model validation and event queue tests.
+
+`dotnet build` fails on unused usings and variables (`.editorconfig`); formatting is checked with
+`dotnet format RankingUp.sln --verify-no-changes`. CI (`.github/workflows/ci.yml`) runs restore with NuGet Audit,
+the Release build, all tests, the format check and a `linux/amd64` Docker build on every pull request.
 
 ---
 
@@ -206,11 +215,14 @@ All runtime dependencies are open-source with permissive licenses.
 
 | Package | Version | License | Notes |
 |---|---|---|---|
-| MediatR | 12.0.1 | Apache-2.0 | Pinned to 12.x — 13+ requires commercial license |
+| MediatR | 12.5.0 | Apache-2.0 | Pinned to 12.x — 13+ requires commercial license |
+| MediatR.Contracts | 2.0.1 | Apache-2.0 | Used by the domain events |
 | Dapper.Contrib | 2.0.78 | Apache-2.0 | |
 | Npgsql | 10.0.4 | PostgreSQL License | Database driver |
-| Swashbuckle.AspNetCore | 10.1.7 | MIT | |
-| Microsoft.Extensions.Hosting.Abstractions | 10.0.0 | MIT | |
+| Swashbuckle.AspNetCore | 10.3.1 | MIT | |
+| Microsoft.Extensions.Hosting.Abstractions | 10.0.16 | MIT | Hosted event queue |
+
+Versions are set in one place, `Directory.Packages.props`.
 
 ---
 

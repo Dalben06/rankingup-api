@@ -1,17 +1,31 @@
 # Rank Up — Current API State vs. Briefing
 
-Survey of the code in `Source/` as of 2026-12-14. Compare with the [briefing](briefing.md).
+Survey of the code in `Source/` as of 2026-12-17, after plan phase 2 (four projects). Compare with the
+[briefing](briefing.md).
+
+## Where the code lives
+
+Four projects, one folder per context (Sports, Clubs, Players, Sessions, Matches):
+
+- `RankingUp.Domain` — entities, repository interfaces, domain events and services.
+- `RankingUp.Application` — application services, view models, mappings (extension methods) and event handlers.
+- `RankingUp.Infrastructure` — Dapper repositories and their SQL (`Persistence/`), the in-memory event queue and its
+  hosted service (`Messaging/`).
+- `RankingUp.Api` — controllers, the SignalR hub (`Hubs/`) and the wiring (`Setup/`).
+
+Entities have English names; the tables keep the old ones through `[Table]`: `RankingSession` → `Tournaments`,
+`SessionParticipant` → `TournamentTeams`, `SessionQueueEntry` → `RankingQueues`, `Match` → `TournamentGames`.
 
 ## Implemented
 
 | Area | What exists |
 |---|---|
-| Sports | Read-only (`GetAll`, `GetSportById`). The `Sports` entity has only name and description, no rules. |
+| Sports | Read-only (`GetAll`, `GetSportById`). The `Sport` entity has only name and description, no rules. |
 | Clubs | Full CRUD, club ↔ sport association, business hours and social links. |
 | Players | CRUD and player ↔ clubs/sports association. |
-| "Ranking" (event) | `Tournaments` with `IsRanking`: create, start, finish, register players, player queue with automatic queue (`AutoQueue`), concurrent match limit (`MatchSameTime`) and real-time updates via SignalR. |
-| Matches | `TournamentGame` stores only the final score (`TeamOneGamePoints` / `TeamTwoGamePoints`). A tied match cannot be finished. |
-| Standings | `RankingTeamDomainService` computes wins, losses and point balance, sorted by wins only. Scoped to a single event. |
+| "Ranking" (event) | `RankingSession` with `IsRanking`: create, start, finish, register players, player queue with automatic queue (`AutoQueue`), concurrent match limit (`MatchSameTime`) and real-time updates via SignalR. |
+| Matches | `Match` stores only the final score (`TeamOneGamePoints` / `TeamTwoGamePoints`). A tied match cannot be finished. |
+| Standings | `SessionStandingsService` computes wins, losses and point balance, sorted by wins only. Scoped to a single event. |
 | Proximity search | Events only (`TournamentFilter`: latitude, longitude and radius, computed in SQL). |
 
 ## Planned, not implemented
@@ -21,7 +35,8 @@ Survey of the code in `Source/` as of 2026-12-14. Compare with the [briefing](br
 - Player ranking accumulated across competitions.
 - Nearby club discovery (`Clubs` has no latitude/longitude).
 - Nearby player connection (`Players` has no location or preferences).
-- Authentication: Swagger declares JWT, but there is no middleware or `[Authorize]`; `UserId` comes in the request body.
+- Authentication: no middleware, no `[Authorize]` and no security scheme in Swagger (`Setup/SwaggerConfig.cs` defines
+  one but is never called); `UserId` comes in the request body.
 
 ## Open questions — resolved
 
