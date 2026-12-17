@@ -24,6 +24,7 @@ namespace RankingUp.Tournament.Application.Services
         private readonly IClubRepository _clubRepository;
         private readonly IMapper _mapper;
         private readonly IMediatorHandler _mediatorHandler;
+        private readonly TimeProvider _timeProvider;
 
         public RankingAppService(ITournamentsRepository tournamentsRepository,
             ITournamentGameRepository tournamentGameRepository,
@@ -31,7 +32,8 @@ namespace RankingUp.Tournament.Application.Services
             IRankingQueueRepository rankingQueueRepository,
             IClubRepository clubRepository,
             IMapper mapper,
-            IMediatorHandler mediatorHandler)
+            IMediatorHandler mediatorHandler,
+            TimeProvider timeProvider)
         {
             _tournamentsRepository = tournamentsRepository;
             _tournamentGameRepository = tournamentGameRepository;
@@ -40,6 +42,7 @@ namespace RankingUp.Tournament.Application.Services
             _clubRepository = clubRepository;
             _mapper = mapper;
             _mediatorHandler = mediatorHandler;
+            _timeProvider = timeProvider;
         }
 
         public async Task<RequestResponse<IEnumerable<RankingDetailViewModel>>> GetAllRankings()
@@ -122,7 +125,7 @@ namespace RankingUp.Tournament.Application.Services
                     scope.Complete();
                 }
                 if (rank.IsStart)
-                    QueueTaskEvent.Instance.AddTask(new RankingStartedEvent(rank.UUId, rank.CreatePersonId));
+                    QueueTaskEvent.Instance.AddTask(new RankingStartedEvent(rank.UUId, rank.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
 
                 return new RequestResponse<RankingDetailViewModel>(_mapper.Map<RankingDetailViewModel>(await _tournamentsRepository.GetById(rank.Id)), noticable);
             }
@@ -143,7 +146,7 @@ namespace RankingUp.Tournament.Application.Services
             if (!orig.IsActive)
                 noticable.AddNotification("Ranking está inativo!");
 
-            orig.StartEvent(UseId);
+            orig.StartEvent(UseId, _timeProvider.GetUtcNow().UtcDateTime);
             if (noticable.Valid)
             {
                 using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
@@ -151,7 +154,7 @@ namespace RankingUp.Tournament.Application.Services
                     await _tournamentsRepository.UpdateAsync(orig);
                     scope.Complete();
                 }
-                QueueTaskEvent.Instance.AddTask(new RankingStartedEvent(orig.UUId, UseId));
+                QueueTaskEvent.Instance.AddTask(new RankingStartedEvent(orig.UUId, UseId, _timeProvider.GetUtcNow().UtcDateTime));
             }
             return new NoContentResponse(noticable);
         }
@@ -164,7 +167,7 @@ namespace RankingUp.Tournament.Application.Services
                 throw new BusinessRuleException("Ranking não encontrado!");
 
             var playersInQueue = (await _rankingQueueRepository.GetByTournamentIdOrderByCreateDate(Id)).ToList();
-            orig.FinishEvent(UseId);
+            orig.FinishEvent(UseId, _timeProvider.GetUtcNow().UtcDateTime);
             if (noticable.Valid)
             {
                 using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
@@ -177,7 +180,7 @@ namespace RankingUp.Tournament.Application.Services
                     }
                     scope.Complete();
                 }
-                QueueTaskEvent.Instance.AddTask(new RankingEndedEvent(orig.UUId, UseId));
+                QueueTaskEvent.Instance.AddTask(new RankingEndedEvent(orig.UUId, UseId, _timeProvider.GetUtcNow().UtcDateTime));
             }
             return new NoContentResponse(noticable);
         }

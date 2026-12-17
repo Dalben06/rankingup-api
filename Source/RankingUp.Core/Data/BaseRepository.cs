@@ -12,9 +12,11 @@ namespace RankingUp.Core.Data
     public class BaseRepository : IBaseRepository, IDisposable
     {
         private readonly DbContext _context;
-        public BaseRepository(DbContext context)
+        private readonly TimeProvider _timeProvider;
+        public BaseRepository(DbContext context, TimeProvider timeProvider)
         {
             this._context = context;
+            this._timeProvider = timeProvider;
         }
 
         private void OpenConnection(IDbConnection con)
@@ -226,16 +228,22 @@ namespace RankingUp.Core.Data
         #region Action
         public Task<T> InsertAsync<T>(T entity) where T : BaseEntity
         {
+            if (entity is AuditEntity audit)
+                audit.CreateDate = audit.UpdateDate = this._timeProvider.GetUtcNow();
             return this._context.DbConnection.CoreInsertAsync<T>(entity);
         }
 
         public Task<bool> UpdateAsync<T>(T entity) where T : BaseEntity
         {
+            if (entity is AuditEntity audit)
+                audit.UpdateDate = this._timeProvider.GetUtcNow();
             return this._context.DbConnection.CoreUpdateAsync<T>(entity);
         }
 
         public Task<bool> DeleteAsync<T>(T entity) where T : BaseEntity
         {
+            if (entity is AuditEntity audit)
+                audit.DeleteDate = audit.UpdateDate = this._timeProvider.GetUtcNow();
             return this._context.DbConnection.CoreUpdateAsync<T>(entity);
         }
         #endregion

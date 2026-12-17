@@ -7,7 +7,7 @@ namespace RankingUp.Core.Messages
     {
         public Notifiable Notification { get; set; }
 
-        protected Command()
+        protected Command(DateTime timestamp) : base(timestamp)
         {
         }
 

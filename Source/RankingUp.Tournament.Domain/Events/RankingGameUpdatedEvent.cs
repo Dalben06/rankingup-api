@@ -4,7 +4,7 @@ namespace RankingUp.Tournament.Domain.Events
 {
     public class RankingGameUpdatedEvent : DomainEvent
     {
-        public RankingGameUpdatedEvent(Guid UUId, Guid tournamentId, bool isFinished, Guid teamOneId, Guid teamTwoId, int UserId, bool needCreateMatch) : base(UUId, UserId)
+        public RankingGameUpdatedEvent(Guid UUId, Guid tournamentId, bool isFinished, Guid teamOneId, Guid teamTwoId, int UserId, bool needCreateMatch, DateTime timestamp) : base(UUId, UserId, timestamp)
         {
             TournamentId = tournamentId;
             IsFinished = isFinished;

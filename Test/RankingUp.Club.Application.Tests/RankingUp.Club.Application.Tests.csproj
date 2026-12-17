@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Source\RankingUp.Club.Application\RankingUp.Club.Application.csproj" />
+    <ProjectReference Include="..\..\Source\RankingUp.Tournament.Domain\RankingUp.Tournament.Domain.csproj" />
   </ItemGroup>
 
 </Project>
