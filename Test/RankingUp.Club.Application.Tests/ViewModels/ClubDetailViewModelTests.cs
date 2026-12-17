@@ -7,6 +7,9 @@ namespace RankingUp.Club.Application.Tests.ViewModels;
 public class ClubDetailViewModelTests
 {
     [TestMethod]
+    public void Throwaway_CiMustTurnRed() => Assert.Fail("Throwaway: proves CI turns red.");
+
+    [TestMethod]
     public void Valid_model_has_no_validation_errors()
     {
         var model = CreateValidModel();
