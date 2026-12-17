@@ -110,8 +110,15 @@ Every step below also needs:
 - [ ] A second build with only a `.cs` change skips the restore layer.
 
 ### 1.3 CORS and Swagger from configuration
-- [ ] With `ASPNETCORE_ENVIRONMENT=Production`, `/swagger` returns 404.
-- [ ] A request with `Origin: http://evil.example` gets no `Access-Control-Allow-Origin` header.
+- [x] With `ASPNETCORE_ENVIRONMENT=Production`, `/swagger` returns 404.
+  Evidence: `docker compose run -e ASPNETCORE_ENVIRONMENT=Production api` (log "Hosting environment:
+  Production") → `/swagger`, `/swagger/index.html`, `/swagger/v1/swagger.json` all 404; in Development
+  `/swagger/index.html` → 200 (2026-12-17, #PR13).
+- [x] A request with `Origin: http://evil.example` gets no `Access-Control-Allow-Origin` header.
+  Evidence: in Production and in Development, `GET /api/Sport/GetAll` (200) and the `OPTIONS` preflight to
+  `/api/Club/CreateClub` (204) carry no `Access-Control-*` header; in Development `Origin:
+  http://localhost:5173` still gets `Access-Control-Allow-Origin: http://localhost:5173`. Build 0 warnings,
+  18/18 tests, format exit 0, `docker compose up --build --wait` healthy, smoke OK (2026-12-17, #PR13).
 
 ### 1.4 `TimeProvider` and UTC
 - [ ] `grep -rn 'DateTime.Now\|DateTime.UtcNow' Source` is empty.

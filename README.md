@@ -202,7 +202,8 @@ The API will be available at:
 - Swagger UI: `https://localhost:7056/swagger`
 - SignalR Hub: `https://localhost:7056/api/rankinghub`
 
-CORS is configured to allow `http://localhost:5173` (Vite frontend dev server).
+Allowed CORS origins come from `Cors:AllowedOrigins`: `appsettings.Development.json` allows `http://localhost:5173`
+(Vite frontend dev server); `appsettings.json` allows none. Swagger is served in every environment except Production.
 
 ---
 
