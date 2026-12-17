@@ -2,7 +2,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using RankingUp.Core.Data;
 using System.Data.Common;
 
-namespace RankingUp.WebApp.API.Setup;
+namespace RankingUp.Api.Setup;
 
 public sealed class DatabaseHealthCheck(DbFactory dbFactory) : IHealthCheck
 {

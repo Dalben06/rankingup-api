@@ -3,7 +3,7 @@ using RankingUp.Player.Application.AutoMapper;
 using RankingUp.Sport.Application.AutoMapper;
 using RankingUp.Tournament.Application.AutoMapper;
 
-namespace RankingUp.WebApp.API.Setup
+namespace RankingUp.Api.Setup
 {
     public static class AutoMapperConfig
     {

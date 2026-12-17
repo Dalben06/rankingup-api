@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "RankingUp.WebApp.API": {
+    "RankingUp.Api": {
       "commandName": "Project",
       "launchBrowser": false,
       "launchUrl": "swagger",

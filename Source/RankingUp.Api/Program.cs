@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using RankingUp.WebApp.API.Setup;
+using RankingUp.Api.Setup;
 
 var builder = WebApplication.CreateBuilder(args);
 

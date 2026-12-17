@@ -1,6 +1,6 @@
 ﻿using Microsoft.OpenApi;
 
-namespace RankingUp.WebApp.API.Setup
+namespace RankingUp.Api.Setup
 {
     public static class SwaggerConfig
     {

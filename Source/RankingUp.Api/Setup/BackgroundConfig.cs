@@ -1,7 +1,7 @@
 ﻿using RankingUp.Background.Service.Interfaces;
 using RankingUp.Background.Service.Service;
 
-namespace RankingUp.WebApp.API.Setup
+namespace RankingUp.Api.Setup
 {
     public static class BackgroundConfig
     {

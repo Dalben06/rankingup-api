@@ -16,7 +16,7 @@ using RankingUp.Tournament.Data.Repositories;
 using RankingUp.Tournament.Domain.Repositories;
 using System.Reflection;
 
-namespace RankingUp.WebApp.API.Setup
+namespace RankingUp.Api.Setup
 {
     public static class DependencyInjection
     {

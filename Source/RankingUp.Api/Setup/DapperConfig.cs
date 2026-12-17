@@ -1,6 +1,6 @@
 using Dapper;
 
-namespace RankingUp.WebApp.API.Setup;
+namespace RankingUp.Api.Setup;
 
 public static class DapperConfig
 {

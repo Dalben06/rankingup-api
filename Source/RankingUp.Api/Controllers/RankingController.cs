@@ -2,7 +2,7 @@
 using RankingUp.Tournament.Application.Interfaces;
 using RankingUp.Tournament.Application.ViewModels;
 
-namespace RankingUp.WebApp.API.Controllers
+namespace RankingUp.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

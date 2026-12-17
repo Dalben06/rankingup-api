@@ -93,7 +93,7 @@ Clean Architecture with vertical slices per domain aggregate:
 
 ```
 Source/
-├── RankingUp.WebApp.API          # Entry point — controllers, DI wiring, middleware
+├── RankingUp.Api                # Entry point — controllers, DI wiring, middleware
 ├── RankingUp.Core                # Cross-cutting — BaseEntity, BaseRepository (Dapper),
 │                                 #   DbFactory, Settings, MediatR pipeline
 ├── RankingUp.Background.Service  # Hosted background services
@@ -181,7 +181,7 @@ Set the connection string via [User Secrets](https://learn.microsoft.com/en-us/a
 (never commit it):
 
 ```bash
-cd Source/RankingUp.WebApp.API
+cd Source/RankingUp.Api
 dotnet user-secrets set "DatabaseContext:ConnectionString" "Host=localhost;Port=5432;Database=rankingup;Username=rankingup;Password=your_password"
 ```
 
@@ -189,7 +189,7 @@ That connection string is the only database setting: PostgreSQL is the only supp
 
 ```bash
 dotnet restore
-dotnet run --project Source/RankingUp.WebApp.API
+dotnet run --project Source/RankingUp.Api
 ```
 
 The API will be available at:

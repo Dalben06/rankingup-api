@@ -36,7 +36,7 @@ dotnet restore RankingUp.sln
 dotnet build RankingUp.sln --no-restore          # unused usings/variables fail the build (.editorconfig)
 dotnet test RankingUp.sln --no-build --no-restore
 dotnet format RankingUp.sln --verify-no-changes   # CI gate; run `dotnet format` to fix
-dotnet run --project Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj
+dotnet run --project Source/RankingUp.Api/RankingUp.Api.csproj
 docker compose up                                # PostgreSQL 17 + API, seeded
 ```
 

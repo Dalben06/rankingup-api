@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.SignalR;
 using RankingUp.Tournament.Application.Hubs;
 using RankingUp.Tournament.Domain.Events;
 
-namespace RankingUp.WebApp.API.Controllers
+namespace RankingUp.Api.Controllers
 {
     [Route("api/[Controller]")]
     public class RankingHubController : ApiController

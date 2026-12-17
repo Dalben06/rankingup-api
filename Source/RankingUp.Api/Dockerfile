@@ -23,12 +23,12 @@ COPY Source/RankingUp.Sport.Domain/RankingUp.Sport.Domain.csproj Source/RankingU
 COPY Source/RankingUp.Tournament.Application/RankingUp.Tournament.Application.csproj Source/RankingUp.Tournament.Application/
 COPY Source/RankingUp.Tournament.Data/RankingUp.Tournament.Data.csproj Source/RankingUp.Tournament.Data/
 COPY Source/RankingUp.Tournament.Domain/RankingUp.Tournament.Domain.csproj Source/RankingUp.Tournament.Domain/
-COPY Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj Source/RankingUp.WebApp.API/
-RUN dotnet restore "Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj"
+COPY Source/RankingUp.Api/RankingUp.Api.csproj Source/RankingUp.Api/
+RUN dotnet restore "Source/RankingUp.Api/RankingUp.Api.csproj"
 COPY Source/ Source/
 
 FROM build AS publish
-RUN dotnet publish "Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj" -c Release -o /app/publish --no-restore /p:UseAppHost=false
+RUN dotnet publish "Source/RankingUp.Api/RankingUp.Api.csproj" -c Release -o /app/publish --no-restore /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
@@ -36,4 +36,4 @@ COPY --from=publish /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080
 # Non-root user shipped with the .NET images (APP_UID=1654).
 USER $APP_UID
-ENTRYPOINT ["dotnet", "RankingUp.WebApp.API.dll"]
+ENTRYPOINT ["dotnet", "RankingUp.Api.dll"]

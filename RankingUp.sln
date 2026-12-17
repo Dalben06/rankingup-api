@@ -39,7 +39,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RankingUp.Sport.Data", "Sou
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RankingUp.Sport.Application", "Source\RankingUp.Sport.Application\RankingUp.Sport.Application.csproj", "{D545E353-123F-46EB-A04B-A0EC3B573387}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RankingUp.WebApp.API", "Source\RankingUp.WebApp.API\RankingUp.WebApp.API.csproj", "{AFC2BAE2-A67E-4F3E-8DC2-2B482E455ABE}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RankingUp.Api", "Source\RankingUp.Api\RankingUp.Api.csproj", "{AFC2BAE2-A67E-4F3E-8DC2-2B482E455ABE}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RankingUp.Player.Data", "Source\RankingUp.Player.Data\RankingUp.Player.Data.csproj", "{7D890F24-3D34-4494-B643-4E5D993A46C1}"
 EndProject

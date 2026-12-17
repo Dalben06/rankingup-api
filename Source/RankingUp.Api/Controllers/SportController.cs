@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RankingUp.Sport.Application.Services;
 
-namespace RankingUp.WebApp.API.Controllers
+namespace RankingUp.Api.Controllers
 {
     [Route("api/[controller]")]
     public class SportController : ApiController

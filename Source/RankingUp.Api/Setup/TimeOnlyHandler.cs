@@ -1,7 +1,7 @@
 using System.Data;
 using Dapper;
 
-namespace RankingUp.WebApp.API.Setup;
+namespace RankingUp.Api.Setup;
 
 public sealed class TimeOnlyHandler : SqlMapper.TypeHandler<TimeOnly>
 {

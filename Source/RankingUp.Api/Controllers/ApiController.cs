@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RankingUp.Core.Domain;
 
-namespace RankingUp.WebApp.API.Controllers
+namespace RankingUp.Api.Controllers
 {
     public abstract class ApiController : ControllerBase
     {

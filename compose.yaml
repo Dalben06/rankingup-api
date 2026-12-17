@@ -24,7 +24,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: Source/RankingUp.WebApp.API/Dockerfile
+      dockerfile: Source/RankingUp.Api/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080

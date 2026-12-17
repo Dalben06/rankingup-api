@@ -22,7 +22,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 
 ## Runtime configuration
 
-- The API entrypoint is `Source/RankingUp.WebApp.API/Program.cs`; run it with `dotnet run --project Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj`.
+- The API entrypoint is `Source/RankingUp.Api/Program.cs`; run it with `dotnet run --project Source/RankingUp.Api/RankingUp.Api.csproj`.
 - Configure `DatabaseContext:ConnectionString` through User Secrets or environment variables, never tracked `appsettings*.json` files. PostgreSQL is the only supported database (`DbFactory` creates Npgsql connections); `Scripts/recreate_database.sql` and `Scripts/seed_local_database.sql` are PostgreSQL scripts.
 - `Scripts/recreate_database.sql` is PostgreSQL-specific and destructive; do not run it as a routine setup or verification step.
 - Local launch profiles use `http://localhost:5216` and `https://localhost:7056`; Swagger is enabled outside Production and SignalR is mapped at `/api/rankinghub`.
@@ -32,7 +32,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 
 - The aggregate slices are Club, Player, Sport, and Tournament; each is split into Domain, Application, and Data projects, with shared infrastructure in `RankingUp.Core`.
 - The practical flow is API controller -> application service -> domain repository interface -> Data repository/raw Dapper SQL. Keep SQL and Dapper multi-mapping in Data projects.
-- Register services and repositories in `Source/RankingUp.WebApp.API/Setup/DependencyInjection.cs`; register mappings through `Setup/AutoMapperConfig.cs`.
+- Register services and repositories in `Source/RankingUp.Api/Setup/DependencyInjection.cs`; register mappings through `Setup/AutoMapperConfig.cs`.
 - Tournament domain events use an in-memory singleton queue polled by a hosted service, then MediatR handlers update persistence and publish SignalR messages. This queue is not durable across process restarts.
 
 ## Persistence conventions
@@ -52,4 +52,4 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Nullable settings and namespace style are inconsistent across projects. Match the touched project and keep normalization out of unrelated changes.
 - Never read `DateTime.Now`/`DateTime.UtcNow`: inject `TimeProvider` (registered as `TimeProvider.System`) and pass the UTC instant into domain methods and events. `BaseRepository` stamps `CreateDate`, `UpdateDate` and `DeleteDate` on insert, update and delete; tests use `FakeTimeProvider`.
 - AutoMapper 12.x and MediatR 12.x are deliberately pinned; do not upgrade them incidentally.
-- Build the API image from the repository root with `docker build -f Source/RankingUp.WebApp.API/Dockerfile -t rankingup-back .`. The image listens on port 8080 and runs as the non-root `app` user (UID 1654). The Dockerfile copies every `.csproj` before restoring so source-only changes reuse the restore layer: a new or moved project must be added to that list. CI publishes `linux/amd64` only.
+- Build the API image from the repository root with `docker build -f Source/RankingUp.Api/Dockerfile -t rankingup-back .`. The image listens on port 8080 and runs as the non-root `app` user (UID 1654). The Dockerfile copies every `.csproj` before restoring so source-only changes reuse the restore layer: a new or moved project must be added to that list. CI publishes `linux/amd64` only.

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using RankingUp.Core.Domain;
 
-namespace RankingUp.WebApp.API.Setup;
+namespace RankingUp.Api.Setup;
 
 /// <summary>
 /// Turns exceptions that escape a request into the API's error envelope. A <see cref="BusinessRuleException"/>

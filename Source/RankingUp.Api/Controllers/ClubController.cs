@@ -2,7 +2,7 @@
 using RankingUp.Club.Application.Services;
 using RankingUp.Club.Application.ViewModels;
 
-namespace RankingUp.WebApp.API.Controllers
+namespace RankingUp.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

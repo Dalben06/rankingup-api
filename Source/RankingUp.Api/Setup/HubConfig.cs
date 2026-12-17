@@ -1,6 +1,6 @@
 ﻿using RankingUp.Tournament.Application.Hubs;
 
-namespace RankingUp.WebApp.API.Setup
+namespace RankingUp.Api.Setup
 {
     public static class HubConfig
     {
