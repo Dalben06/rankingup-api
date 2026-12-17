@@ -371,6 +371,32 @@ the project stays on .NET 10 LTS, and moving to a new .NET major is its own deci
 - Major versions can change licenses (as AutoMapper and MediatR did) or break the code, so they are
   never merged automatically.
 
+**Major updates reviewed** (evidence: each pull request's branch merged with `main` in a separate worktree;
+`dotnet list package --include-transitive` compared with `main`; Release build, tests, `docker compose`
+smoke check and `/swagger/v1/swagger.json` compared with `main`):
+
+- **Swashbuckle.AspNetCore 10.3.1 → 11.0.1 (#31) — take it now** (owner decision pending, 2026-12-17).
+  - Changes only Swashbuckle and `Microsoft.OpenApi` (2.7.5 → 3.11.0). v11 targets .NET 10 and 11 and keeps
+    generating OpenAPI 3.0 by default; 3.1/3.2 are opt-in.
+  - Our code: build 0 warnings, 20/20 tests, smoke OK, and the generated `swagger.json` is identical to
+    `main`. None of v11's breaking changes (media types, XML, schema `Example`, ReDoc 3) touches our code.
+  - Why now: risk low and nothing to migrate today. Step 3.4 adds the JWT scheme to Swagger; writing it
+    against `Microsoft.OpenApi` 3 avoids migrating that code later. Swagger is off in Production (1.3).
+- **Npgsql 10.0.4 → 11.0.0 (#34) — wait for the move to .NET 11** (owner decision pending, 2026-12-17).
+  - Npgsql 11 targets `net10.0`, and none of its breaking changes applies to us (no multiplexing, no
+    large-object API, no `Npgsql.DependencyInjection`, no `Application Name` in the connection string).
+    Build, tests and smoke pass.
+  - But it raises `Microsoft.Extensions.DependencyInjection.Abstractions` and
+    `Microsoft.Extensions.Logging.Abstractions` from 10.x to 11.0.0 and adds
+    `System.Diagnostics.DiagnosticSource` 11.0.0 to a .NET 10 app. This decision keeps `Microsoft.Extensions.*`
+    on .NET 10 until moving to a new .NET major is decided, so taking Npgsql 11 alone would bypass that rule
+    through a transitive dependency.
+  - Gains for us are small (bug fixes, among them resetting the connection when it closes inside a
+    `TransactionScope`, which step 3.2 removes anyway). Npgsql's majors follow the .NET majors, so Npgsql
+    11 goes with the .NET 11 decision. Until then Npgsql stays on 10.x; Dependabot still proposes any 10.x
+    minor or patch release. Revisit if NuGet Audit flags Npgsql 10 or when step 3.1 adds
+    `dbup-postgresql` and it needs a newer Npgsql.
+
 ---
 
 ## Decisions added while planning the build
