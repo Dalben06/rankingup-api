@@ -1,8 +1,11 @@
-﻿namespace RankingUp.Domain.Common.Extensions
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace RankingUp.Domain.Common.Extensions
 {
     public static class StringExtensions
     {
-        public static string OnlyNumbers(this string value)
+        [return: NotNullIfNotNull(nameof(value))]
+        public static string? OnlyNumbers(this string? value)
         {
             if (string.IsNullOrEmpty(value) || value?.Length <= 0)
                 return value;

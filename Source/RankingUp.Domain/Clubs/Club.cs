@@ -3,42 +3,42 @@ using RankingUp.Domain.Common;
 using RankingUp.Domain.Common.Extensions;
 using RankingUp.Domain.Sports;
 
-namespace RankingUp.Club.Domain.Entities
+namespace RankingUp.Domain.Clubs
 {
     [Table("Clubs")]
-    public sealed class Clubs : AuditEntity
+    public sealed class Club : AuditEntity
     {
-        public string Name { get; private set; }
-        public string Description { get; private set; }
-        public string Address { get; private set; }
-        public string AddressNumber { get; private set; }
-        public string AddressComplement { get; private set; }
-        public string AddressDistrict { get; private set; }
-        public string City { get; private set; }
-        public string State { get; private set; }
-        public string Country { get; private set; }
-        public string PostalCode { get; private set; }
-        public string Phone { get; private set; }
+        public string Name { get; private set; } = string.Empty;
+        public string? Description { get; private set; }
+        public string Address { get; private set; } = string.Empty;
+        public string AddressNumber { get; private set; } = string.Empty;
+        public string? AddressComplement { get; private set; }
+        public string? AddressDistrict { get; private set; }
+        public string? City { get; private set; }
+        public string State { get; private set; } = string.Empty;
+        public string Country { get; private set; } = string.Empty;
+        public string PostalCode { get; private set; } = string.Empty;
+        public string? Phone { get; private set; }
         public TimeOnly BusinessHourStart { get; private set; }
         public TimeOnly BusinessHourEnd { get; private set; }
-        public string FacebookUrl { get; private set; }
-        public string InstagramUrl { get; private set; }
-        public string TwitterUrl { get; private set; }
-        public string ImageUrl { get; private set; }
-        public string Email { get; private set; }
+        public string? FacebookUrl { get; private set; }
+        public string? InstagramUrl { get; private set; }
+        public string? TwitterUrl { get; private set; }
+        public string? ImageUrl { get; private set; }
+        public string? Email { get; private set; }
         public bool IsActive { get; private set; }
         [Computed]
         public string CompleteAddress { get { return $"{Address},{AddressNumber} - {AddressComplement}, {AddressDistrict} {State} - {City}, {PostalCode}. {Country}"; } }
 
-        public Clubs() : base(0)
+        public Club() : base(0)
         {
 
         }
-        public Clubs(string name, string description, string address, string city, string state,
-            string country, string phone, string postalCode,
+        public Club(string name, string? description, string address, string? city, string state,
+            string country, string? phone, string postalCode,
             TimeOnly businessHourStart, TimeOnly businessHourEnd,
-            string facebookUrl, string instagramUrl, string twitterUrl, string imageUrl
-            , bool isActive, string email, string addressNumber, string addressComplement, string addressDistrict, int UserId) : base(UserId)
+            string? facebookUrl, string? instagramUrl, string? twitterUrl, string? imageUrl
+            , bool isActive, string? email, string addressNumber, string? addressComplement, string? addressDistrict, int UserId) : base(UserId)
         {
 
             Name = name;
@@ -66,7 +66,7 @@ namespace RankingUp.Club.Domain.Entities
 
 
         [Computed]
-        public ICollection<Sport> Sports { get; set; }
+        public ICollection<Sport> Sports { get; set; } = new List<Sport>();
 
         public override void Disable(long IdUsuario)
         {

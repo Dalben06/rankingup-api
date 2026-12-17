@@ -1,4 +1,4 @@
-using RankingUp.Club.Application.ViewModels;
+using RankingUp.Application.Clubs.ViewModels;
 using System.ComponentModel.DataAnnotations;
 
 namespace RankingUp.Integration.Tests.Application.ViewModels;

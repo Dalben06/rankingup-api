@@ -1,5 +1,5 @@
 ﻿using Dapper.Contrib.Extensions;
-using RankingUp.Club.Domain.Entities;
+using RankingUp.Domain.Clubs;
 using RankingUp.Domain.Common;
 
 namespace RankingUp.Player.Domain.Entities
@@ -15,7 +15,7 @@ namespace RankingUp.Player.Domain.Entities
         {
 
         }
-        public PlayerClubs(bool IsActive, int UserId, Clubs club, Players player) : base(UserId)
+        public PlayerClubs(bool IsActive, int UserId, Club club, Players player) : base(UserId)
         {
             this.IsActive = IsActive;
             SetPlayer(player);
@@ -24,12 +24,12 @@ namespace RankingUp.Player.Domain.Entities
         }
 
         [Computed]
-        public Clubs Club { get; private set; }
+        public Club Club { get; private set; }
 
         [Computed]
         public Players Player { get; private set; }
 
-        private void SetClub(Clubs Club)
+        private void SetClub(Club Club)
         {
             this.Club = Club;
             this.ClubId = Club?.Id ?? 0;

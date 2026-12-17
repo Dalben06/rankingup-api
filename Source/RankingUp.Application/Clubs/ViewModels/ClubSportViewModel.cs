@@ -1,7 +1,7 @@
 ﻿using RankingUp.Application.Common.ViewModels;
 using System.ComponentModel.DataAnnotations;
 
-namespace RankingUp.Club.Application.ViewModels
+namespace RankingUp.Application.Clubs.ViewModels
 {
     public class ClubSportViewModel : BaseViewModel
     {

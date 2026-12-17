@@ -1,5 +1,5 @@
 ﻿using Dapper.Contrib.Extensions;
-using RankingUp.Club.Domain.Entities;
+using RankingUp.Domain.Clubs;
 using RankingUp.Domain.Common.DataAnnotations;
 using RankingUp.Domain.Common;
 
@@ -101,7 +101,7 @@ namespace RankingUp.Tournament.Domain.Entities
 
 
         [Computed]
-        public Club.Domain.Entities.Clubs Club { get; set; }
+        public Club Club { get; set; }
 
         [Computed]
         public string CompleteAddress { get { return $"{Address}, {State} - {City}, {PostalCode}. {Country}"; } }
@@ -116,7 +116,7 @@ namespace RankingUp.Tournament.Domain.Entities
         public IEnumerable<TournamentTeam> Teams { get; set; }
 
 
-        public void SetClub(Clubs clubs)
+        public void SetClub(Club clubs)
         {
             if (clubs == null) return;
 

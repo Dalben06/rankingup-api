@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
-using RankingUp.Club.Domain.Entities;
-using RankingUp.Club.Domain.IRepositories;
+using RankingUp.Domain.Clubs;
 using RankingUp.Domain.Common;
 using RankingUp.Application.Common.Responses;
 using RankingUp.Player.Application.ViewModel;
@@ -57,7 +56,7 @@ namespace RankingUp.Player.Application.Services
             var noticable = new Notifiable();
             var player = _mapper.Map<Players>(playerModel);
             noticable.AddNotifications(player.Notifications);
-            Clubs club = null;
+            Club club = null;
             Sport sport = null;
 
             if (playerModel.ClubUUId != Guid.Empty)

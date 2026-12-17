@@ -1,5 +1,5 @@
 ﻿using Dapper.Contrib.Extensions;
-using RankingUp.Club.Domain.Entities;
+using RankingUp.Domain.Clubs;
 using RankingUp.Domain.Common;
 using RankingUp.Domain.Common.Extensions;
 using RankingUp.Domain.Sports;
@@ -15,7 +15,7 @@ namespace RankingUp.Player.Domain.Entities
         public string Phone { get; private set; }
 
         [Computed]
-        public ICollection<Clubs> Clubs { get; set; }
+        public ICollection<Club> Clubs { get; set; }
 
         [Computed]
         public ICollection<Sport> Sports { get; set; }

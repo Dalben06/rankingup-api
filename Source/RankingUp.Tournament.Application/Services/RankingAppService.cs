@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using RankingUp.Background.Service.Service;
-using RankingUp.Club.Domain.IRepositories;
+using RankingUp.Domain.Clubs;
 using RankingUp.Application.Common.Messaging;
 using RankingUp.Domain.Common;
 using RankingUp.Application.Common.Responses;

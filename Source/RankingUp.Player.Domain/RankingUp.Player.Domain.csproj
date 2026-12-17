@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\RankingUp.Club.Domain\RankingUp.Club.Domain.csproj" />
     <ProjectReference Include="..\RankingUp.Domain\RankingUp.Domain.csproj" />
   </ItemGroup>
 

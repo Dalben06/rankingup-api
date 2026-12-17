@@ -1,4 +1,4 @@
-﻿using RankingUp.Club.Domain.Entities;
+﻿using RankingUp.Domain.Clubs;
 using RankingUp.Infrastructure.Persistence;
 using RankingUp.Domain.Common;
 using RankingUp.Tournament.Domain.Entities;
@@ -78,13 +78,13 @@ namespace RankingUp.Tournament.Data.Repositories
             if (isRanking.HasValue)
                 sql += " AND Tournaments.IsRanking = @isRanking";
 
-            return _baseRepository.GetAsync<Tournaments, Clubs>(sql, SQLMap(), new { isRanking });
+            return _baseRepository.GetAsync<Tournaments, Club>(sql, SQLMap(), new { isRanking });
         }
         public Task<IEnumerable<Tournaments>> GetAllByClub(Guid id)
         {
             var sql = GetDefaultSql() + " AND Clubs.UUId = @id";
 
-            return _baseRepository.GetAsync<Tournaments, Clubs>(sql, SQLMap(), new { id });
+            return _baseRepository.GetAsync<Tournaments, Club>(sql, SQLMap(), new { id });
         }
 
         private static DateTime? AsUtc(DateTime? value)
@@ -144,16 +144,16 @@ namespace RankingUp.Tournament.Data.Repositories
             else
                 sql += " ORDER BY Tournaments.Id DESC ";
 
-            return _baseRepository.GetPagination<Tournaments, Clubs>(filter, sql, SQLMap(), param: filter);
+            return _baseRepository.GetPagination<Tournaments, Club>(filter, sql, SQLMap(), param: filter);
         }
 
-        public Task<Tournaments?> GetById(Guid Id) => _baseRepository.GetByIdAsync<Tournaments, Clubs>(GetDefaultSql(), Id, SQLMap());
-        public Task<Tournaments?> GetById(int Id) => _baseRepository.GetByIdAsync<Tournaments, Clubs>(GetDefaultSql(), Id, SQLMap());
+        public Task<Tournaments?> GetById(Guid Id) => _baseRepository.GetByIdAsync<Tournaments, Club>(GetDefaultSql(), Id, SQLMap());
+        public Task<Tournaments?> GetById(int Id) => _baseRepository.GetByIdAsync<Tournaments, Club>(GetDefaultSql(), Id, SQLMap());
         public Task<Tournaments> InsertAsync(Tournaments entity) => _baseRepository.InsertAsync<Tournaments>(entity);
         public Task<bool> UpdateAsync(Tournaments entity) => _baseRepository.UpdateAsync<Tournaments>(entity);
         public Task<bool> DeleteAsync(Tournaments entity) => _baseRepository.DeleteAsync<Tournaments>(entity);
 
-        private Func<Tournaments, Clubs, Tournaments> SQLMap()
+        private Func<Tournaments, Club, Tournaments> SQLMap()
         {
             var dic = new Dictionary<long, Tournaments>();
             return (@event, club) =>
