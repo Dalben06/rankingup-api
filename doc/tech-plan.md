@@ -361,7 +361,9 @@ is protected.
 
 **Decision:** enable Dependabot for NuGet packages, GitHub Actions and the Docker base images, checking
 weekly. Minor and patch updates are grouped in one pull request; major updates need the owner's
-approval.
+approval. Major updates of .NET itself (the `dotnet/*` images and `Microsoft.Extensions.*`) are ignored:
+the project stays on .NET 10 LTS, and moving to a new .NET major is its own decision (owner,
+2026-12-17).
 
 **Why:**
 - Keeping the project updated is part of fixing it before the features.
