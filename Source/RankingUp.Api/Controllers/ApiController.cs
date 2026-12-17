@@ -37,6 +37,19 @@ namespace RankingUp.Api.Controllers
             }
         }
 
+        /// <summary>201 with the created resource at <paramref name="location"/>, or 400 with the errors.</summary>
+        protected IActionResult CreatedResponse<T>(string location, RequestResponse<T> result) where T : class
+        {
+            if (result.Notificacoes.HasNotifications)
+                return HttpResponse(result);
+
+            return Created(location, new
+            {
+                success = true,
+                data = result.Model
+            });
+        }
+
         protected IActionResult HttpResponse(Notifiable notifications)
         {
 
