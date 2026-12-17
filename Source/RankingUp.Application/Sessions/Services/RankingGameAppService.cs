@@ -5,10 +5,10 @@ using RankingUp.Application.Matches.ViewModels;
 using RankingUp.Application.Sessions.Mappings;
 using RankingUp.Application.Sessions.ViewModels;
 using RankingUp.Domain.Common;
+using RankingUp.Domain.Common.Repositories;
 using RankingUp.Domain.Matches;
 using RankingUp.Domain.Sessions;
 using RankingUp.Domain.Sessions.Events;
-using System.Transactions;
 
 namespace RankingUp.Application.Sessions.Services
 {
@@ -22,6 +22,7 @@ namespace RankingUp.Application.Sessions.Services
         private readonly IMediatorHandler _mediatorHandler;
         private readonly IEventQueue _eventQueue;
         private readonly TimeProvider _timeProvider;
+        private readonly IUnitOfWork _unitOfWork;
 
         public RankingGameAppService(IRankingSessionRepository sessionRepository,
                                      ISessionParticipantRepository participantRepository,
@@ -29,7 +30,8 @@ namespace RankingUp.Application.Sessions.Services
                                      ISessionQueueEntryRepository queueRepository,
                                      IMediatorHandler mediatorHandler,
                                      IEventQueue eventQueue,
-                                     TimeProvider timeProvider)
+                                     TimeProvider timeProvider,
+                                     IUnitOfWork unitOfWork)
         {
             _sessionRepository = sessionRepository;
             _participantRepository = participantRepository;
@@ -38,6 +40,7 @@ namespace RankingUp.Application.Sessions.Services
             _mediatorHandler = mediatorHandler;
             _eventQueue = eventQueue;
             _timeProvider = timeProvider;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<RequestResponse<IEnumerable<RankingGameDetailViewModel>>> GetGames(Guid RankingId, bool? IsFinished)
@@ -55,11 +58,9 @@ namespace RankingUp.Application.Sessions.Services
 
         public async Task<RequestResponse<IEnumerable<RankingTeamViewModel>>> GetRankingPlayers(Guid RankingId)
         {
-            var games = _matchRepository.GetAllGamesByTournamentId(RankingId);
-            var teams = _participantRepository.GetAllByTournament(RankingId);
-
-            await Task.WhenAll(games, teams);
-            var domainService = new SessionStandingsService((await games).ToList(), (await teams).ToList());
+            var games = await _matchRepository.GetAllGamesByTournamentId(RankingId);
+            var teams = await _participantRepository.GetAllByTournament(RankingId);
+            var domainService = new SessionStandingsService(games.ToList(), teams.ToList());
 
 
             return new RequestResponse<IEnumerable<RankingTeamViewModel>>(
@@ -70,15 +71,9 @@ namespace RankingUp.Application.Sessions.Services
         public async Task<RequestResponse<RankingGameDetailViewModel>> CreateGame(RankingCreateGameViewModel model)
         {
             var noticable = new Notifiable();
-            var teamOneTask = _participantRepository.GetById(model.TeamOneUUId);
-            var teamTwoTask = _participantRepository.GetById(model.TeamTwoUUId);
-            var rankingTask = _sessionRepository.GetById(model.TournamentUUId);
-
-            await Task.WhenAll(teamOneTask, teamTwoTask, rankingTask);
-
-            var teamOne = await teamOneTask;
-            var teamTwo = await teamTwoTask;
-            var ranking = await rankingTask;
+            var teamOne = await _participantRepository.GetById(model.TeamOneUUId);
+            var teamTwo = await _participantRepository.GetById(model.TeamTwoUUId);
+            var ranking = await _sessionRepository.GetById(model.TournamentUUId);
 
             var game = new Match(
                 teamOne,
@@ -112,16 +107,14 @@ namespace RankingUp.Application.Sessions.Services
                     .Where(player => player.TeamId == teamOne!.Id || player.TeamId == teamTwo!.Id)
                     .ToList();
 
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
+                await _unitOfWork.BeginTransactionAsync();
+                foreach (var playerQueue in playersToDeleteInQueue)
                 {
-                    foreach (var playerQueue in playersToDeleteInQueue)
-                    {
-                        playerQueue.Disable(model.UserId);
-                        await _queueRepository.DeleteAsync(playerQueue);
-                    }
-                    game = await _matchRepository.InsertAsync(game);
-                    scope.Complete();
+                    playerQueue.Disable(model.UserId);
+                    await _queueRepository.DeleteAsync(playerQueue);
                 }
+                game = await _matchRepository.InsertAsync(game);
+                await _unitOfWork.CommitAsync();
                 _eventQueue.Enqueue(new RankingGameCreatedEvent(game.UUId, game.Tournament!.UUId, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }
@@ -131,23 +124,16 @@ namespace RankingUp.Application.Sessions.Services
         public async Task<RequestResponse<RankingGameDetailViewModel>> CreateGameUsingQueue(Guid TournamentId, int UserId)
         {
             var noticable = new Notifiable();
-            var playersInQueueTask = _queueRepository.GetByTournamentIdOrderByCreateDate(TournamentId);
-            var gamesTask = _matchRepository.GetAllGamesByTournamentId(TournamentId);
-            var gamesPlayingTask = _matchRepository.GetGameNotFinishTournamentId(TournamentId);
-            var rankingTask = _sessionRepository.GetById(TournamentId);
-
-            await Task.WhenAll(playersInQueueTask, gamesTask, gamesPlayingTask, rankingTask);
-
-            var playersInQueue = (await playersInQueueTask).ToList();
+            var playersInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(TournamentId)).ToList();
             if (playersInQueue.Count <= 1)
             {
                 noticable.AddNotification("Não há jogadores suficientes na Fila");
                 return new RequestResponse<RankingGameDetailViewModel>(noticable);
             }
 
-            var games = await gamesTask;
-            var gamesPlaying = await gamesPlayingTask;
-            var ranking = await rankingTask;
+            var games = await _matchRepository.GetAllGamesByTournamentId(TournamentId);
+            var gamesPlaying = await _matchRepository.GetGameNotFinishTournamentId(TournamentId);
+            var ranking = await _sessionRepository.GetById(TournamentId);
             var team1 = playersInQueue.First().Team!;
 
             SessionParticipant? team2 = null;
@@ -193,16 +179,14 @@ namespace RankingUp.Application.Sessions.Services
                 var playerToDeleteInQueue = playersInQueue
                     .Where(player => player.TeamId == team1.Id || player.TeamId == team2!.Id)
                     .ToList();
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
+                await _unitOfWork.BeginTransactionAsync();
+                foreach (var playerQueue in playerToDeleteInQueue)
                 {
-                    foreach (var playerQueue in playerToDeleteInQueue)
-                    {
-                        playerQueue.Disable(UserId);
-                        await _queueRepository.DeleteAsync(playerQueue);
-                    }
-                    game = await _matchRepository.InsertAsync(game);
-                    scope.Complete();
+                    playerQueue.Disable(UserId);
+                    await _queueRepository.DeleteAsync(playerQueue);
                 }
+                game = await _matchRepository.InsertAsync(game);
+                await _unitOfWork.CommitAsync();
                 _eventQueue.Enqueue(new RankingGameCreatedEvent(game.UUId, game.Tournament!.UUId, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }
@@ -234,11 +218,9 @@ namespace RankingUp.Application.Sessions.Services
             {
                 game.Id = orig.Id;
                 game.UUId = orig.UUId;
-                using (var scope = new TransactionScope(TransactionScopeOption.Required, TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    await _matchRepository.UpdateAsync(game);
-                    scope.Complete();
-                }
+                await _unitOfWork.BeginTransactionAsync();
+                await _matchRepository.UpdateAsync(game);
+                await _unitOfWork.CommitAsync();
 
                 _eventQueue.Enqueue(new RankingGameUpdatedEvent(game.UUId, game.Tournament!.UUId,
                         game.IsFinished, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.UpdatePersonId, !orig.IsFinished && game.IsFinished, _timeProvider.GetUtcNow().UtcDateTime));
