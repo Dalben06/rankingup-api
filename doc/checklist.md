@@ -125,7 +125,11 @@ Every step below also needs:
 - [ ] Smoke passes.
 
 ### 1.5 Table tennis only (R1)
-- [ ] `GET /api/Sport/GetAll` returns exactly one sport, "Table tennis".
+- [x] `GET /api/Sport/GetAll` returns exactly one sport, "Table tennis".
+  Evidence: after `docker compose down -v && docker compose up --build --wait`, `GET /api/Sport/GetAll` →
+  `{"success":true,"data":[{"name":"Table tennis",…,"uuId":"bec6d441-…"}]}`; `smoke_local.sh` now asserts
+  exactly one sport named "Table tennis" → "sports=1 (Table tennis)", "smoke OK"; `Magic` gone from the seed
+  and `ECategory`; build 0 warnings, 18/18 tests, format exit 0 (2026-12-17, #39).
 
 ### 1.6 PostgreSQL only
 - [ ] `MySqlConnector` and `Microsoft.Data.SqlClient` are gone from `Directory.Packages.props`.
@@ -340,7 +344,9 @@ Every step below also needs:
 One item per acceptance criterion. **Step** is where the plan verifies it.
 
 ### 1. Sports
-- [ ] **R1** Table tennis is the only sport offered anywhere. — Step 1.5
+- [x] **R1** Table tennis is the only sport offered anywhere. — Step 1.5
+  Evidence: the API's only sport source is the `Sports` table (`GET /api/Sport/GetAll`, `GetSportById`); it
+  holds only "Table tennis" and the smoke check enforces it (2026-12-17, #39).
 
 ### 2. Accounts, clubs and players
 - [ ] **R2** Sign up creates an account and a single player profile together. — Step 3.4

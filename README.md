@@ -161,7 +161,7 @@ Endpoints:
 - SignalR Hub: `http://localhost:8080/api/rankinghub`
 - PostgreSQL: `localhost:5432` (credentials from `.env`)
 
-Demo data includes two sports, one club, and two players. Run the end-to-end smoke check:
+Demo data includes one sport (table tennis), one club, and two players. Run the end-to-end smoke check:
 
 ```bash
 ./Scripts/smoke_local.sh

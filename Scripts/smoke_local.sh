@@ -20,12 +20,13 @@ api "$BASE_URL/health/ready" >/dev/null
 
 echo "==> seeded reference data"
 SPORTS=$(api "$BASE_URL/api/Sport/GetAll" | field "['data'].__len__()")
+SPORT_NAME=$(api "$BASE_URL/api/Sport/GetAll" | field "['data'][0]['name']")
 CLUBS=$(api "$BASE_URL/api/Club/GetAll" | field "['data'].__len__()")
 PLAYERS=$(api "$BASE_URL/api/Player/GetAll" | field "['data'].__len__()")
-[ "$SPORTS" -ge 2 ]
+[ "$SPORTS" -eq 1 ] && [ "$SPORT_NAME" = "Table tennis" ]
 [ "$CLUBS" -ge 1 ]
 [ "$PLAYERS" -ge 2 ]
-echo "sports=$SPORTS clubs=$CLUBS players=$PLAYERS"
+echo "sports=$SPORTS ($SPORT_NAME) clubs=$CLUBS players=$PLAYERS"
 
 echo "==> create, start, and populate ranking"
 RANKING_UUID=$(api --request POST "$BASE_URL/api/Ranking/CreateRanking" \
