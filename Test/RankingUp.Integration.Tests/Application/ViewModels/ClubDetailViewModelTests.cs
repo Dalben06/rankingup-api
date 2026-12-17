@@ -1,7 +1,7 @@
 using RankingUp.Club.Application.ViewModels;
 using System.ComponentModel.DataAnnotations;
 
-namespace RankingUp.Club.Application.Tests.ViewModels;
+namespace RankingUp.Integration.Tests.Application.ViewModels;
 
 [TestClass]
 public class ClubDetailViewModelTests

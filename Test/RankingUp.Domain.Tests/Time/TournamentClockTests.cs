@@ -1,7 +1,7 @@
 using RankingUp.Tournament.Domain.Entities;
 using RankingUp.Tournament.Domain.Events;
 
-namespace RankingUp.Club.Application.Tests.Time;
+namespace RankingUp.Domain.Tests.Time;
 
 [TestClass]
 public class TournamentClockTests

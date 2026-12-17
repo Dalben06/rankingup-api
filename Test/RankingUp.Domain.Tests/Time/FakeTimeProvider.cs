@@ -1,4 +1,4 @@
-namespace RankingUp.Club.Application.Tests.Time;
+namespace RankingUp.Domain.Tests.Time;
 
 /// <summary>A clock that stays where the test puts it.</summary>
 public sealed class FakeTimeProvider(DateTimeOffset utcNow) : TimeProvider
