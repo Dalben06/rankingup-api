@@ -307,8 +307,21 @@ Every step below also needs:
   Audit passes (2026-12-17, #47).
 
 ### 2.6 Docs after the consolidation
-- [ ] Every path and command in `CLAUDE.md`, `AGENTS.md`, `README.md` and `current-state.md` exists and
+- [x] Every path and command in `CLAUDE.md`, `AGENTS.md`, `README.md` and `current-state.md` exists and
   runs.
+  Evidence: a script checked the 182 backtick references and every relative link of the four files: every path exists
+  (short forms such as `Infrastructure/Messaging` and `Application/<Context>/Mappings` resolved under `Source/`) and every
+  type, setting and attribute name is in the code; `[Authorize]` is cited as absent. Commands run: `dotnet restore`
+  (solution and root), `dotnet build --no-restore` (0 warnings), `dotnet test` (solution, each project, `--filter`),
+  `dotnet format --verify-no-changes` (exit 0), `docker compose down --volumes` and `up --build --detach --wait`
+  (healthy; `/health/ready`, `/health/live`, `/swagger`, hub negotiate → 200), `smoke_local.sh` → "smoke OK",
+  `docker build -f Source/RankingUp.Api/Dockerfile -t rankingup-back .` (exit 0), `id -u` → 1654, and `dotnet run
+  --project` (both forms) against the compose database → listening on `https://localhost:7056` and
+  `http://localhost:5216`, health, Swagger and hub 200. Not run, so as not to touch the local setup: `cp .env.example .env`
+  (`.env.example` has every key `compose.yaml` uses) and `dotnet user-secrets set` (`user-secrets list` works, the API
+  has a `UserSecretsId`). Fixed on the way: README test section and package versions, AGENTS test list and nullable
+  note, `current-state.md` names, code layout and the false "Swagger declares JWT". `Nullable` is now on once in
+  `Directory.Build.props` instead of in each project; Release build 0 warnings, tests 2/5/21 (2026-12-17, #PR).
 
 ---
 
