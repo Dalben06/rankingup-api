@@ -3,11 +3,12 @@ using RankingUp.Domain.Clubs;
 using RankingUp.Domain.Common;
 using RankingUp.Domain.Common.DataAnnotations;
 using RankingUp.Domain.Matches;
+using RankingUp.Domain.Sessions.Events;
 
 namespace RankingUp.Domain.Sessions
 {
     [Table("Tournaments")]
-    public sealed class RankingSession : AuditEntity
+    public sealed class RankingSession : AggregateRoot
     {
         public RankingSession() : base(0)
         {
@@ -159,11 +160,23 @@ namespace RankingUp.Domain.Sessions
         {
             this.StartDate = now;
             this.UpdatePersonId = UserId;
+            AddDomainEvent(new RankingStartedEvent(UUId, UserId, now));
         }
         public void FinishEvent(int UserId, DateTime now)
         {
             this.FinishDate = now;
             this.UpdatePersonId = UserId;
+            AddDomainEvent(new RankingEndedEvent(UUId, UserId, now));
+        }
+
+        public void PlayerJoined(SessionParticipant participant, int UserId, DateTime now)
+        {
+            AddDomainEvent(new PlayerInRankingEvent(participant.UUId, UUId, UserId, PlayerRankingActionEnum.Added, now));
+        }
+
+        public void PlayerLeft(SessionParticipant participant, int UserId, DateTime now)
+        {
+            AddDomainEvent(new PlayerInRankingEvent(participant.UUId, UUId, UserId, PlayerRankingActionEnum.Deleted, now));
         }
 
         public void SetClubInfoInRank()

@@ -10,7 +10,6 @@ using RankingUp.Domain.Common;
 using RankingUp.Domain.Common.Repositories;
 using RankingUp.Domain.Matches;
 using RankingUp.Domain.Sessions;
-using RankingUp.Domain.Sessions.Events;
 
 namespace RankingUp.Application.Sessions.Services
 {
@@ -22,7 +21,7 @@ namespace RankingUp.Application.Sessions.Services
         private readonly ISessionQueueEntryRepository _queueRepository;
         private readonly IClubRepository _clubRepository;
         private readonly IMediatorHandler _mediatorHandler;
-        private readonly IEventQueue _eventQueue;
+        private readonly IRankingGameService _rankingGameService;
         private readonly TimeProvider _timeProvider;
         private readonly IUnitOfWork _unitOfWork;
 
@@ -32,7 +31,7 @@ namespace RankingUp.Application.Sessions.Services
             ISessionQueueEntryRepository queueRepository,
             IClubRepository clubRepository,
             IMediatorHandler mediatorHandler,
-            IEventQueue eventQueue,
+            IRankingGameService rankingGameService,
             TimeProvider timeProvider,
             IUnitOfWork unitOfWork)
         {
@@ -42,7 +41,7 @@ namespace RankingUp.Application.Sessions.Services
             _queueRepository = queueRepository;
             _clubRepository = clubRepository;
             _mediatorHandler = mediatorHandler;
-            _eventQueue = eventQueue;
+            _rankingGameService = rankingGameService;
             _timeProvider = timeProvider;
             _unitOfWork = unitOfWork;
         }
@@ -119,8 +118,6 @@ namespace RankingUp.Application.Sessions.Services
                 await _unitOfWork.BeginTransactionAsync();
                 rank = await _sessionRepository.InsertAsync(rank);
                 await _unitOfWork.CommitAsync();
-                if (rank.IsStart)
-                    _eventQueue.Enqueue(new RankingStartedEvent(rank.UUId, rank.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
 
                 return new RequestResponse<RankingDetailViewModel>((await _sessionRepository.GetById(rank.Id))!.ToDetailViewModel(), noticable);
             }
@@ -147,7 +144,9 @@ namespace RankingUp.Application.Sessions.Services
                 await _unitOfWork.BeginTransactionAsync();
                 await _sessionRepository.UpdateAsync(orig);
                 await _unitOfWork.CommitAsync();
-                _eventQueue.Enqueue(new RankingStartedEvent(orig.UUId, UseId, _timeProvider.GetUtcNow().UtcDateTime));
+                await _mediatorHandler.PublishDomainEvents(orig);
+                if (orig.AutoQueue)
+                    await CreateGamesFromQueue(orig, UseId);
             }
             return new NoContentResponse(noticable);
         }
@@ -171,7 +170,7 @@ namespace RankingUp.Application.Sessions.Services
                     await _queueRepository.DeleteAsync(playerQueue);
                 }
                 await _unitOfWork.CommitAsync();
-                _eventQueue.Enqueue(new RankingEndedEvent(orig.UUId, UseId, _timeProvider.GetUtcNow().UtcDateTime));
+                await _mediatorHandler.PublishDomainEvents(orig);
             }
             return new NoContentResponse(noticable);
         }
@@ -225,7 +224,12 @@ namespace RankingUp.Application.Sessions.Services
             return new NoContentResponse(noticable);
         }
 
-
-
+        /// <summary>Calls one match for every two players already waiting in the queue of an automatic-queue session.</summary>
+        private async Task CreateGamesFromQueue(RankingSession session, int UserId)
+        {
+            var playersInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(session.UUId)).Count();
+            for (int i = 0; i < playersInQueue; i += 2)
+                await _rankingGameService.CreateGameUsingQueue(session.UUId, UserId);
+        }
     }
 }

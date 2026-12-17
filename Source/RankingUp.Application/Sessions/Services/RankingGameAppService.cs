@@ -8,7 +8,6 @@ using RankingUp.Domain.Common;
 using RankingUp.Domain.Common.Repositories;
 using RankingUp.Domain.Matches;
 using RankingUp.Domain.Sessions;
-using RankingUp.Domain.Sessions.Events;
 
 namespace RankingUp.Application.Sessions.Services
 {
@@ -20,7 +19,6 @@ namespace RankingUp.Application.Sessions.Services
         private readonly IMatchRepository _matchRepository;
         private readonly ISessionQueueEntryRepository _queueRepository;
         private readonly IMediatorHandler _mediatorHandler;
-        private readonly IEventQueue _eventQueue;
         private readonly TimeProvider _timeProvider;
         private readonly IUnitOfWork _unitOfWork;
 
@@ -29,7 +27,6 @@ namespace RankingUp.Application.Sessions.Services
                                      IMatchRepository matchRepository,
                                      ISessionQueueEntryRepository queueRepository,
                                      IMediatorHandler mediatorHandler,
-                                     IEventQueue eventQueue,
                                      TimeProvider timeProvider,
                                      IUnitOfWork unitOfWork)
         {
@@ -38,7 +35,6 @@ namespace RankingUp.Application.Sessions.Services
             _matchRepository = matchRepository;
             _queueRepository = queueRepository;
             _mediatorHandler = mediatorHandler;
-            _eventQueue = eventQueue;
             _timeProvider = timeProvider;
             _unitOfWork = unitOfWork;
         }
@@ -114,8 +110,9 @@ namespace RankingUp.Application.Sessions.Services
                     await _queueRepository.DeleteAsync(playerQueue);
                 }
                 game = await _matchRepository.InsertAsync(game);
+                game.RecordCreated(_timeProvider.GetUtcNow().UtcDateTime);
                 await _unitOfWork.CommitAsync();
-                _eventQueue.Enqueue(new RankingGameCreatedEvent(game.UUId, game.Tournament!.UUId, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
+                await _mediatorHandler.PublishDomainEvents(game);
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }
             return new RequestResponse<RankingGameDetailViewModel>(noticable);
@@ -186,8 +183,9 @@ namespace RankingUp.Application.Sessions.Services
                     await _queueRepository.DeleteAsync(playerQueue);
                 }
                 game = await _matchRepository.InsertAsync(game);
+                game.RecordCreated(_timeProvider.GetUtcNow().UtcDateTime);
                 await _unitOfWork.CommitAsync();
-                _eventQueue.Enqueue(new RankingGameCreatedEvent(game.UUId, game.Tournament!.UUId, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
+                await _mediatorHandler.PublishDomainEvents(game);
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }
             return new RequestResponse<RankingGameDetailViewModel>(noticable);
@@ -218,12 +216,22 @@ namespace RankingUp.Application.Sessions.Services
             {
                 game.Id = orig.Id;
                 game.UUId = orig.UUId;
+                var session = game.Tournament!;
+                var playersBackToQueue = !orig.IsFinished && game.IsFinished && session.IsStart && !session.IsFinish;
+
                 await _unitOfWork.BeginTransactionAsync();
                 await _matchRepository.UpdateAsync(game);
+                if (playersBackToQueue)
+                {
+                    await _queueRepository.InsertAsync(new SessionQueueEntry(session, game.TeamOne, model.UserId));
+                    await _queueRepository.InsertAsync(new SessionQueueEntry(session, game.TeamTwo, model.UserId));
+                }
+                game.RecordUpdated(orig.IsFinished, _timeProvider.GetUtcNow().UtcDateTime);
                 await _unitOfWork.CommitAsync();
+                await _mediatorHandler.PublishDomainEvents(game);
 
-                _eventQueue.Enqueue(new RankingGameUpdatedEvent(game.UUId, game.Tournament!.UUId,
-                        game.IsFinished, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.UpdatePersonId, !orig.IsFinished && game.IsFinished, _timeProvider.GetUtcNow().UtcDateTime));
+                if (playersBackToQueue && session.AutoQueue)
+                    await CreateGameUsingQueue(session.UUId, model.UserId);
 
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }
