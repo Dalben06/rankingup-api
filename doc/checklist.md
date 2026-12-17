@@ -67,10 +67,14 @@ Every step below also needs:
   Evidence: `dotnet format RankingUp.sln --verify-no-changes` → exit 0 (2026-12-17, #16).
 
 ### 0.4 CI workflow (GitHub Actions)
-- [ ] The pull request shows a green check (restore, Release build, tests, format, NuGet Audit,
+- [x] The pull request shows a green check (restore, Release build, tests, format, NuGet Audit,
   `linux/amd64` Docker build).
-- [ ] A throwaway branch with a failing test shows red.
-- [ ] The Actions run takes a few minutes, not tens.
+  Evidence: run 49997198780, both jobs green (2026-12-17, #17).
+- [x] A throwaway branch with a failing test shows red.
+  Evidence: draft PR #18 with `Throwaway_CiMustTurnRed` → "Build, test and format" failed (run
+  49997433605); PR closed and branch deleted (2026-12-17, #17).
+- [x] The Actions run takes a few minutes, not tens.
+  Evidence: jobs run in parallel; build/test/format 54 s, Docker 1 min 4 s (2026-12-17, #17).
 
 ### 0.5 Dependabot
 - [ ] GitHub → Insights → Dependency graph → Dependabot lists NuGet, GitHub Actions and Docker.
