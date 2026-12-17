@@ -321,7 +321,7 @@ Every step below also needs:
   (`.env.example` has every key `compose.yaml` uses) and `dotnet user-secrets set` (`user-secrets list` works, the API
   has a `UserSecretsId`). Fixed on the way: README test section and package versions, AGENTS test list and nullable
   note, `current-state.md` names, code layout and the false "Swagger declares JWT". `Nullable` is now on once in
-  `Directory.Build.props` instead of in each project; Release build 0 warnings, tests 2/5/21 (2026-12-17, #PR).
+  `Directory.Build.props` instead of in each project; Release build 0 warnings, tests 2/5/21 (2026-12-17, #48).
 
 ---
 
