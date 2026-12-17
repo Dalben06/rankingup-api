@@ -1,6 +1,6 @@
 ﻿using Dapper.Contrib.Extensions;
 using RankingUp.Club.Domain.Entities;
-using RankingUp.Core.Domain;
+using RankingUp.Domain.Common;
 
 namespace RankingUp.Player.Domain.Entities
 {

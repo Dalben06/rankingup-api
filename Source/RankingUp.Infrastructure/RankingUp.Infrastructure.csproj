@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper.Contrib" />
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RankingUp.Application\RankingUp.Application.csproj" />
+    <ProjectReference Include="..\RankingUp.Domain\RankingUp.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

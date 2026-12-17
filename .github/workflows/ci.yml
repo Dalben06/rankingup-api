@@ -62,7 +62,7 @@ jobs:
       - uses: docker/build-push-action@v7
         with:
           context: .
-          file: Source/RankingUp.WebApp.API/Dockerfile
+          file: Source/RankingUp.Api/Dockerfile
           platforms: linux/amd64
           push: false
           cache-from: type=gha

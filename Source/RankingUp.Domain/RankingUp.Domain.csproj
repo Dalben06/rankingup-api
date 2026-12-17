@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- References no other project (tech plan decision 3, checked by RankingUp.Architecture.Tests). -->
+  <ItemGroup>
+    <PackageReference Include="Dapper.Contrib" />
+    <PackageReference Include="MediatR.Contracts" />
+  </ItemGroup>
+
+</Project>

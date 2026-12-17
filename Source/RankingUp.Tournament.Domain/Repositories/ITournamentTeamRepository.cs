@@ -1,4 +1,4 @@
-﻿using RankingUp.Core.Data;
+﻿using RankingUp.Domain.Common.Repositories;
 using RankingUp.Tournament.Domain.Entities;
 
 namespace RankingUp.Tournament.Domain.Repositories

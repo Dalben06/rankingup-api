@@ -1,5 +1,5 @@
-﻿using RankingUp.Core.Data;
-using RankingUp.Core.Domain;
+﻿using RankingUp.Domain.Common.Repositories;
+using RankingUp.Domain.Common;
 using RankingUp.Tournament.Domain.Entities;
 using RankingUp.Tournament.Domain.Entities.Filters;
 

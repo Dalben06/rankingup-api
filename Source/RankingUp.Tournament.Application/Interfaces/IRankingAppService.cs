@@ -1,5 +1,5 @@
-﻿using RankingUp.Core.Domain;
-using RankingUp.Core.ViewModels;
+﻿using RankingUp.Application.Common.Responses;
+using RankingUp.Application.Common.ViewModels;
 using RankingUp.Tournament.Application.ViewModels;
 using RankingUp.Tournament.Domain.Entities.Filters;
 

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Source\RankingUp.Api\RankingUp.Api.csproj" />
+    <ProjectReference Include="..\..\Source\RankingUp.Application\RankingUp.Application.csproj" />
+    <ProjectReference Include="..\..\Source\RankingUp.Domain\RankingUp.Domain.csproj" />
+    <ProjectReference Include="..\..\Source\RankingUp.Infrastructure\RankingUp.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

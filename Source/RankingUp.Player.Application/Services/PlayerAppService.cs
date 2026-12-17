@@ -1,7 +1,8 @@
 ﻿using AutoMapper;
 using RankingUp.Club.Domain.Entities;
 using RankingUp.Club.Domain.IRepositories;
-using RankingUp.Core.Domain;
+using RankingUp.Domain.Common;
+using RankingUp.Application.Common.Responses;
 using RankingUp.Player.Application.ViewModel;
 using RankingUp.Player.Domain.Entities;
 using RankingUp.Player.Domain.IRepositories;

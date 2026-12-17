@@ -1,7 +1,7 @@
 ﻿using Dapper.Contrib.Extensions;
 using RankingUp.Club.Domain.Entities;
-using RankingUp.Core.DataAnnotations;
-using RankingUp.Core.Domain;
+using RankingUp.Domain.Common.DataAnnotations;
+using RankingUp.Domain.Common;
 
 namespace RankingUp.Tournament.Domain.Entities
 {

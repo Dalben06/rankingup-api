@@ -1,4 +1,4 @@
-﻿using RankingUp.Core.ViewModels;
+﻿using RankingUp.Application.Common.ViewModels;
 using System.ComponentModel.DataAnnotations;
 
 namespace RankingUp.Club.Application.ViewModels

@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
-using RankingUp.Core.Domain;
-using RankingUp.Core.ViewModels;
+using RankingUp.Domain.Common;
+using RankingUp.Application.Common.ViewModels;
 using RankingUp.Tournament.Application.ViewModels;
 using RankingUp.Tournament.Domain.Entities;
 

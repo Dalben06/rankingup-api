@@ -1,9 +1,10 @@
 ﻿using AutoMapper;
 using RankingUp.Background.Service.Service;
 using RankingUp.Club.Domain.IRepositories;
-using RankingUp.Core.Communication.Mediator;
-using RankingUp.Core.Domain;
-using RankingUp.Core.ViewModels;
+using RankingUp.Application.Common.Messaging;
+using RankingUp.Domain.Common;
+using RankingUp.Application.Common.Responses;
+using RankingUp.Application.Common.ViewModels;
 using RankingUp.Tournament.Application.Interfaces;
 using RankingUp.Tournament.Application.ViewModels;
 using RankingUp.Tournament.Domain.DomainServices;

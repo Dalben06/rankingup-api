@@ -36,7 +36,7 @@ dotnet restore RankingUp.sln
 dotnet build RankingUp.sln --no-restore          # unused usings/variables fail the build (.editorconfig)
 dotnet test RankingUp.sln --no-build --no-restore
 dotnet format RankingUp.sln --verify-no-changes   # CI gate; run `dotnet format` to fix
-dotnet run --project Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj
+dotnet run --project Source/RankingUp.Api/RankingUp.Api.csproj
 docker compose up                                # PostgreSQL 17 + API, seeded
 ```
 
@@ -45,7 +45,7 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
 ## Architecture
 
 - .NET 10, ASP.NET Core controllers, Dapper, AutoMapper 12 and MediatR 12 (pinned, do not upgrade).
-- Slices Club, Player, Sport and Tournament, each with Domain, Application and Data; shared base in `RankingUp.Core`.
+- Slices Club, Player, Sport and Tournament, each with Domain, Application and Data; shared base in `RankingUp.Domain`, `RankingUp.Application` and `RankingUp.Infrastructure` (slices move in at steps 2.2–2.5).
 - Flow: controller → application service → repository interface (Domain) → Dapper repository (Data).
 - SQL and Dapper multi-mapping live only in Data projects.
 - DI registration in `Setup/DependencyInjection.cs`; mappings in `Setup/AutoMapperConfig.cs`.

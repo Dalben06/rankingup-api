@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using RankingUp.Club.Application.ViewModels;
 using RankingUp.Club.Domain.Entities;
-using RankingUp.Core.Extensions;
+using RankingUp.Domain.Common.Extensions;
 
 namespace RankingUp.Club.Application.AutoMapper
 {

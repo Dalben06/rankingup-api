@@ -2,7 +2,8 @@
 using RankingUp.Club.Application.ViewModels;
 using RankingUp.Club.Domain.Entities;
 using RankingUp.Club.Domain.IRepositories;
-using RankingUp.Core.Domain;
+using RankingUp.Domain.Common;
+using RankingUp.Application.Common.Responses;
 using RankingUp.Sport.Application.ViewModels;
 using RankingUp.Sport.Domain.Entities;
 using RankingUp.Sport.Domain.Repositories;

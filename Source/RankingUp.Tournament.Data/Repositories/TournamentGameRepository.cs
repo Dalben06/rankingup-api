@@ -1,4 +1,4 @@
-﻿using RankingUp.Core.Data;
+﻿using RankingUp.Infrastructure.Persistence;
 using RankingUp.Player.Domain.Entities;
 using RankingUp.Tournament.Domain.Entities;
 using RankingUp.Tournament.Domain.Repositories;
@@ -68,8 +68,8 @@ namespace RankingUp.Tournament.Data.Repositories
             return _baseRepository.GetAsync<TournamentGame, TournamentTeam, Players, TournamentTeam, Players, Tournaments>(SQL, SQLMap(), new { tour });
         }
 
-        public Task<TournamentGame> GetById(Guid Id) => _baseRepository.GetByIdAsync<TournamentGame, TournamentTeam, Players, TournamentTeam, Players, Tournaments>(GetDefaultSql(), Id, SQLMap());
-        public Task<TournamentGame> GetById(int Id) => _baseRepository.GetByIdAsync<TournamentGame, TournamentTeam, Players, TournamentTeam, Players, Tournaments>(GetDefaultSql(), Id, SQLMap());
+        public Task<TournamentGame?> GetById(Guid Id) => _baseRepository.GetByIdAsync<TournamentGame, TournamentTeam, Players, TournamentTeam, Players, Tournaments>(GetDefaultSql(), Id, SQLMap());
+        public Task<TournamentGame?> GetById(int Id) => _baseRepository.GetByIdAsync<TournamentGame, TournamentTeam, Players, TournamentTeam, Players, Tournaments>(GetDefaultSql(), Id, SQLMap());
         public Task<TournamentGame> InsertAsync(TournamentGame entity) => _baseRepository.InsertAsync<TournamentGame>(entity);
         public Task<bool> UpdateAsync(TournamentGame entity) => _baseRepository.UpdateAsync<TournamentGame>(entity);
         public Task<bool> DeleteAsync(TournamentGame entity) => _baseRepository.DeleteAsync<TournamentGame>(entity);

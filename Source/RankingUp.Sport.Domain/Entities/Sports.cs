@@ -1,5 +1,5 @@
 ﻿using Dapper.Contrib.Extensions;
-using RankingUp.Core.Domain;
+using RankingUp.Domain.Common;
 
 namespace RankingUp.Sport.Domain.Entities
 {

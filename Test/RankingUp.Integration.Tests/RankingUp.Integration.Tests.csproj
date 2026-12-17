@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+  <!-- Club.Application and Sport.Data until steps 2.2 and 2.3 move them into the four projects. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Source\RankingUp.Club.Application\RankingUp.Club.Application.csproj" />
+    <ProjectReference Include="..\..\Source\RankingUp.Infrastructure\RankingUp.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Source\RankingUp.Sport.Data\RankingUp.Sport.Data.csproj" />
+  </ItemGroup>
+
+  <!-- The database is built by the same scripts docker compose uses, until DbUp replaces them (step 3.1). -->
+  <ItemGroup>
+    <None Include="..\..\Scripts\recreate_database.sql" Link="Scripts\recreate_database.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Scripts\seed_local_database.sql" Link="Scripts\seed_local_database.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

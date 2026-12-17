@@ -1,8 +1,9 @@
 ﻿using AutoMapper;
 using RankingUp.Background.Service.Service;
-using RankingUp.Core.Communication.Mediator;
-using RankingUp.Core.Domain;
-using RankingUp.Core.Extensions;
+using RankingUp.Application.Common.Messaging;
+using RankingUp.Domain.Common;
+using RankingUp.Application.Common.Responses;
+using RankingUp.Domain.Common.Extensions;
 using RankingUp.Player.Application.Services;
 using RankingUp.Player.Application.ViewModel;
 using RankingUp.Player.Domain.IRepositories;

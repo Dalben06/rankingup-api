@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using RankingUp.Background.Service.Interfaces;
-using RankingUp.Core.Communication.Mediator;
-using RankingUp.Core.Messages;
+using RankingUp.Application.Common.Messaging;
+using RankingUp.Domain.Common.Messages;
 
 namespace RankingUp.Background.Service.Service
 {

@@ -1,6 +1,6 @@
 ﻿using RankingUp.Club.Domain.Entities;
 using RankingUp.Club.Domain.IRepositories;
-using RankingUp.Core.Data;
+using RankingUp.Infrastructure.Persistence;
 using RankingUp.Sport.Domain.Entities;
 
 namespace RankingUp.Club.Data.Repositories

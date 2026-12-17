@@ -1,5 +1,5 @@
 ﻿
-using RankingUp.Core.ViewModels;
+using RankingUp.Application.Common.ViewModels;
 
 namespace RankingUp.Club.Application.ViewModels
 {

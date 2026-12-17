@@ -1,4 +1,4 @@
-﻿using RankingUp.Core.Messages;
+﻿using RankingUp.Domain.Common.Messages;
 
 namespace RankingUp.Background.Service.Service
 {
