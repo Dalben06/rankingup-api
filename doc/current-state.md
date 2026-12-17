@@ -26,6 +26,7 @@ Entities have English names; the tables keep the old ones through `[Table]`: `Ra
 | Sports | Read-only (`GetAll`, `GetSportById`). The `Sport` entity has only name and description, no rules. |
 | Clubs | Full CRUD, club ↔ sport association, business hours and social links. |
 | Players | CRUD and player ↔ clubs/sports association. |
+| Accounts | Sign-up (name, email, password) creates the account and its player profile together; sign-in through ASP.NET Core Identity core with a Dapper store (lockout: 5 wrong passwords → 15 minutes; password ≥ 8 characters) returns our own HS256 JWT, valid 7 days; `GET /api/me` returns the account and its single player. Swagger has the "Authorize" button. |
 | "Ranking" (event) | `RankingSession` with `IsRanking`: create, start, finish, register players, player queue with automatic queue (`AutoQueue`), concurrent match limit (`MatchSameTime`) and real-time updates via SignalR. |
 | Matches | `Match` stores only the final score (`TeamOneGamePoints` / `TeamTwoGamePoints`). A tied match cannot be finished. |
 | Standings | `SessionStandingsService` computes wins, losses and point balance, sorted by wins only. Scoped to a single event. |
@@ -38,8 +39,8 @@ Entities have English names; the tables keep the old ones through `[Table]`: `Ra
 - Player ranking accumulated across competitions.
 - Nearby club discovery (`Clubs` has no latitude/longitude).
 - Nearby player connection (`Players` has no location or preferences).
-- Authentication: no middleware, no `[Authorize]` and no security scheme in Swagger (`Setup/SwaggerConfig.cs` defines
-  one but is never called); `UserId` comes in the request body.
+- Protected writes: only `GET /api/me` requires the token; every other endpoint still takes `UserId` from the request
+  body (plan step 3.4c).
 
 ## Open questions — resolved
 

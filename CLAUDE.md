@@ -15,9 +15,10 @@ Future features: `doc/future-feature.md` · Technical backlog: `doc/tech-backlog
 ## Product
 
 - **Implemented:** clubs, players, sports (read-only), "ranking" events with a player queue,
-  matches with final score, per-event standings (wins/balance), event proximity search, SignalR.
+  matches with final score, per-event standings (wins/balance), event proximity search, SignalR,
+  accounts (sign-up with a player profile, sign-in with lockout, JWT, `GET /api/me`).
 - **Planned:** scoring by each sport's rules, championships with brackets, player ranking
-  across competitions, nearby clubs and players, authentication.
+  across competitions, nearby clubs and players, protected writes (step 3.4c).
 - **Sports:** table tennis only at launch (R1); the seed holds only "Table tennis".
 - Do not assume unconfirmed requirements: open rules, formats and criteria are listed in `doc/`.
   Flag the question instead of inventing.
@@ -78,7 +79,11 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
   `appsettings*.json`.
 - Schema changes go in a new numbered DbUp script in `Infrastructure/Persistence/Migrations/Scripts/`; never edit an
   applied script. `migrate --seed` (demo data) is refused outside `Development`.
-- No real authentication: `UserId` comes in the request body.
+- Accounts (tech plan decision 8): ASP.NET Core Identity core with a Dapper store over `Users` (no EF Core, no
+  `MapIdentityApi`) and our own HS256 JWT, valid 7 days. The signing key is `Jwt:SigningKey` (≥ 32 bytes) via User
+  Secrets or environment variables (`JWT_SIGNING_KEY` in `.env` for compose), never in `appsettings*.json`; the API
+  refuses to start without it. Until step 3.4c only `GET /api/me` requires the token: every other endpoint still
+  takes `UserId` from the request body.
 - Infrastructure details (hosting, network, backups, deploy mechanics) are never written to versioned
   files; they live only in the local, git-ignored `infra/` folder (tech plan decision 24).
 
