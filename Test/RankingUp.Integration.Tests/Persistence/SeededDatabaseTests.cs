@@ -63,9 +63,9 @@ public class SeededDatabaseTests
         {
             DatabaseContext = new DatabaseContext { ConnectionString = Database.GetConnectionString() }
         };
-        using var repository = new DapperRepository(new DbContext(new DbFactory(settings)), TimeProvider.System);
+        await using var unitOfWork = new UnitOfWork(new DbFactory(settings));
 
-        var sports = await new SportRepository(repository).GetAll();
+        var sports = await new SportRepository(new DapperRepository(unitOfWork, TimeProvider.System)).GetAll();
 
         Assert.AreEqual("Table tennis", sports.Single().Name);
     }

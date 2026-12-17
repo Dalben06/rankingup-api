@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using RankingUp.Infrastructure.Persistence;
-using System.Data.Common;
 
 namespace RankingUp.Api.Setup;
 
@@ -12,12 +11,8 @@ public sealed class DatabaseHealthCheck(DbFactory dbFactory) : IHealthCheck
     {
         try
         {
-            using var connection = dbFactory.GetNewConnection();
-
-            if (connection is DbConnection dbConnection)
-                await dbConnection.OpenAsync(cancellationToken);
-            else
-                connection.Open();
+            await using var connection = dbFactory.CreateConnection();
+            await connection.OpenAsync(cancellationToken);
 
             return HealthCheckResult.Healthy();
         }

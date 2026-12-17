@@ -1,6 +1,7 @@
 ﻿using RankingUp.Application.Clubs.Services;
 using RankingUp.Infrastructure.Persistence.Clubs;
 using RankingUp.Domain.Clubs;
+using RankingUp.Domain.Common.Repositories;
 using RankingUp.Application.Common.Messaging;
 using RankingUp.Infrastructure.Messaging;
 using RankingUp.Infrastructure.Configuration;
@@ -49,8 +50,9 @@ namespace RankingUp.Api.Setup
         private static void RegisterCore(this IServiceCollection services)
         {
             services.AddSingleton(TimeProvider.System);
-            services.AddScoped<DbContext>();
             services.AddScoped<DbFactory>();
+            services.AddScoped<UnitOfWork>();
+            services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<UnitOfWork>());
             services.AddScoped<IBaseRepository, DapperRepository>();
         }
 
