@@ -122,8 +122,9 @@ Soft-delete is implemented via an `IsDeleted` flag — `DeleteAsync<T>` intentio
 
 ### 1. Start the Docker stack (recommended)
 
-The repository ships a PostgreSQL 17 + API Compose stack. It creates the schema, loads
-reference/demo data on first start, and exposes the API on port `8080`.
+The repository ships a PostgreSQL 17 + API Compose stack. A one-shot `migrate` service (same image as the API)
+runs `migrate --seed` first: it applies the pending migrations and the demo data, then exits; the API starts only
+after it succeeds and is exposed on port `8080`.
 
 ```bash
 cp .env.example .env
@@ -150,7 +151,8 @@ Demo data includes one sport (table tennis), one club, and two players. Run the 
 ./Scripts/smoke_local.sh
 ```
 
-Reset the database and reseed from scratch (destroys local data):
+Reset the database and reseed from scratch (destroys local data). A volume created before step 3.1 has no
+`schemaversions` table and must be reset once this way:
 
 ```bash
 docker compose down --volumes
@@ -174,8 +176,11 @@ That connection string is the only database setting: PostgreSQL is the only supp
 
 ```bash
 dotnet restore
+dotnet run --project Source/RankingUp.Api -- migrate --seed   # apply migrations + demo data, then exit
 dotnet run --project Source/RankingUp.Api
 ```
+
+`migrate` alone applies only the schema migrations; `--seed` is refused outside the `Development` environment.
 
 The API will be available at:
 
@@ -200,8 +205,8 @@ Three test projects:
 - `RankingUp.Domain.Tests` — domain rules (today the session clock tests, with a hand-written `FakeTimeProvider`).
 - `RankingUp.Architecture.Tests` — NetArchTest rules for the dependency direction between the four projects and
   naming.
-- `RankingUp.Integration.Tests` — needs Docker: Testcontainers starts PostgreSQL 17 from `Scripts/*.sql`; also the
-  view model validation and event queue tests.
+- `RankingUp.Integration.Tests` — needs Docker: Testcontainers starts PostgreSQL 17 and builds it through the same
+  migrations (`migrate --seed`); also the `migrate` command checks, the view model validation and event queue tests.
 
 `dotnet build` fails on unused usings and variables (`.editorconfig`); formatting is checked with
 `dotnet format RankingUp.sln --verify-no-changes`. CI (`.github/workflows/ci.yml`) runs restore with NuGet Audit,
@@ -218,6 +223,7 @@ All runtime dependencies are open-source with permissive licenses.
 | MediatR | 12.5.0 | Apache-2.0 | Pinned to 12.x — 13+ requires commercial license |
 | MediatR.Contracts | 2.0.1 | Apache-2.0 | Used by the domain events |
 | Dapper.Contrib | 2.0.78 | Apache-2.0 | |
+| dbup-postgresql | 7.0.1 | MIT | Versioned migrations |
 | Npgsql | 10.0.4 | PostgreSQL License | Database driver |
 | Swashbuckle.AspNetCore | 10.3.1 | MIT | |
 | Microsoft.Extensions.Hosting.Abstractions | 10.0.16 | MIT | Hosted event queue |
@@ -228,5 +234,10 @@ Versions are set in one place, `Directory.Packages.props`.
 
 ## Database
 
-PostgreSQL only (tech plan decision 10). `Scripts/recreate_database.sql` and
-`Scripts/seed_local_database.sql` are PostgreSQL scripts; the schema uses native UUIDs and `TIMESTAMPTZ`.
+PostgreSQL only (tech plan decision 10); the schema uses native UUIDs and `TIMESTAMPTZ`.
+
+The schema is built by versioned migrations with DbUp (tech plan decision 9): numbered SQL scripts embedded in
+`RankingUp.Infrastructure` under `Persistence/Migrations/Scripts/` (`0001_baseline.sql` is the schema before
+migrations). The API binary applies them with `migrate`; each applied script is recorded in the `schemaversions`
+table and never runs again. Schema changes go in a new numbered script, never in an applied one. The local demo
+data lives in `Persistence/Migrations/Seed/` and runs only with `migrate --seed` in `Development`.

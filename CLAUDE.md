@@ -37,7 +37,8 @@ dotnet build RankingUp.sln --no-restore          # unused usings/variables fail 
 dotnet test RankingUp.sln --no-build --no-restore
 dotnet format RankingUp.sln --verify-no-changes   # CI gate; run `dotnet format` to fix
 dotnet run --project Source/RankingUp.Api/RankingUp.Api.csproj
-docker compose up                                # PostgreSQL 17 + API, seeded
+docker compose up                                # PostgreSQL 17 + one-shot `migrate --seed` + API
+dotnet run --project Source/RankingUp.Api/RankingUp.Api.csproj -- migrate [--seed]   # DbUp migrations, then exit
 ```
 
 Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (not in Production), SignalR at `/api/rankinghub`.
@@ -70,7 +71,8 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
 
 - PostgreSQL only: `DatabaseContext:ConnectionString` via User Secrets or environment variables, never in
   `appsettings*.json`.
-- `Scripts/recreate_database.sql` is destructive: do not run it as a check.
+- Schema changes go in a new numbered DbUp script in `Infrastructure/Persistence/Migrations/Scripts/`; never edit an
+  applied script. `migrate --seed` (demo data) is refused outside `Development`.
 - No real authentication: `UserId` comes in the request body.
 - Infrastructure details (hosting, network, backups, deploy mechanics) are never written to versioned
   files; they live only in the local, git-ignored `infra/` folder (tech plan decision 24).
