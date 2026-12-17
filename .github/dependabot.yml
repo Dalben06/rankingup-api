@@ -1,0 +1,35 @@
+# Weekly updates for NuGet, GitHub Actions and the Docker base images (tech plan decision 21).
+# Minor and patch updates come grouped in one pull request per ecosystem; major updates come one by
+# one and are merged only with the owner's approval.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      nuget-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Pinned: newer major versions are commercial (tech plan decisions 6 and 12).
+      # AutoMapper is removed at plan step 2.5.
+      - dependency-name: AutoMapper*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: MediatR*
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /Source/RankingUp.WebApp.API
+    schedule:
+      interval: weekly
+    groups:
+      docker-minor-and-patch:
+        update-types: [minor, patch]
