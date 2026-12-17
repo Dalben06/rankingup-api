@@ -77,12 +77,14 @@ Every step below also needs:
   Evidence: jobs run in parallel; build/test/format 54 s, Docker 1 min 4 s (2026-12-17, #17).
 
 ### 0.5 Dependabot
-- [ ] GitHub → Insights → Dependency graph → Dependabot lists NuGet, GitHub Actions and Docker.
-- [ ] The first run opens at most one grouped pull request per ecosystem.
-  Pending: Dependabot reads its configuration only from the default branch, so both items are checked
-  after #19 is merged into `main`. Config validated locally: three ecosystems, weekly, minor + patch
-  grouped, AutoMapper/MediatR majors ignored (2026-12-17, #19).
-
+- [x] GitHub → Insights → Dependency graph → Dependabot lists NuGet, GitHub Actions and Docker.
+  Evidence: after `.github/dependabot.yml` reached `main` (#22), Dependabot's config check passed and it
+  ran all three: NuGet and Docker opened PRs; GitHub Actions opened none because every action is already
+  on its latest major (2026-12-17, #22, #25).
+- [x] The first run opens at most one grouped pull request per ecosystem.
+  Evidence: NuGet → one grouped minor/patch PR (#25, 9 packages, CI green, smoke OK, merged). Majors came
+  one by one and wait for the owner: Docker `dotnet/sdk` and `dotnet/aspnet` 10.0 → 11.0 (#23, #24),
+  `coverlet.collector` 8 → 10 (#26) (2026-12-17, #22, #25).
 ---
 
 ## Phase 1 — Clean up the running system
