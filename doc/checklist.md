@@ -79,6 +79,9 @@ Every step below also needs:
 ### 0.5 Dependabot
 - [ ] GitHub → Insights → Dependency graph → Dependabot lists NuGet, GitHub Actions and Docker.
 - [ ] The first run opens at most one grouped pull request per ecosystem.
+  Pending: Dependabot reads its configuration only from the default branch, so both items are checked
+  after #19 is merged into `main`. Config validated locally: three ecosystems, weekly, minor + patch
+  grouped, AutoMapper/MediatR majors ignored (2026-12-17, #19).
 
 ---
 
