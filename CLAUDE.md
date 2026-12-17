@@ -2,6 +2,7 @@
 
 Platform for organizing matches, competitions and sports communities, connecting players, clubs and events.
 Full briefing: `doc/briefing.md` · Current state: `doc/current-state.md` · Build plan: `doc/plan-main-workflow.md` ·
+Checklist: `doc/checklist.md` ·
 Product decisions: `doc/product-decisions.md` · Tech decisions: `doc/tech-plan.md` · Spec: `doc/spec-main-workflow.md` ·
 Future features: `doc/future-feature.md`.
 
@@ -25,7 +26,8 @@ Future features: `doc/future-feature.md`.
 
 - Incremental evolution: the system runs at every step; do not break API contracts without an explicit decision.
 - Keep Dapper + hand-written SQL (PostgreSQL). Do not migrate to EF Core.
-- Follow `doc/plan-main-workflow.md` step by step: one small PR per step, each with its own "Done when" checks.
+- Follow `doc/plan-main-workflow.md` step by step: one small PR per step, each with its own "Done when" checks,
+  ticked with evidence in `doc/checklist.md` in the same PR.
 
 ## Commands
 

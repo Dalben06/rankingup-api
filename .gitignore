@@ -1,10 +1,16 @@
-﻿################################################################################
-# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
-################################################################################
+# Build output
+**/bin/
+**/obj/
+**/[Tt]est[Rr]esults/
 
-/.vs
-**/obj
-**/Debug
+# IDE and OS files (.vscode/ stays versioned: it holds shared launch settings)
+.vs/
+.idea/
+*.user
+*.DotSettings.user
+.DS_Store
+
+# Local secrets
 .env
 
 # Local-only infrastructure documents and scripts (never versioned)

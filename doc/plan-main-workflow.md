@@ -5,7 +5,7 @@ Approved by the owner on 2026-12-14. Building starts another day.
 ## Context
 
 Rank Up's product is fully specified ([spec-main-workflow.md](spec-main-workflow.md), R1–R31) and its
-technical decisions are recorded ([tech-plan.md](tech-plan.md), decisions 1–24). The code is still the
+technical decisions are recorded ([tech-plan.md](tech-plan.md), decisions 1–26). The code is still the
 old API: 16 slice projects, AutoMapper, three database providers, no migrations, no auth, no CI, an
 in-memory event queue, and session rules that differ from the spec (see
 [current-state.md](current-state.md)).
@@ -61,7 +61,7 @@ Goal: every later change is gated by CI. No behavior change.
 - Product answers (Elo, walkover, groups, tie-breaks, knockout, location, session viewing, sign-in
   lockout) went to `product-decisions.md` and the matching rules of `spec-main-workflow.md`;
   technical answers (Identity core, token, routes, unit of work, packages, image architecture,
-  infrastructure kept out of the repository) went to `tech-plan.md` (decisions 22–24 and the marked
+  infrastructure kept out of the repository) went to `tech-plan.md` (decisions 22–26 and the marked
   changes); `CLAUDE.md`, `AGENTS.md` and `README.md` point to this plan and stop recommending
   `TransactionScope`.
 - **Done when:** every row of [Decisions taken while planning](#decisions-taken-while-planning) is
