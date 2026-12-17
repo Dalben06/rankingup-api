@@ -332,20 +332,20 @@ Every step below also needs:
   lists `0001`.
   Evidence: `docker compose -p rankingup-phase3 down -v && … up --build --wait` → exit 0; `migrate` exited 0, `postgres`
   and `api` healthy, `/health/ready` and `/swagger` 200; `SELECT scriptname FROM schemaversions` →
-  `…Migrations.Scripts.0001_baseline.sql`, `…Migrations.Seed.0001_demo_data.sql` (2026-12-17).
+  `…Migrations.Scripts.0001_baseline.sql`, `…Migrations.Seed.0001_demo_data.sql` (2026-12-17, #50).
 - [x] Running `migrate` again changes nothing.
   Evidence: after smoke, `pg_dump` hash identical before and after `docker compose run --rm migrate` (`migrate --seed`),
   `… run --rm migrate migrate` and `dotnet run --project Source/RankingUp.Api/RankingUp.Api.csproj -- migrate --seed`
   ("0 script(s) applied", exit 0); `--seed` with `ASPNETCORE_ENVIRONMENT=Production` → exit 1, nothing written.
-  `SeededDatabaseTests.Running_migrate_again_changes_nothing` green (2026-12-17).
+  `SeededDatabaseTests.Running_migrate_again_changes_nothing` green (2026-12-17, #50).
 - [x] Integration tests create their database through the same migrations.
   Evidence: `SeededDatabaseTests` starts a plain `postgres:17-alpine` and runs `DatabaseMigrator.Migrate(seed: true)`;
   `Migrations_are_recorded_in_schemaversions` and `Seeded_sport_is_table_tennis` green; `MigrateCommandTests` cover
   the `--seed` refusal outside Development. `dotnet test RankingUp.sln -c Release --no-build` → 2/5/30
-  (2026-12-17).
+  (2026-12-17, #50).
 - [x] Smoke passes.
   Evidence: `./Scripts/smoke_local.sh` against the fresh compose → "smoke OK"; Release build 0 warnings, `dotnet format
-  --verify-no-changes` exit 0 (2026-12-17).
+  --verify-no-changes` exit 0 (2026-12-17, #50).
 
 ### 3.2 Unit of work
 - [ ] `grep -rn TransactionScope Source` is empty.
