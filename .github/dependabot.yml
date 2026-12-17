@@ -17,6 +17,9 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: MediatR*
         update-types: ["version-update:semver-major"]
+      # The project stays on .NET 10 LTS; the next .NET major is an explicit decision.
+      - dependency-name: Microsoft.Extensions.*
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -33,3 +36,7 @@ updates:
     groups:
       docker-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # The project stays on .NET 10 LTS; the next .NET major is an explicit decision.
+      - dependency-name: dotnet/*
+        update-types: ["version-update:semver-major"]
