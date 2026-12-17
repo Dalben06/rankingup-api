@@ -34,14 +34,12 @@ namespace RankingUp.Tournament.Domain.Entities
         public void InativePlayer(int UserId)
         {
             IsActive = false;
-            UpdateDate = DateTime.UtcNow;
             UpdatePersonId = UserId;
         }
 
         public override void Disable(long IdUsuario)
         {
             IsDeleted = true;
-            DeleteDate = UpdateDate = DateTime.UtcNow;
             DeletePersonId = UpdatePersonId = (int)IdUsuario;
         }
 

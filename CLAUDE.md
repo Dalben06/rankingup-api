@@ -40,7 +40,7 @@ dotnet run --project Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj
 docker compose up                                # PostgreSQL 17 + API, seeded
 ```
 
-Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger`, SignalR at `/api/rankinghub`.
+Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (not in Production), SignalR at `/api/rankinghub`.
 
 ## Architecture
 

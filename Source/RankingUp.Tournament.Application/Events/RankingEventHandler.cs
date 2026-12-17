@@ -26,6 +26,7 @@ namespace RankingUp.Tournament.Application.Events
         private readonly IRankingGameService _rankingGameService;
         private readonly IHubContext<RankingHub> _hubContext;
         private readonly IMapper _mapper;
+        private readonly TimeProvider _timeProvider;
 
         public RankingEventHandler(ITournamentsRepository tournamentsRepository,
                                    ITournamentTeamRepository tournamentTeamRepository,
@@ -33,7 +34,8 @@ namespace RankingUp.Tournament.Application.Events
                                    IRankingQueueRepository rankingQueueRepository,
                                    IHubContext<RankingHub> hubContext,
                                    IMapper mapper,
-                                   IRankingGameService rankingGameService)
+                                   IRankingGameService rankingGameService,
+                                   TimeProvider timeProvider)
         {
             _tournamentsRepository = tournamentsRepository;
             _tournamentTeamRepository = tournamentTeamRepository;
@@ -42,6 +44,7 @@ namespace RankingUp.Tournament.Application.Events
             _hubContext = hubContext;
             _mapper = mapper;
             _rankingGameService = rankingGameService;
+            _timeProvider = timeProvider;
         }
 
         public async Task Handle(PlayerInRankingEvent notification, CancellationToken cancellationToken)
@@ -79,7 +82,7 @@ namespace RankingUp.Tournament.Application.Events
                 notification.Action == PlayerRankingActionEnum.Added ? SignalrRankingEventType.PlayerAdded : SignalrRankingEventType.PlayerRemoved,
                 notification.Action == PlayerRankingActionEnum.Added
                 ? _mapper.Map<RankingPlayerViewModel>(await _tournamentTeamRepository.GetById(notification.UUId))
-                : new RankingPlayerViewModel { UUId = notification.UUId, TournamentUUId = notification.TournamentUUId });
+                : new RankingPlayerViewModel { UUId = notification.UUId, TournamentUUId = notification.TournamentUUId }, _timeProvider.GetUtcNow().UtcDateTime);
 
 
             await this._hubContext.Clients.Groups(notification.TournamentUUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
@@ -94,7 +97,7 @@ namespace RankingUp.Tournament.Application.Events
             var signalrEvent = new RankingUpdateSignalr(
                notification.UUId,
                SignalrRankingEventType.RankingStarted,
-               _mapper.Map<RankingDetailViewModel>(tournament));
+               _mapper.Map<RankingDetailViewModel>(tournament), _timeProvider.GetUtcNow().UtcDateTime);
             await this._hubContext.Clients.Group(notification.UUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
 
             if (tournament.AutoQueue)
@@ -115,7 +118,7 @@ namespace RankingUp.Tournament.Application.Events
             var signalrEvent = new RankingUpdateSignalr(
                notification.UUId,
                SignalrRankingEventType.RankingFinished,
-               _mapper.Map<RankingDetailViewModel>(tournament));
+               _mapper.Map<RankingDetailViewModel>(tournament), _timeProvider.GetUtcNow().UtcDateTime);
             await this._hubContext.Clients.Groups(notification.UUId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
 
 
@@ -127,7 +130,7 @@ namespace RankingUp.Tournament.Application.Events
             var signalrEvent = new RankingUpdateSignalr(
                notification.UUId,
                SignalrRankingEventType.GameCreated,
-               _mapper.Map<RankingGameDetailViewModel>(await _tournamentGameRepository.GetById(notification.UUId)));
+               _mapper.Map<RankingGameDetailViewModel>(await _tournamentGameRepository.GetById(notification.UUId)), _timeProvider.GetUtcNow().UtcDateTime);
 
             await this._hubContext.Clients.Groups(notification.TournamentId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
 
@@ -140,7 +143,7 @@ namespace RankingUp.Tournament.Application.Events
             var signalrEvent = new RankingUpdateSignalr(
                notification.UUId,
                notification.IsFinished ? SignalrRankingEventType.GameFinished : SignalrRankingEventType.GameUpdated,
-               _mapper.Map<RankingGameDetailViewModel>(game));
+               _mapper.Map<RankingGameDetailViewModel>(game), _timeProvider.GetUtcNow().UtcDateTime);
 
             await this._hubContext.Clients.Groups(notification.TournamentId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEvent);
 
@@ -161,7 +164,7 @@ namespace RankingUp.Tournament.Application.Events
                         var signalrEventRankingPlayers = new RankingUpdateSignalr(
                            notification.UUId,
                            SignalrRankingEventType.RankingTable,
-                           newTableRanking.Model);
+                           newTableRanking.Model, _timeProvider.GetUtcNow().UtcDateTime);
                         await this._hubContext.Clients.Groups(notification.TournamentId.ToString().ToLower()).SendAsync("rankingUpdate", signalrEventRankingPlayers);
                     }
 

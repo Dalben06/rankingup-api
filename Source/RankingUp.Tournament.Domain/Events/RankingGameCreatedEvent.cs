@@ -4,7 +4,7 @@ namespace RankingUp.Tournament.Domain.Events
 {
     public class RankingGameCreatedEvent : DomainEvent
     {
-        public RankingGameCreatedEvent(Guid UUId, Guid tournamentId, Guid playerOneId, Guid playerTwoId, int UserId) : base(UUId, UserId)
+        public RankingGameCreatedEvent(Guid UUId, Guid tournamentId, Guid playerOneId, Guid playerTwoId, int UserId, DateTime timestamp) : base(UUId, UserId, timestamp)
         {
             TournamentId = tournamentId;
             PlayerOneId = playerOneId;

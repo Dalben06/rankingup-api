@@ -18,15 +18,15 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Formatting is checked with `dotnet format RankingUp.sln --verify-no-changes`; run `dotnet format RankingUp.sln` to fix.
 - CI (`.github/workflows/ci.yml`) runs on every pull request and on `main`: restore with NuGet Audit (high/critical advisories fail), Release build, tests, format check and a `linux/amd64` Docker build. There is no pre-commit hook.
 - Run the only test project with `dotnet test Test/RankingUp.Club.Application.Tests/RankingUp.Club.Application.Tests.csproj`.
-- Focus MSTest runs with `--filter "FullyQualifiedName~<namespace-or-class>"`; the current test project is only an empty scaffold and has no production `ProjectReference`.
+- Focus MSTest runs with `--filter "FullyQualifiedName~<namespace-or-class>"`; the current test project covers `ClubDetailViewModel` validation and the clock (`Time/`, with a hand-written `FakeTimeProvider`).
 
 ## Runtime configuration
 
 - The API entrypoint is `Source/RankingUp.WebApp.API/Program.cs`; run it with `dotnet run --project Source/RankingUp.WebApp.API/RankingUp.WebApp.API.csproj`.
 - Configure `DatabaseContext:ConnectionString` through User Secrets or environment variables, never tracked `appsettings*.json` files. PostgreSQL is the only supported database (`DbFactory` creates Npgsql connections); `Scripts/recreate_database.sql` and `Scripts/seed_local_database.sql` are PostgreSQL scripts.
 - `Scripts/recreate_database.sql` is PostgreSQL-specific and destructive; do not run it as a routine setup or verification step.
-- Local launch profiles use `http://localhost:5216` and `https://localhost:7056`; Swagger is always enabled and SignalR is mapped at `/api/rankinghub`.
-- CORS currently permits only `http://localhost:5173` with credentials.
+- Local launch profiles use `http://localhost:5216` and `https://localhost:7056`; Swagger is enabled outside Production and SignalR is mapped at `/api/rankinghub`.
+- CORS allows the origins in `Cors:AllowedOrigins` with credentials: `http://localhost:5173` in `appsettings.Development.json`, none in `appsettings.json`.
 
 ## Architecture and wiring
 
@@ -49,6 +49,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 - Treat existing names such as `UUId`, `GetInicialData`, `Notificacoes`, `ItensPerPage`, `TornamentId`, and SignalR event `joinned` as compatibility-sensitive; do not silently correct them.
 - User-facing validation and business messages are predominantly Portuguese; match the surrounding contract.
 - Do not catch exceptions to return their message. `Setup/GlobalExceptionHandler.cs` turns a `BusinessRuleException` (client-facing rule failure) into 400 with its message and any other exception into 500 with a generic message and no internal details.
-- Nullable settings, namespace style, and `DateTime.Now` versus `DateTime.UtcNow` are inconsistent across projects. Match the touched project and keep normalization out of unrelated changes.
+- Nullable settings and namespace style are inconsistent across projects. Match the touched project and keep normalization out of unrelated changes.
+- Never read `DateTime.Now`/`DateTime.UtcNow`: inject `TimeProvider` (registered as `TimeProvider.System`) and pass the UTC instant into domain methods and events. `BaseRepository` stamps `CreateDate`, `UpdateDate` and `DeleteDate` on insert, update and delete; tests use `FakeTimeProvider`.
 - AutoMapper 12.x and MediatR 12.x are deliberately pinned; do not upgrade them incidentally.
 - Build the API image from the repository root with `docker build -f Source/RankingUp.WebApp.API/Dockerfile -t rankingup-back .`. The image listens on port 8080 and runs as the non-root `app` user (UID 1654). The Dockerfile copies every `.csproj` before restoring so source-only changes reuse the restore layer: a new or moved project must be added to that list. CI publishes `linux/amd64` only.
