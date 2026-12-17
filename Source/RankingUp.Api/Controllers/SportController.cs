@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using RankingUp.Sport.Application.Services;
+using RankingUp.Application.Sports.Services;
 
 namespace RankingUp.Api.Controllers
 {

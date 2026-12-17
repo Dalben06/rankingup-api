@@ -18,7 +18,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Source\RankingUp.Club.Application\RankingUp.Club.Application.csproj" />
     <ProjectReference Include="..\..\Source\RankingUp.Infrastructure\RankingUp.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\Source\RankingUp.Sport.Data\RankingUp.Sport.Data.csproj" />
   </ItemGroup>
 
   <!-- The database is built by the same scripts docker compose uses, until DbUp replaces them (step 3.1). -->

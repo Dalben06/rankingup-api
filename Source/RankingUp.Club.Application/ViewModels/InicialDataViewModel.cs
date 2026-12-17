@@ -1,4 +1,4 @@
-﻿using RankingUp.Sport.Application.ViewModels;
+﻿using RankingUp.Application.Sports.ViewModels;
 
 namespace RankingUp.Club.Application.ViewModels
 {

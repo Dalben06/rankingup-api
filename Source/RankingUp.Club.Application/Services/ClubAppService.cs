@@ -4,9 +4,8 @@ using RankingUp.Club.Domain.Entities;
 using RankingUp.Club.Domain.IRepositories;
 using RankingUp.Domain.Common;
 using RankingUp.Application.Common.Responses;
-using RankingUp.Sport.Application.ViewModels;
-using RankingUp.Sport.Domain.Entities;
-using RankingUp.Sport.Domain.Repositories;
+using RankingUp.Application.Sports.ViewModels;
+using RankingUp.Domain.Sports;
 using System.Transactions;
 
 namespace RankingUp.Club.Application.Services
@@ -16,24 +15,24 @@ namespace RankingUp.Club.Application.Services
 
         private readonly IClubRepository _clubRepository;
         private readonly IClubSportRepository _clubSportRepository;
-        private readonly ISportsRepository _sportsRepository;
+        private readonly ISportRepository _sportRepository;
         private readonly IMapper _mapper;
         public ClubAppService(IClubRepository clubRepository
                                 , IMapper mapper
                                 , IClubSportRepository clubSportRepository
-                                , ISportsRepository sportsRepository)
+                                , ISportRepository sportRepository)
         {
             _clubRepository = clubRepository;
             _mapper = mapper;
             _clubSportRepository = clubSportRepository;
-            _sportsRepository = sportsRepository;
+            _sportRepository = sportRepository;
         }
 
         public async Task<RequestResponse<InicialDataViewModel>> GetInicialData()
         {
             var result = new InicialDataViewModel
             {
-                Sports = _mapper.Map<IEnumerable<SportViewModel>>(await _sportsRepository.GetAll())
+                Sports = _mapper.Map<IEnumerable<SportViewModel>>(await _sportRepository.GetAll())
             };
             return new RequestResponse<InicialDataViewModel>(result, new Notifiable());
         }
@@ -61,9 +60,9 @@ namespace RankingUp.Club.Application.Services
             var club = _mapper.Map<Clubs>(clubDetailViewModel);
             noticable.AddNotifications(club.Notifications);
 
-            IEnumerable<Sports> sports = Enumerable.Empty<Sports>();
+            IEnumerable<Sport> sports = Enumerable.Empty<Sport>();
             if (clubDetailViewModel.SportsUUId.Any())
-                sports = await _sportsRepository.GetByIds(clubDetailViewModel.SportsUUId.ToArray());
+                sports = await _sportRepository.GetByIds(clubDetailViewModel.SportsUUId.ToArray());
 
             if (noticable.Valid)
             {
@@ -145,7 +144,7 @@ namespace RankingUp.Club.Application.Services
             if (club is null)
                 throw new BusinessRuleException("Clube não encontrado!");
 
-            var sport = await _sportsRepository.GetById(clubDetailViewModel.SportUUId);
+            var sport = await _sportRepository.GetById(clubDetailViewModel.SportUUId);
             if (sport is null)
                 throw new BusinessRuleException("Esporte não encontrado!");
 

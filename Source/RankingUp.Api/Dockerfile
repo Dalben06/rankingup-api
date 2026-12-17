@@ -20,9 +20,6 @@ COPY Source/RankingUp.Infrastructure/RankingUp.Infrastructure.csproj Source/Rank
 COPY Source/RankingUp.Player.Application/RankingUp.Player.Application.csproj Source/RankingUp.Player.Application/
 COPY Source/RankingUp.Player.Data/RankingUp.Player.Data.csproj Source/RankingUp.Player.Data/
 COPY Source/RankingUp.Player.Domain/RankingUp.Player.Domain.csproj Source/RankingUp.Player.Domain/
-COPY Source/RankingUp.Sport.Application/RankingUp.Sport.Application.csproj Source/RankingUp.Sport.Application/
-COPY Source/RankingUp.Sport.Data/RankingUp.Sport.Data.csproj Source/RankingUp.Sport.Data/
-COPY Source/RankingUp.Sport.Domain/RankingUp.Sport.Domain.csproj Source/RankingUp.Sport.Domain/
 COPY Source/RankingUp.Tournament.Application/RankingUp.Tournament.Application.csproj Source/RankingUp.Tournament.Application/
 COPY Source/RankingUp.Tournament.Data/RankingUp.Tournament.Data.csproj Source/RankingUp.Tournament.Data/
 COPY Source/RankingUp.Tournament.Domain/RankingUp.Tournament.Domain.csproj Source/RankingUp.Tournament.Domain/

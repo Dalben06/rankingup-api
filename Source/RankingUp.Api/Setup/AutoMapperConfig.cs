@@ -1,6 +1,5 @@
 ﻿using RankingUp.Club.Application.AutoMapper;
 using RankingUp.Player.Application.AutoMapper;
-using RankingUp.Sport.Application.AutoMapper;
 using RankingUp.Tournament.Application.AutoMapper;
 
 namespace RankingUp.Api.Setup
@@ -12,7 +11,6 @@ namespace RankingUp.Api.Setup
             if (services == null) throw new ArgumentNullException(nameof(services));
 
             services.AddAutoMapper(typeof(RankingUpClubProfileDomain));
-            services.AddAutoMapper(typeof(RankingUpSportProfileDomain));
             services.AddAutoMapper(typeof(RankingUpPlayerProfile));
             services.AddAutoMapper(typeof(RankingUpTournamentProfile));
         }

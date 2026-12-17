@@ -1,7 +1,10 @@
 ﻿using AutoMapper;
+using RankingUp.Application.Sports.Mappings;
+using RankingUp.Application.Sports.ViewModels;
 using RankingUp.Club.Application.ViewModels;
 using RankingUp.Club.Domain.Entities;
 using RankingUp.Domain.Common.Extensions;
+using RankingUp.Domain.Sports;
 
 namespace RankingUp.Club.Application.AutoMapper
 {
@@ -9,6 +12,7 @@ namespace RankingUp.Club.Application.AutoMapper
     {
         public RankingUpClubProfileDomain()
         {
+            CreateMap<Sport, SportViewModel>().ConvertUsing(sport => sport.ToViewModel());
             CreateMap<Clubs, ClubSport>()
                 .ForMember(dest => dest.ClubId, src => src.MapFrom(src => src.Id))
                 .ReverseMap();

@@ -1,7 +1,7 @@
 ﻿using Dapper.Contrib.Extensions;
 using RankingUp.Domain.Common;
 using RankingUp.Domain.Common.Extensions;
-using RankingUp.Sport.Domain.Entities;
+using RankingUp.Domain.Sports;
 
 namespace RankingUp.Club.Domain.Entities
 {
@@ -66,7 +66,7 @@ namespace RankingUp.Club.Domain.Entities
 
 
         [Computed]
-        public ICollection<Sports> Sports { get; set; }
+        public ICollection<Sport> Sports { get; set; }
 
         public override void Disable(long IdUsuario)
         {

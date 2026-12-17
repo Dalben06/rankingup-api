@@ -1,7 +1,7 @@
 ﻿using RankingUp.Infrastructure.Persistence;
 using RankingUp.Player.Domain.Entities;
 using RankingUp.Player.Domain.IRepositories;
-using RankingUp.Sport.Domain.Entities;
+using RankingUp.Domain.Sports;
 
 namespace RankingUp.Player.Data.Repositories
 {
@@ -49,10 +49,10 @@ namespace RankingUp.Player.Data.Repositories
         public Task<bool> UpdateAsync(PlayerSports entity) => _baseRepository.UpdateAsync<PlayerSports>(entity);
         public Task<bool> DeleteAsync(PlayerSports entity) => _baseRepository.DeleteAsync<PlayerSports>(entity);
 
-        public Task<IEnumerable<Sports>> GetSportsFromPlayer(Guid Id)
+        public Task<IEnumerable<Sport>> GetSportsFromPlayer(Guid Id)
         {
             var SQL = $@" SELECT Sports.*  {FROM()} AND Players.UUId = @Id";
-            return _baseRepository.GetAsync<Sports>(SQL, new { Id });
+            return _baseRepository.GetAsync<Sport>(SQL, new { Id });
         }
 
         public async Task<PlayerSports> GetPlayerAndSportId(Guid PlayerId, Guid SportId)

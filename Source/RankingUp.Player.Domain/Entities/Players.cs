@@ -2,7 +2,7 @@
 using RankingUp.Club.Domain.Entities;
 using RankingUp.Domain.Common;
 using RankingUp.Domain.Common.Extensions;
-using RankingUp.Sport.Domain.Entities;
+using RankingUp.Domain.Sports;
 
 namespace RankingUp.Player.Domain.Entities
 {
@@ -18,7 +18,7 @@ namespace RankingUp.Player.Domain.Entities
         public ICollection<Clubs> Clubs { get; set; }
 
         [Computed]
-        public ICollection<Sports> Sports { get; set; }
+        public ICollection<Sport> Sports { get; set; }
 
 
         public Players() : base(0)

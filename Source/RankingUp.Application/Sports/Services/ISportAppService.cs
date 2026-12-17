@@ -1,7 +1,7 @@
 ﻿using RankingUp.Application.Common.Responses;
-using RankingUp.Sport.Application.ViewModels;
+using RankingUp.Application.Sports.ViewModels;
 
-namespace RankingUp.Sport.Application.Services
+namespace RankingUp.Application.Sports.Services
 {
     public interface ISportAppService
     {
