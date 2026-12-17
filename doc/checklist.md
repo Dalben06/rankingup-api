@@ -57,9 +57,14 @@ Every step below also needs:
   `/swagger/v1/swagger.json` 200 (2026-12-17, #15).
 
 ### 0.3 Strict `.editorconfig`
-- [ ] Build passes.
-- [ ] Adding an unused `using` to any file breaks `dotnet build`.
-- [ ] `dotnet format --verify-no-changes` exits 0.
+- [x] Build passes.
+  Evidence: Release build 0 warnings, 0 errors; 18/18 tests; `docker compose up --build --wait` healthy,
+  smoke OK (2026-12-17, #16).
+- [x] Adding an unused `using` to any file breaks `dotnet build`.
+  Evidence: `using System.Text;` added to `RankingUp.Core/Domain/BaseEntity.cs` → `error IDE0005`; file
+  restored (2026-12-17, #16).
+- [x] `dotnet format --verify-no-changes` exits 0.
+  Evidence: `dotnet format RankingUp.sln --verify-no-changes` → exit 0 (2026-12-17, #16).
 
 ### 0.4 CI workflow (GitHub Actions)
 - [ ] The pull request shows a green check (restore, Release build, tests, format, NuGet Audit,
