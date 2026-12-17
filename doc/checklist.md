@@ -166,11 +166,27 @@ Every step below also needs:
 ## Phase 2 — Four projects with a well-structured domain
 
 ### 2.1 Skeleton
-- [ ] `dotnet test` runs `RankingUp.Domain.Tests`, `RankingUp.Architecture.Tests` and
+- [x] `dotnet test` runs `RankingUp.Domain.Tests`, `RankingUp.Architecture.Tests` and
   `RankingUp.Integration.Tests`, including one integration test that reads the seeded sport from a
   Testcontainers database.
-- [ ] An architecture test fails if a `using RankingUp.Infrastructure` is added to a Domain file.
-- [ ] Smoke passes.
+  Evidence: `dotnet test RankingUp.sln -c Release` → Domain.Tests 2/2, Architecture.Tests 4/4,
+  Integration.Tests 19/19; `SeededDatabaseTests.Seeded_sport_is_table_tennis` reads "Table tennis" through
+  `DbFactory` → `DapperRepository` → `SportsRepository` from `postgres:17-alpine` built by `Scripts/*.sql`
+  (~5 s, 4 runs in a row). Release build 0 warnings, format exit 0 (2026-12-17, #?).
+- [x] An architecture test fails if a `using RankingUp.Infrastructure` is added to a Domain file.
+  Evidence: a Domain → Infrastructure project reference is a cycle and does not build, so the proof used a
+  temporary binary reference to the built `RankingUp.Infrastructure.dll` and a Domain file with
+  `using RankingUp.Infrastructure.Persistence;` and `typeof(DbFactory)` →
+  `Domain_depends_on_no_other_project` failed with "Failing types: RankingUp.Domain.Common.ArchitectureProbe"
+  (1 failed, 3 passed); reverted → 4/4 (2026-12-17, #?).
+- [x] Smoke passes.
+  Evidence: `docker compose down -v && docker compose up --build --wait` healthy, `smoke_local.sh` → "smoke
+  OK". Contract: `/swagger/v1/swagger.json` (`jq -S`) differs from `main` only in `info.title`
+  ("RankingUp.WebApp.API" → "RankingUp.Api", accepted by the owner); with PostgreSQL stopped
+  `GET /api/Sport/GetAll` → 500 `{"success":false,"errors":["Ocorreu um erro inesperado."]}`, identical to
+  `main`; `DELETE /api/Club/DisableClub/<unknown uuid>` → 400 "Clube não encontrado!", identical to `main`;
+  `id -u` in the API container → 1654; `docker buildx build --platform linux/amd64` exit 0, image
+  `amd64` with entrypoint `RankingUp.Api.dll` (2026-12-17, #?).
 
 ### 2.2 Move Sports
 - [ ] The old Sport projects are gone from `RankingUp.sln`.

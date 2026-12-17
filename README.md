@@ -93,9 +93,10 @@ Clean Architecture with vertical slices per domain aggregate:
 
 ```
 Source/
-├── RankingUp.Api                # Entry point — controllers, DI wiring, middleware
-├── RankingUp.Core                # Cross-cutting — BaseEntity, BaseRepository (Dapper),
-│                                 #   DbFactory, Settings, MediatR pipeline
+├── RankingUp.Api                 # Entry point — controllers, DI wiring, middleware
+├── RankingUp.Domain              # Shared base — BaseEntity, Notifiable, domain events
+├── RankingUp.Application         # Shared base — responses, view models, IMediatorHandler
+├── RankingUp.Infrastructure      # Shared base — DapperRepository, DbFactory, Settings, MediatR
 ├── RankingUp.Background.Service  # Hosted background services
 │
 ├── RankingUp.Club.Domain         # Club aggregate — entities, interfaces
@@ -115,8 +116,9 @@ Source/
 └── RankingUp.Tournament.Data
 
 Test/
-└── RankingUp.Club.Application.Tests
-    └── ViewModels
+├── RankingUp.Domain.Tests
+├── RankingUp.Architecture.Tests  # NetArchTest rules
+└── RankingUp.Integration.Tests   # Testcontainers PostgreSQL (needs Docker)
 ```
 
 `DbFactory` creates the PostgreSQL connections (Npgsql) from `DatabaseContext:ConnectionString`.
@@ -207,7 +209,7 @@ Allowed CORS origins come from `Cors:AllowedOrigins`: `appsettings.Development.j
 ## Running Tests
 
 ```bash
-dotnet test Test/RankingUp.Club.Application.Tests/RankingUp.Club.Application.Tests.csproj
+dotnet test RankingUp.sln
 ```
 
 The test project covers the Club application ViewModel validation rules. There is no configured
