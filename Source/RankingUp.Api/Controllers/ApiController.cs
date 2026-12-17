@@ -20,7 +20,7 @@ namespace RankingUp.Api.Controllers
                 return BadRequest(new
                 {
                     success = false,
-                    errors = result.Notificacoes.Notifications
+                    errors = Messages(result.Notificacoes)
                 });
             }
             else if (result == null)
@@ -45,7 +45,7 @@ namespace RankingUp.Api.Controllers
                 return BadRequest(new
                 {
                     success = false,
-                    errors = notifications.Notifications
+                    errors = Messages(notifications)
                 });
             }
             else
@@ -62,7 +62,7 @@ namespace RankingUp.Api.Controllers
                 return BadRequest(new
                 {
                     success = false,
-                    errors = model.Notificacoes.Notifications
+                    errors = Messages(model.Notificacoes)
                 });
             }
             else
@@ -70,5 +70,9 @@ namespace RankingUp.Api.Controllers
                 return NoContent();
             }
         }
+
+        /// <remarks>Until plan step 3.4b the API sends the legacy Portuguese texts; the notification codes stay internal.</remarks>
+        private static List<string> Messages(Notifiable notifications)
+            => notifications.Notifications.Select(notification => notification.Message).ToList();
     }
 }

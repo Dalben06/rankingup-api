@@ -8,7 +8,6 @@ using RankingUp.Domain.Common;
 using RankingUp.Domain.Common.Repositories;
 using RankingUp.Domain.Matches;
 using RankingUp.Domain.Sessions;
-using RankingUp.Domain.Sessions.Events;
 
 namespace RankingUp.Application.Sessions.Services
 {
@@ -20,7 +19,6 @@ namespace RankingUp.Application.Sessions.Services
         private readonly IMatchRepository _matchRepository;
         private readonly ISessionQueueEntryRepository _queueRepository;
         private readonly IMediatorHandler _mediatorHandler;
-        private readonly IEventQueue _eventQueue;
         private readonly TimeProvider _timeProvider;
         private readonly IUnitOfWork _unitOfWork;
 
@@ -29,7 +27,6 @@ namespace RankingUp.Application.Sessions.Services
                                      IMatchRepository matchRepository,
                                      ISessionQueueEntryRepository queueRepository,
                                      IMediatorHandler mediatorHandler,
-                                     IEventQueue eventQueue,
                                      TimeProvider timeProvider,
                                      IUnitOfWork unitOfWork)
         {
@@ -38,7 +35,6 @@ namespace RankingUp.Application.Sessions.Services
             _matchRepository = matchRepository;
             _queueRepository = queueRepository;
             _mediatorHandler = mediatorHandler;
-            _eventQueue = eventQueue;
             _timeProvider = timeProvider;
             _unitOfWork = unitOfWork;
         }
@@ -85,19 +81,19 @@ namespace RankingUp.Application.Sessions.Services
             noticable.AddNotifications(game.Notifications);
 
             if (game.Tournament?.IsFinish ?? false)
-                noticable.AddNotification("O Ranking já foi finalizado");
+                noticable.AddNotification("session.already_finished", "O Ranking já foi finalizado");
 
             if (teamOne is not null && teamTwo is not null && teamOne.Id == teamTwo.Id)
-                noticable.AddNotification("Os times da partida devem ser diferentes");
+                noticable.AddNotification("match.same_team_on_both_sides", "Os times da partida devem ser diferentes");
 
             if (ranking is not null && (teamOne?.TournamentId != ranking.Id || teamTwo?.TournamentId != ranking.Id))
-                noticable.AddNotification("Os times devem pertencer ao Ranking informado");
+                noticable.AddNotification("match.team_not_in_session", "Os times devem pertencer ao Ranking informado");
 
             if (game.Tournament is not null)
             {
                 var gamePlaying = await _matchRepository.GetGameNotFinishTournamentId(game.Tournament.UUId);
                 if (gamePlaying is not null && gamePlaying.Count() >= game.Tournament.MatchSameTime)
-                    noticable.AddNotification("O numero maximo de jogos ao mesmo tempo foi atingido");
+                    noticable.AddNotification("session.simultaneous_matches_limit_reached", "O numero maximo de jogos ao mesmo tempo foi atingido");
             }
 
             if (noticable.Valid)
@@ -114,8 +110,9 @@ namespace RankingUp.Application.Sessions.Services
                     await _queueRepository.DeleteAsync(playerQueue);
                 }
                 game = await _matchRepository.InsertAsync(game);
+                game.RecordCreated(_timeProvider.GetUtcNow().UtcDateTime);
                 await _unitOfWork.CommitAsync();
-                _eventQueue.Enqueue(new RankingGameCreatedEvent(game.UUId, game.Tournament!.UUId, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
+                await _mediatorHandler.PublishDomainEvents(game);
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }
             return new RequestResponse<RankingGameDetailViewModel>(noticable);
@@ -127,7 +124,7 @@ namespace RankingUp.Application.Sessions.Services
             var playersInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(TournamentId)).ToList();
             if (playersInQueue.Count <= 1)
             {
-                noticable.AddNotification("Não há jogadores suficientes na Fila");
+                noticable.AddNotification("session.not_enough_players_in_queue", "Não há jogadores suficientes na Fila");
                 return new RequestResponse<RankingGameDetailViewModel>(noticable);
             }
 
@@ -160,18 +157,18 @@ namespace RankingUp.Application.Sessions.Services
             noticable.AddNotifications(game.Notifications);
 
             if (game.Tournament?.IsFinish ?? false)
-                noticable.AddNotification("O Ranking já foi finalizado");
+                noticable.AddNotification("session.already_finished", "O Ranking já foi finalizado");
 
             if (team2 is null || team1.Id == team2.Id)
-                noticable.AddNotification("Não há times diferentes suficientes na Fila");
+                noticable.AddNotification("session.not_enough_distinct_players_in_queue", "Não há times diferentes suficientes na Fila");
 
             if (ranking is not null && (team1.TournamentId != ranking.Id || team2?.TournamentId != ranking.Id))
-                noticable.AddNotification("Os times devem pertencer ao Ranking informado");
+                noticable.AddNotification("match.team_not_in_session", "Os times devem pertencer ao Ranking informado");
 
             if (game.Tournament is not null)
             {
                 if (gamesPlaying is not null && gamesPlaying.Count() >= game.Tournament.MatchSameTime)
-                    noticable.AddNotification("O numero maximo de jogos ao mesmo tempo foi atingido");
+                    noticable.AddNotification("session.simultaneous_matches_limit_reached", "O numero maximo de jogos ao mesmo tempo foi atingido");
             }
 
             if (noticable.Valid)
@@ -186,8 +183,9 @@ namespace RankingUp.Application.Sessions.Services
                     await _queueRepository.DeleteAsync(playerQueue);
                 }
                 game = await _matchRepository.InsertAsync(game);
+                game.RecordCreated(_timeProvider.GetUtcNow().UtcDateTime);
                 await _unitOfWork.CommitAsync();
-                _eventQueue.Enqueue(new RankingGameCreatedEvent(game.UUId, game.Tournament!.UUId, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
+                await _mediatorHandler.PublishDomainEvents(game);
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }
             return new RequestResponse<RankingGameDetailViewModel>(noticable);
@@ -212,18 +210,28 @@ namespace RankingUp.Application.Sessions.Services
             noticable.AddNotifications(game.Notifications);
 
             if (game.Tournament?.IsFinish ?? false)
-                noticable.AddNotification("O Ranking já foi finalizado");
+                noticable.AddNotification("session.already_finished", "O Ranking já foi finalizado");
 
             if (noticable.Valid)
             {
                 game.Id = orig.Id;
                 game.UUId = orig.UUId;
+                var session = game.Tournament!;
+                var playersBackToQueue = !orig.IsFinished && game.IsFinished && session.IsStart && !session.IsFinish;
+
                 await _unitOfWork.BeginTransactionAsync();
                 await _matchRepository.UpdateAsync(game);
+                if (playersBackToQueue)
+                {
+                    await _queueRepository.InsertAsync(new SessionQueueEntry(session, game.TeamOne, model.UserId));
+                    await _queueRepository.InsertAsync(new SessionQueueEntry(session, game.TeamTwo, model.UserId));
+                }
+                game.RecordUpdated(orig.IsFinished, _timeProvider.GetUtcNow().UtcDateTime);
                 await _unitOfWork.CommitAsync();
+                await _mediatorHandler.PublishDomainEvents(game);
 
-                _eventQueue.Enqueue(new RankingGameUpdatedEvent(game.UUId, game.Tournament!.UUId,
-                        game.IsFinished, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.UpdatePersonId, !orig.IsFinished && game.IsFinished, _timeProvider.GetUtcNow().UtcDateTime));
+                if (playersBackToQueue && session.AutoQueue)
+                    await CreateGameUsingQueue(session.UUId, model.UserId);
 
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }

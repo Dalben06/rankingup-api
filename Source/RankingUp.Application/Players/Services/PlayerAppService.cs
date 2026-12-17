@@ -89,7 +89,7 @@ namespace RankingUp.Application.Players.Services
             var orig = await _playerRepository.GetById(player.UUId);
 
             if (orig is null)
-                noticable.AddNotification("Jogador não encontrado!");
+                noticable.AddNotification("player.not_found", "Jogador não encontrado!");
 
 
             noticable.AddNotifications(player.Notifications);

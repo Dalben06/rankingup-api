@@ -10,7 +10,6 @@ using RankingUp.Domain.Common.Extensions;
 using RankingUp.Domain.Matches;
 using RankingUp.Domain.Players;
 using RankingUp.Domain.Sessions;
-using RankingUp.Domain.Sessions.Events;
 
 namespace RankingUp.Application.Sessions.Services
 {
@@ -23,7 +22,7 @@ namespace RankingUp.Application.Sessions.Services
         private readonly IPlayerClubRepository _playerClubsRepository;
         private readonly ISessionQueueEntryRepository _queueRepository;
         private readonly IMediatorHandler _mediatorHandler;
-        private readonly IEventQueue _eventQueue;
+        private readonly IRankingGameService _rankingGameService;
         private readonly IPlayerAppService _playerAppService;
         private readonly TimeProvider _timeProvider;
         private readonly IUnitOfWork _unitOfWork;
@@ -35,7 +34,7 @@ namespace RankingUp.Application.Sessions.Services
                                        IPlayerClubRepository playerClubsRepository,
                                        ISessionQueueEntryRepository queueRepository,
                                        IMediatorHandler mediatorHandler,
-                                       IEventQueue eventQueue,
+                                       IRankingGameService rankingGameService,
                                        IPlayerAppService playerAppService,
                                        TimeProvider timeProvider,
                                        IUnitOfWork unitOfWork)
@@ -47,7 +46,7 @@ namespace RankingUp.Application.Sessions.Services
             _playerClubsRepository = playerClubsRepository;
             _queueRepository = queueRepository;
             _mediatorHandler = mediatorHandler;
-            _eventQueue = eventQueue;
+            _rankingGameService = rankingGameService;
             _playerAppService = playerAppService;
             _timeProvider = timeProvider;
             _unitOfWork = unitOfWork;
@@ -77,26 +76,33 @@ namespace RankingUp.Application.Sessions.Services
             team.Validate();
             noticable.AddNotifications(team.Notifications);
             if (team.Tournament?.IsFinish ?? false)
-                noticable.AddNotification("O Ranking já foi finalizado");
+                noticable.AddNotification("session.already_finished", "O Ranking já foi finalizado");
 
             if (team.Tournament is not null && team.Tournament.OnlyClubMembers)
             {
                 var playersClub = await _playerClubsRepository.GetPlayerAndClubId(team.Tournament.ClubId, team.TeamId);
                 if (playersClub is null)
-                    noticable.AddNotification("Esse Ranking somente permite jogadores associados ao clube");
+                    noticable.AddNotification("session.club_members_only", "Esse Ranking somente permite jogadores associados ao clube");
             }
 
             var playerInRanking = await _participantRepository.GetAllByTournament(model.TournamentUUId);
             if (playerInRanking.Any(x => x.Player!.UUId == model.PlayerUUId))
-                noticable.AddNotification("Jogador já cadastro no Ranking");
+                noticable.AddNotification("session.player_already_joined", "Jogador já cadastro no Ranking");
 
 
             if (noticable.Valid)
             {
+                var session = team.Tournament!;
                 await _unitOfWork.BeginTransactionAsync();
                 team = await _participantRepository.InsertAsync(team);
+                await _queueRepository.InsertAsync(new SessionQueueEntry(session, team, model.UserId));
+                session.PlayerJoined(team, model.UserId, _timeProvider.GetUtcNow().UtcDateTime);
                 await _unitOfWork.CommitAsync();
-                _eventQueue.Enqueue(new PlayerInRankingEvent(team.UUId, team.Tournament!.UUId, model.UserId, PlayerRankingActionEnum.Added, _timeProvider.GetUtcNow().UtcDateTime));
+                await _mediatorHandler.PublishDomainEvents(session);
+
+                if (session.AutoQueue && session.IsStart && !session.IsFinish)
+                    await _rankingGameService.CreateGameUsingQueue(session.UUId, model.UserId);
+
                 return new RequestResponse<RankingPlayerViewModel>((await _participantRepository.GetById(team.Id))!.ToViewModel(), noticable);
             }
             return new RequestResponse<RankingPlayerViewModel>(noticable);
@@ -112,7 +118,7 @@ namespace RankingUp.Application.Sessions.Services
 
             var playerIsPlaying = await _matchRepository.GetGameNotFinishByTeamAndTournamentId(orig.Tournament!.UUId, orig.UUId);
             if (playerIsPlaying is not null)
-                noticable.AddNotification("Não pode remover um jogador em uma partida em andamento!");
+                noticable.AddNotification("session.player_in_match_in_progress", "Não pode remover um jogador em uma partida em andamento!");
 
             var playerInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(orig.Tournament.UUId))
                 .FirstOrDefault(player => player.Team!.UUId == orig.UUId);
@@ -127,8 +133,9 @@ namespace RankingUp.Application.Sessions.Services
                     await _queueRepository.DeleteAsync(playerInQueue);
                 }
                 await _participantRepository.DeleteAsync(orig);
+                orig.Tournament.PlayerLeft(orig, UseId, _timeProvider.GetUtcNow().UtcDateTime);
                 await _unitOfWork.CommitAsync();
-                _eventQueue.Enqueue(new PlayerInRankingEvent(orig.UUId, orig.Tournament.UUId, UseId, PlayerRankingActionEnum.Deleted, _timeProvider.GetUtcNow().UtcDateTime));
+                await _mediatorHandler.PublishDomainEvents(orig.Tournament);
             }
             return new NoContentResponse(noticable);
         }

@@ -96,7 +96,7 @@ Source/
 ├── RankingUp.Api                 # Entry point — controllers, SignalR hub, DI wiring, middleware
 ├── RankingUp.Domain              # Entities, repository interfaces, domain events and services
 ├── RankingUp.Application         # Application services, view models, mappings, event handlers
-└── RankingUp.Infrastructure      # Dapper repositories and SQL, DbFactory, MediatR, hosted event queue
+└── RankingUp.Infrastructure      # Dapper repositories and SQL, unit of work, migrations, domain event dispatch
 
 Test/
 ├── RankingUp.Domain.Tests
@@ -208,7 +208,7 @@ Three test projects:
 - `RankingUp.Architecture.Tests` — NetArchTest rules for the dependency direction between the four projects and
   naming.
 - `RankingUp.Integration.Tests` — needs Docker: Testcontainers starts PostgreSQL 17 and builds it through the same
-  migrations (`migrate --seed`); also the `migrate` command checks, the view model validation and event queue tests.
+  migrations (`migrate --seed`); also the unit of work and domain event dispatch tests, the `migrate` command checks and the view model validation.
 
 `dotnet build` fails on unused usings and variables (`.editorconfig`); formatting is checked with
 `dotnet format RankingUp.sln --verify-no-changes`. CI (`.github/workflows/ci.yml`) runs restore with NuGet Audit,
@@ -228,7 +228,7 @@ All runtime dependencies are open-source with permissive licenses.
 | dbup-postgresql | 7.0.1 | MIT | Versioned migrations |
 | Npgsql | 10.0.4 | PostgreSQL License | Database driver |
 | Swashbuckle.AspNetCore | 10.3.1 | MIT | |
-| Microsoft.Extensions.Hosting.Abstractions | 10.0.16 | MIT | Hosted event queue |
+| Microsoft.Extensions.Hosting.Abstractions | 10.0.16 | MIT | Logging abstractions for the migrator and the event dispatch |
 
 Versions are set in one place, `Directory.Packages.props`.
 

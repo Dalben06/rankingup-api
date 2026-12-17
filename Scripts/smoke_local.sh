@@ -42,13 +42,8 @@ for PLAYER in "$PLAYER_ONE" "$PLAYER_TWO"; do
     --data "{\"playerUUId\":\"$PLAYER\",\"tournamentUUId\":\"$RANKING_UUID\"}" >/dev/null
 done
 
-QUEUE_COUNT=0
-for _ in $(seq 1 20); do
-  QUEUE_COUNT=$(api "$BASE_URL/api/Ranking/GetPlayersOnQueue/$RANKING_UUID" | field "['data'].__len__()")
-  [ "$QUEUE_COUNT" -ge 2 ] && break
-  sleep 0.5
-done
-[ "$QUEUE_COUNT" -ge 2 ]
+QUEUE_COUNT=$(api "$BASE_URL/api/Ranking/GetPlayersOnQueue/$RANKING_UUID" | field "['data'].__len__()")
+[ "$QUEUE_COUNT" -eq 2 ]
 
 echo "==> create game from queue"
 GAME_UUID=$(api --request POST "$BASE_URL/api/Ranking/CreateGameUsingQueue/$RANKING_UUID" | field "['data']['uuId']")

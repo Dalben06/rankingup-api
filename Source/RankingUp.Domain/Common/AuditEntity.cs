@@ -2,7 +2,7 @@
 
 namespace RankingUp.Domain.Common
 {
-    public abstract class AuditEntity : BaseEntity
+    public abstract class AuditEntity : Entity
     {
         [OnlyInsert]
         public DateTimeOffset CreateDate { get; set; }

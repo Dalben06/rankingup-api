@@ -1,11 +1,12 @@
 ﻿using Dapper.Contrib.Extensions;
 using RankingUp.Domain.Common;
 using RankingUp.Domain.Sessions;
+using RankingUp.Domain.Sessions.Events;
 
 namespace RankingUp.Domain.Matches
 {
     [Table("TournamentGames")]
-    public sealed class Match : AuditEntity
+    public sealed class Match : AggregateRoot
     {
 
         public Match() : base(0)
@@ -119,7 +120,7 @@ namespace RankingUp.Domain.Matches
         {
             if (tour is null)
             {
-                this.AddNotification("Campeonato/Ranking invalido!");
+                this.AddNotification("match.session_not_found", "Campeonato/Ranking invalido!");
                 return;
             }
 
@@ -131,7 +132,7 @@ namespace RankingUp.Domain.Matches
         {
             if (Team is null)
             {
-                this.AddNotification("Time 1 invalido!");
+                this.AddNotification("match.team_one_not_found", "Time 1 invalido!");
                 return;
             }
 
@@ -143,12 +144,25 @@ namespace RankingUp.Domain.Matches
         {
             if (Team is null)
             {
-                this.AddNotification("Time 2 invalido!");
+                this.AddNotification("match.team_two_not_found", "Time 2 invalido!");
                 return;
             }
 
             TeamTwoId = Team.Id;
             TeamTwo = Team;
+        }
+
+        /// <summary>Records that the match was created; call it once the match is valid.</summary>
+        public void RecordCreated(DateTime now)
+        {
+            AddDomainEvent(new RankingGameCreatedEvent(UUId, Tournament!.UUId, TeamOne!.UUId, TeamTwo!.UUId, CreatePersonId, now));
+        }
+
+        /// <summary>Records a score update; <paramref name="wasFinished"/> is whether the match was finished before it.</summary>
+        public void RecordUpdated(bool wasFinished, DateTime now)
+        {
+            AddDomainEvent(new RankingGameUpdatedEvent(UUId, Tournament!.UUId, IsFinished, TeamOne!.UUId, TeamTwo!.UUId,
+                UpdatePersonId, !wasFinished && IsFinished, now));
         }
 
         public override void Disable(long IdUsuario)
@@ -160,7 +174,7 @@ namespace RankingUp.Domain.Matches
         public override void Validate()
         {
             if (this.IsFinished && this.TeamOneGamePoints == this.TeamTwoGamePoints)
-                this.AddNotification("Não pode finalizar um Jogo com a mesma pontuação os dois times");
+                this.AddNotification("match.finished_with_tied_score", "Não pode finalizar um Jogo com a mesma pontuação os dois times");
         }
 
 

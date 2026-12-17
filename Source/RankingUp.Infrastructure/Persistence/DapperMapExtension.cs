@@ -169,7 +169,7 @@ namespace RankingUp.Infrastructure.Persistence
 
 
 
-        public static T CoreInsert<T>(this IDbConnection connection, T entityToInsert, IDbTransaction? transaction = null, int? commandTimeout = null) where T : BaseEntity
+        public static T CoreInsert<T>(this IDbConnection connection, T entityToInsert, IDbTransaction? transaction = null, int? commandTimeout = null) where T : Entity
         {
             var isList = false;
             var type = typeof(T);
@@ -242,7 +242,7 @@ namespace RankingUp.Infrastructure.Persistence
         }
 
         public async static Task<T> CoreInsertAsync<T>(this IDbConnection connection, T entityToInsert, IDbTransaction? transaction = null,
-            int? commandTimeout = null, ISqlAdapter? sqlAdapter = null) where T : BaseEntity
+            int? commandTimeout = null, ISqlAdapter? sqlAdapter = null) where T : Entity
         {
             var type = typeof(T);
             sqlAdapter ??= GetFormatter(connection);

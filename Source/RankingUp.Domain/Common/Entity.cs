@@ -3,7 +3,7 @@ using RankingUp.Domain.Common.DataAnnotations;
 
 namespace RankingUp.Domain.Common
 {
-    public abstract class BaseEntity : Notifiable
+    public abstract class Entity : Notifiable
     {
         [Key]
         public int Id { get; set; }
@@ -12,14 +12,14 @@ namespace RankingUp.Domain.Common
         public Guid UUId { get; set; }
 
 
-        public BaseEntity()
+        public Entity()
         {
             UUId = UUId == Guid.Empty ? Guid.NewGuid() : UUId;
         }
 
         public override bool Equals(object? obj)
         {
-            var compareTo = obj as BaseEntity;
+            var compareTo = obj as Entity;
 
             if (ReferenceEquals(this, compareTo)) return true;
             if (ReferenceEquals(null, compareTo)) return false;
@@ -27,7 +27,7 @@ namespace RankingUp.Domain.Common
             return Id.Equals(compareTo.Id);
         }
 
-        public static bool operator ==(BaseEntity a, BaseEntity b)
+        public static bool operator ==(Entity a, Entity b)
         {
             if (ReferenceEquals(a, null) && ReferenceEquals(b, null))
                 return true;
@@ -38,7 +38,7 @@ namespace RankingUp.Domain.Common
             return a.Equals(b);
         }
 
-        public static bool operator !=(BaseEntity a, BaseEntity b)
+        public static bool operator !=(Entity a, Entity b)
         {
             return !(a == b);
         }
@@ -53,7 +53,7 @@ namespace RankingUp.Domain.Common
             return $"{GetType().Name} [Id={Id}] [UUId={UUId}]";
         }
 
-        public T DeepClone<T>() where T : BaseEntity
+        public T DeepClone<T>() where T : Entity
         {
             T newEntity = (T)this.MemberwiseClone();
             newEntity.Id = 0;

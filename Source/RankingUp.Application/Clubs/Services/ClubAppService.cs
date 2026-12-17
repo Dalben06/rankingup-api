@@ -83,7 +83,7 @@ namespace RankingUp.Application.Clubs.Services
             var orig = await _clubRepository.GetById(club.UUId);
 
             if (orig is null)
-                noticable.AddNotification("Clube não encontrado!");
+                noticable.AddNotification("club.not_found", "Clube não encontrado!");
 
             club.Validate();
             noticable.AddNotifications(club.Notifications);
