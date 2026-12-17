@@ -236,10 +236,30 @@ Every step below also needs:
   validation error; both returned 500 on `main` (2026-12-17, #45).
 
 ### 2.4 Move Players
-- [ ] The old Player projects are gone from `RankingUp.sln`.
-- [ ] `grep -rn AutoMapper` in the Players context is empty.
-- [ ] Zero nullable warnings in the moved code.
-- [ ] Smoke passes with identical responses (JSON diff before/after).
+- [x] The old Player projects are gone from `RankingUp.sln`.
+  Evidence: `grep -c "RankingUp.Player" RankingUp.sln` → 0; `dotnet sln list` → 8 source + 3 test projects;
+  `Source/RankingUp.Player.*` deleted; code now in `RankingUp.Domain/Players`, `RankingUp.Application/Players` and
+  `RankingUp.Infrastructure/Persistence/Players`; entities `Players`, `PlayerClubs`, `PlayerSports` renamed `Player`,
+  `PlayerClub`, `PlayerSport` with their `[Table]` names kept (2026-12-17).
+- [x] `grep -rn AutoMapper` in the Players context is empty.
+  Evidence: `grep -rn AutoMapper Source/*/Players Source/*/Persistence/Players` → exit 1 (no match); mapping in
+  `Application/Players/Mappings/PlayerMappings.cs`; `AutoMapperConfig` registers only the Tournament profile
+  (2026-12-17).
+- [x] Zero nullable warnings in the moved code.
+  Evidence: `dotnet build RankingUp.sln -c Release --no-incremental` → 0 warnings, 0 errors; `dotnet format
+  --verify-no-changes` exit 0; `dotnet test` → Domain.Tests 2/2, Architecture.Tests 4/4, Integration.Tests 19/19
+  (2026-12-17).
+- [x] Smoke passes with identical responses (JSON diff before/after).
+  Evidence: on a fresh `docker compose down -v && up --build --wait`, `main` and this branch return identical JSON
+  and status codes (`diff -r` empty) for `swagger.json` and 50 calls: `Player/GetAll`, `GetPlayer` (seeded,
+  unknown, created), `GetPlayersFromClub` (seeded, unknown), `CreatePlayer` (with club, explicit `uuId` + sport,
+  minimal, no name, long description, null phone, unknown club/sport, duplicate `uuId` → 500 on both),
+  `UpdatePlayer` (full, with club/sport lists, empty lists, unknown, invalid), `AddSport`/`AddClub` (new,
+  duplicate, unknown sport/club, unknown player), `RemoveSport`/`RemoveClub` (existing, again, unknown),
+  `Ranking/CreateRanking`, `AddPlayer` (new, duplicate), `AddPlayerQuickly` (existing phone, new, no name, no
+  phone), ranking players and queue; generated UUIDs, dates and trace ids normalized; two runs on `main` are
+  identical. `smoke_local.sh` → "smoke OK"; `id -u` in the API container → 1654; `docker buildx build --platform
+  linux/amd64` exit 0 (2026-12-17).
 
 ### 2.5 Move Tournament as Sessions + Matches
 - [ ] The old Tournament projects and `RankingUp.Background.Service` are gone from `RankingUp.sln`.
