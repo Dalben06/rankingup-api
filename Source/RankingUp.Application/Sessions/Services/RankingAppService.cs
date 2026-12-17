@@ -22,6 +22,7 @@ namespace RankingUp.Application.Sessions.Services
         private readonly ISessionQueueEntryRepository _queueRepository;
         private readonly IClubRepository _clubRepository;
         private readonly IMediatorHandler _mediatorHandler;
+        private readonly IEventQueue _eventQueue;
         private readonly TimeProvider _timeProvider;
 
         public RankingAppService(IRankingSessionRepository sessionRepository,
@@ -30,6 +31,7 @@ namespace RankingUp.Application.Sessions.Services
             ISessionQueueEntryRepository queueRepository,
             IClubRepository clubRepository,
             IMediatorHandler mediatorHandler,
+            IEventQueue eventQueue,
             TimeProvider timeProvider)
         {
             _sessionRepository = sessionRepository;
@@ -38,6 +40,7 @@ namespace RankingUp.Application.Sessions.Services
             _queueRepository = queueRepository;
             _clubRepository = clubRepository;
             _mediatorHandler = mediatorHandler;
+            _eventQueue = eventQueue;
             _timeProvider = timeProvider;
         }
 
@@ -121,7 +124,7 @@ namespace RankingUp.Application.Sessions.Services
                     scope.Complete();
                 }
                 if (rank.IsStart)
-                    QueueTaskEvent.Instance.AddTask(new RankingStartedEvent(rank.UUId, rank.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
+                    _eventQueue.Enqueue(new RankingStartedEvent(rank.UUId, rank.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
 
                 return new RequestResponse<RankingDetailViewModel>((await _sessionRepository.GetById(rank.Id))!.ToDetailViewModel(), noticable);
             }
@@ -150,7 +153,7 @@ namespace RankingUp.Application.Sessions.Services
                     await _sessionRepository.UpdateAsync(orig);
                     scope.Complete();
                 }
-                QueueTaskEvent.Instance.AddTask(new RankingStartedEvent(orig.UUId, UseId, _timeProvider.GetUtcNow().UtcDateTime));
+                _eventQueue.Enqueue(new RankingStartedEvent(orig.UUId, UseId, _timeProvider.GetUtcNow().UtcDateTime));
             }
             return new NoContentResponse(noticable);
         }
@@ -176,7 +179,7 @@ namespace RankingUp.Application.Sessions.Services
                     }
                     scope.Complete();
                 }
-                QueueTaskEvent.Instance.AddTask(new RankingEndedEvent(orig.UUId, UseId, _timeProvider.GetUtcNow().UtcDateTime));
+                _eventQueue.Enqueue(new RankingEndedEvent(orig.UUId, UseId, _timeProvider.GetUtcNow().UtcDateTime));
             }
             return new NoContentResponse(noticable);
         }

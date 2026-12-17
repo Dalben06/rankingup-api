@@ -140,7 +140,7 @@ context has a `Mappings/` folder in the Application project with static extensio
   in process (e.g. to SignalR).
 - The Elo rating is updated in the **same transaction** that confirms the match.
 - The 24-hour auto-confirmation of friendlies runs as a periodic job that queries the database.
-- The static in-memory queue (`QueueTaskEvent.Instance`) is replaced by this flow.
+- The in-memory queue (`QueueTaskEvent`, behind `IEventQueue`) is replaced by this flow.
 
 **Why:**
 - Ratings must never diverge from confirmed results.

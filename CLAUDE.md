@@ -50,7 +50,8 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
 - Flow: controller → application service → repository interface (Domain) → Dapper repository (`Infrastructure/Persistence`).
 - SQL and Dapper multi-mapping live only in `RankingUp.Infrastructure/Persistence`.
 - DI registration in `Setup/DependencyInjection.cs`; mappings are static extension methods in `Application/<Context>/Mappings`.
-- Session events: in-memory queue (`QueueTaskEvent`) + hosted service (`Infrastructure/Messaging`) + MediatR handlers;
+- Session events: services enqueue through `IEventQueue`; the in-memory queue (`QueueTaskEvent`) and its hosted service
+  live in `Infrastructure/Messaging` and run the MediatR handlers;
   SignalR updates go through `ISessionLiveUpdates`, implemented next to the hub in `RankingUp.Api/Hubs`. Not durable;
   replaced in plan step 3.3.
 

@@ -20,6 +20,7 @@ namespace RankingUp.Application.Sessions.Services
         private readonly IMatchRepository _matchRepository;
         private readonly ISessionQueueEntryRepository _queueRepository;
         private readonly IMediatorHandler _mediatorHandler;
+        private readonly IEventQueue _eventQueue;
         private readonly TimeProvider _timeProvider;
 
         public RankingGameAppService(IRankingSessionRepository sessionRepository,
@@ -27,6 +28,7 @@ namespace RankingUp.Application.Sessions.Services
                                      IMatchRepository matchRepository,
                                      ISessionQueueEntryRepository queueRepository,
                                      IMediatorHandler mediatorHandler,
+                                     IEventQueue eventQueue,
                                      TimeProvider timeProvider)
         {
             _sessionRepository = sessionRepository;
@@ -34,6 +36,7 @@ namespace RankingUp.Application.Sessions.Services
             _matchRepository = matchRepository;
             _queueRepository = queueRepository;
             _mediatorHandler = mediatorHandler;
+            _eventQueue = eventQueue;
             _timeProvider = timeProvider;
         }
 
@@ -119,7 +122,7 @@ namespace RankingUp.Application.Sessions.Services
                     game = await _matchRepository.InsertAsync(game);
                     scope.Complete();
                 }
-                QueueTaskEvent.Instance.AddTask(new RankingGameCreatedEvent(game.UUId, game.Tournament!.UUId, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
+                _eventQueue.Enqueue(new RankingGameCreatedEvent(game.UUId, game.Tournament!.UUId, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }
             return new RequestResponse<RankingGameDetailViewModel>(noticable);
@@ -200,7 +203,7 @@ namespace RankingUp.Application.Sessions.Services
                     game = await _matchRepository.InsertAsync(game);
                     scope.Complete();
                 }
-                QueueTaskEvent.Instance.AddTask(new RankingGameCreatedEvent(game.UUId, game.Tournament!.UUId, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
+                _eventQueue.Enqueue(new RankingGameCreatedEvent(game.UUId, game.Tournament!.UUId, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.CreatePersonId, _timeProvider.GetUtcNow().UtcDateTime));
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }
             return new RequestResponse<RankingGameDetailViewModel>(noticable);
@@ -237,7 +240,7 @@ namespace RankingUp.Application.Sessions.Services
                     scope.Complete();
                 }
 
-                QueueTaskEvent.Instance.AddTask(new RankingGameUpdatedEvent(game.UUId, game.Tournament!.UUId,
+                _eventQueue.Enqueue(new RankingGameUpdatedEvent(game.UUId, game.Tournament!.UUId,
                         game.IsFinished, game.TeamOne!.UUId, game.TeamTwo!.UUId, game.UpdatePersonId, !orig.IsFinished && game.IsFinished, _timeProvider.GetUtcNow().UtcDateTime));
 
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);

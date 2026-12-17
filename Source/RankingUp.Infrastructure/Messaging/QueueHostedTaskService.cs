@@ -1,16 +1,17 @@
 ﻿using Microsoft.Extensions.Hosting;
-using RankingUp.Application.Common.Messaging;
 using System.Diagnostics;
 
 namespace RankingUp.Infrastructure.Messaging
 {
     public sealed class QueueHostedTaskService : BackgroundService
     {
+        private readonly QueueTaskEvent _queue;
         private readonly IRunEventTaskService _runEventTaskService;
         private const int MaxQueueMillisegundsSecundsToRead = 100;
 
-        public QueueHostedTaskService(IRunEventTaskService runEventTaskService)
+        public QueueHostedTaskService(QueueTaskEvent queue, IRunEventTaskService runEventTaskService)
         {
+            _queue = queue;
             _runEventTaskService = runEventTaskService;
         }
 
@@ -24,7 +25,7 @@ namespace RankingUp.Infrastructure.Messaging
             Debug.WriteLine($"Start to read the queue to execute");
             while (!stoppingToken.IsCancellationRequested)
             {
-                if (!QueueTaskEvent.Instance.TryDequeue(out var eventExecution))
+                if (!_queue.TryDequeue(out var eventExecution))
                 {
                     await Task.Delay(TimeSpan.FromMilliseconds(MaxQueueMillisegundsSecundsToRead), stoppingToken);
                     continue;
@@ -41,7 +42,7 @@ namespace RankingUp.Infrastructure.Messaging
                 catch (Exception ex)
                 {
                     Debug.WriteLine(ex, "Error occurred executing task work item.");
-                    QueueTaskEvent.Instance.AddTask(eventExecution);
+                    _queue.Enqueue(eventExecution);
                     await Task.Delay(TimeSpan.FromMilliseconds(MaxQueueMillisegundsSecundsToRead), stoppingToken);
                 }
             }

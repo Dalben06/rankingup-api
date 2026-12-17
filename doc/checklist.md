@@ -265,9 +265,10 @@ Every step below also needs:
 - [x] The old Tournament projects and `RankingUp.Background.Service` are gone from `RankingUp.sln`.
   Evidence: `grep -c "Tournament\|Background" RankingUp.sln` → 0; `Source/RankingUp.Tournament.*` and
   `Source/RankingUp.Background.Service` deleted. Code now in `Domain/Sessions`, `Domain/Matches`, `Application/Sessions`,
-  `Application/Matches`, `Infrastructure/Persistence/Sessions`, `Infrastructure/Persistence/Matches`; the hosted queue in
-  `Infrastructure/Messaging` (its `QueueTaskEvent` in `Application/Common/Messaging`, because the application services
-  enqueue and may not reference Infrastructure); `RankingHub` in `Api/Hubs`, reached from the handler through
+  `Application/Matches`, `Infrastructure/Persistence/Sessions`, `Infrastructure/Persistence/Matches`; the event queue
+  (`QueueTaskEvent`, no longer a static singleton) and its hosted service in `Infrastructure/Messaging`, reached by the
+  application services through `IEventQueue` (`Application/Common/Messaging`), registered as one singleton for both;
+  `QueueTaskEventTests` check its order; `RankingHub` in `Api/Hubs`, reached from the handler through
   `ISessionLiveUpdates` (new rule `Application_does_not_depend_on_aspnetcore` fails on a probe type using SignalR, then
   passes once removed). Renamed with `[Table]` kept: `Tournaments` → `RankingSession`, `TournamentTeam` →
   `SessionParticipant` (`TournamentTeams`), `RankingQueue` → `SessionQueueEntry` (`RankingQueues`), `TournamentGame` →
@@ -279,7 +280,7 @@ Every step below also needs:
   and `Application/Matches/Mappings/MatchMappings.cs`; `Setup/AutoMapperConfig.cs` deleted (2026-12-17, #47).
 - [x] Zero nullable warnings in the moved code.
   Evidence: `dotnet build RankingUp.sln -c Release --no-incremental` → 0 warnings, 0 errors; `dotnet format
-  --verify-no-changes` exit 0; `dotnet test` → Domain.Tests 2/2, Architecture.Tests 5/5, Integration.Tests 19/19
+  --verify-no-changes` exit 0; `dotnet test` → Domain.Tests 2/2, Architecture.Tests 5/5, Integration.Tests 21/21
   (2026-12-17, #47).
 - [x] Smoke passes with identical responses (JSON diff before/after).
   Evidence: on a fresh `docker compose down -v && up --build --wait`, `main` and this branch return identical JSON and

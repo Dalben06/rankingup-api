@@ -33,7 +33,7 @@ dotnet test RankingUp.sln --no-build --no-restore
 - The code lives in four projects, `RankingUp.Domain`, `RankingUp.Application`, `RankingUp.Infrastructure` and `RankingUp.Api`, with one folder per context (Sports, Clubs, Players, Sessions, Matches).
 - The practical flow is API controller -> application service -> domain repository interface -> repository/raw Dapper SQL in `RankingUp.Infrastructure/Persistence`. Keep SQL and Dapper multi-mapping there.
 - Register services and repositories in `Source/RankingUp.Api/Setup/DependencyInjection.cs`. Mapping is by hand, with static extension methods in `Application/<Context>/Mappings`; there is no AutoMapper.
-- Session domain events use an in-memory singleton queue (`Application/Common/Messaging/QueueTaskEvent`) polled by a hosted service in `Infrastructure/Messaging`, then MediatR handlers update persistence and publish SignalR messages through `ISessionLiveUpdates`, implemented with the hub in `RankingUp.Api/Hubs`. The application project does not depend on ASP.NET Core. This queue is not durable across process restarts and is replaced in plan step 3.3.
+- Session domain events are enqueued through `IEventQueue` (`Application/Common/Messaging`); its in-memory singleton implementation, `QueueTaskEvent`, is polled by a hosted service, both in `Infrastructure/Messaging`, then MediatR handlers update persistence and publish SignalR messages through `ISessionLiveUpdates`, implemented with the hub in `RankingUp.Api/Hubs`. The application project does not depend on ASP.NET Core. This queue is not durable across process restarts and is replaced in plan step 3.3.
 
 ## Persistence conventions
 
