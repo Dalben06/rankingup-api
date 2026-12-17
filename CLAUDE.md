@@ -4,7 +4,7 @@ Platform for organizing matches, competitions and sports communities, connecting
 Full briefing: `doc/briefing.md` · Current state: `doc/current-state.md` · Build plan: `doc/plan-main-workflow.md` ·
 Checklist: `doc/checklist.md` ·
 Product decisions: `doc/product-decisions.md` · Tech decisions: `doc/tech-plan.md` · Spec: `doc/spec-main-workflow.md` ·
-Future features: `doc/future-feature.md`.
+Future features: `doc/future-feature.md` · Technical backlog: `doc/tech-backlog.md`.
 
 ## Language
 
