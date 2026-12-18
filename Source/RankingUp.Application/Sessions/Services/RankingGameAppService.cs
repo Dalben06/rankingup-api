@@ -168,11 +168,13 @@ namespace RankingUp.Application.Sessions.Services
                     await _queueRepository.InsertAsync(new SessionQueueEntry(session, game.TeamTwo, model.UserId));
                 }
                 game.RecordUpdated(orig.IsFinished, _timeProvider.GetUtcNow().UtcDateTime);
+                var autoMatch = playersBackToQueue && session.AutoQueue
+                    ? (await _matchmaker.CreateMatchFromQueueAsync(session.UUId, model.UserId)).Match
+                    : null;
                 await _unitOfWork.CommitAsync();
                 await _mediatorHandler.PublishDomainEvents(game);
-
-                if (playersBackToQueue && session.AutoQueue)
-                    await CreateGameUsingQueue(session.UUId, model.UserId);
+                if (autoMatch is not null)
+                    await _mediatorHandler.PublishDomainEvents(autoMatch);
 
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }

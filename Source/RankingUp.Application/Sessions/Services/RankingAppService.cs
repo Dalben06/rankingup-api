@@ -21,7 +21,7 @@ namespace RankingUp.Application.Sessions.Services
         private readonly ISessionQueueEntryRepository _queueRepository;
         private readonly IClubRepository _clubRepository;
         private readonly IMediatorHandler _mediatorHandler;
-        private readonly IRankingGameService _rankingGameService;
+        private readonly SessionQueueMatchmaker _matchmaker;
         private readonly TimeProvider _timeProvider;
         private readonly IUnitOfWork _unitOfWork;
 
@@ -31,7 +31,7 @@ namespace RankingUp.Application.Sessions.Services
             ISessionQueueEntryRepository queueRepository,
             IClubRepository clubRepository,
             IMediatorHandler mediatorHandler,
-            IRankingGameService rankingGameService,
+            SessionQueueMatchmaker matchmaker,
             TimeProvider timeProvider,
             IUnitOfWork unitOfWork)
         {
@@ -41,7 +41,7 @@ namespace RankingUp.Application.Sessions.Services
             _queueRepository = queueRepository;
             _clubRepository = clubRepository;
             _mediatorHandler = mediatorHandler;
-            _rankingGameService = rankingGameService;
+            _matchmaker = matchmaker;
             _timeProvider = timeProvider;
             _unitOfWork = unitOfWork;
         }
@@ -143,10 +143,11 @@ namespace RankingUp.Application.Sessions.Services
             {
                 await _unitOfWork.BeginTransactionAsync();
                 await _sessionRepository.UpdateAsync(orig);
+                var autoMatches = orig.AutoQueue ? await CreateMatchesFromQueue(orig, UseId) : [];
                 await _unitOfWork.CommitAsync();
                 await _mediatorHandler.PublishDomainEvents(orig);
-                if (orig.AutoQueue)
-                    await CreateGamesFromQueue(orig, UseId);
+                foreach (var match in autoMatches)
+                    await _mediatorHandler.PublishDomainEvents(match);
             }
             return new NoContentResponse(noticable);
         }
@@ -225,11 +226,16 @@ namespace RankingUp.Application.Sessions.Services
         }
 
         /// <summary>Calls one match for every two players already waiting in the queue of an automatic-queue session.</summary>
-        private async Task CreateGamesFromQueue(RankingSession session, int UserId)
+        /// <summary>
+        /// Pairs the queued players into matches inside the caller's transaction, until a rule (e.g. the
+        /// simultaneous-match limit or too few players) stops it.
+        /// </summary>
+        private async Task<List<Match>> CreateMatchesFromQueue(RankingSession session, int UserId)
         {
-            var playersInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(session.UUId)).Count();
-            for (int i = 0; i < playersInQueue; i += 2)
-                await _rankingGameService.CreateGameUsingQueue(session.UUId, UserId);
+            var matches = new List<Match>();
+            while ((await _matchmaker.CreateMatchFromQueueAsync(session.UUId, UserId)).Match is { } match)
+                matches.Add(match);
+            return matches;
         }
     }
 }
