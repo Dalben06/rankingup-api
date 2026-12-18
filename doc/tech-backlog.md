@@ -10,16 +10,16 @@ Related: [tech plan](tech-plan.md) · [future features](future-feature.md) (prod
 
 | # | Item | Risk of doing it | Gain today | Revisit when |
 |---|---|---|---|---|
-| 1 | Swashbuckle.AspNetCore 10 → 11 | Low | Medium | Before step 3.4 adds Swagger security, or a security advisory |
+| 1 | Swashbuckle.AspNetCore 10 → 11 | Low | Medium | Done (2026-12-18, #60) |
 | 2 | Npgsql 10 → 11 | Low (technical), Medium (policy) | Low | The move to .NET 11 is decided, a security advisory, or step 3.1 needs it |
-| 3 | Auto-queue match created outside the join transaction | Low | Low | Done in plan step 3.5; closes when it is merged |
+| 3 | Auto-queue match created outside the join transaction | Low | Low | Done in step 3.5 (#59, merged 2026-12-17) |
 | 4 | Remove the `Microsoft.Bcl.Cryptography` pin | Low | Low | `Microsoft.IdentityModel.Tokens` depends on `Microsoft.Bcl.Cryptography` ≥ 10.0.16 |
 | 5 | Unknown session id answers 500 | Low | Low | Step 5.4 (sessions: create and join) |
 | 6 | Club-join and sport-link responses carry empty ids | Low | Low | Step 5.1 (clubs) |
 | 7 | Request body can choose the id of a new resource | Low | Medium | Steps 5.1 and 5.4 rewrite these writes |
 
-Both were reviewed on 2026-12-17 and deferred by the owner. Their Dependabot pull requests (#31, #34)
-were closed, and `.github/dependabot.yml` ignores their major updates until the owner picks them up.
+Items 1 and 2 were reviewed on 2026-12-17 and deferred by the owner. Their Dependabot pull requests (#31, #34)
+were closed. Item 1 was picked up on 2026-12-18; `.github/dependabot.yml` still ignores item 2's major updates.
 
 How they were checked: each pull request's branch merged with `main` in a separate worktree;
 `dotnet list package --include-transitive` compared with `main`; Release build, tests, `docker compose`
@@ -42,6 +42,11 @@ smoke check and `/swagger/v1/swagger.json` compared with `main`.
 - **How:** remove its `ignore` entry in `.github/dependabot.yml` (or bump `Directory.Packages.props`),
   then repeat the checks above. Migration guide:
   https://github.com/domaindrivendev/Swashbuckle.AspNetCore/blob/master/docs/migrating-to-v11.md
+- **Done (owner, 2026-12-18, #60):** `Swashbuckle.AspNetCore` 11.0.1 (`Microsoft.OpenApi` 3.11.0); its Dependabot
+  ignore entry is removed. The Swagger bearer setup from step 3.4a needed no change. Checks: restore with NuGet
+  Audit, Release build 0 warnings, tests 2/10/75, `dotnet format --verify-no-changes` exit 0, compose healthy,
+  `/swagger` and `/swagger/v1/swagger.json` → 200, document still OpenAPI 3.0.4 with the `Bearer` scheme on the
+  24 operations that require sign-in.
 
 ## 2. Npgsql 10.0.4 → 11.0.0
 
@@ -78,6 +83,7 @@ smoke check and `/swagger/v1/swagger.json` compared with `main`.
 - **Done in step 3.5:** `AddPlayer`, `StartRanking` and `UpdateGame` create their matches through
   `SessionQueueMatchmaker` inside their own transaction; a rule that blocks the match leaves the main change alone.
   `AutoQueueMatchTransactionTests` covers the failure and the single commit for each. No open question is left.
+- **Closed:** step 3.5 (#59) merged on 2026-12-17.
 
 ## 4. Remove the `Microsoft.Bcl.Cryptography` pin
 

@@ -247,7 +247,7 @@ All runtime dependencies are open-source with permissive licenses.
 | Dapper.Contrib | 2.0.78 | Apache-2.0 | |
 | dbup-postgresql | 7.0.1 | MIT | Versioned migrations |
 | Npgsql | 10.0.4 | PostgreSQL License | Database driver |
-| Swashbuckle.AspNetCore | 10.3.1 | MIT | |
+| Swashbuckle.AspNetCore | 11.0.1 | MIT | |
 | Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.16 | MIT | Validates our own JWT (tech plan decision 8) |
 | Microsoft.Bcl.Cryptography | 10.0.16 | MIT | Lifts JwtBearer's transitive 10.0.2 to the patched version (GHSA-jhxf-6qff-p2jg) |
 
