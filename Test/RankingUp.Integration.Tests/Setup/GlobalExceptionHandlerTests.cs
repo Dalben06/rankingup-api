@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace RankingUp.Integration.Tests.Setup;
 
-/// <summary>Exceptions that escape a request still answer with a catalog code and no text (plan step 3.4b).</summary>
+/// <summary>Exceptions that escape a request still answer with a catalog code and no text (plan steps 3.4b and 3.4c).</summary>
 [TestClass]
 public class GlobalExceptionHandlerTests
 {
@@ -18,6 +18,24 @@ public class GlobalExceptionHandlerTests
 
         Assert.AreEqual(StatusCodes.Status400BadRequest, status);
         Assert.AreEqual("""{"success":false,"errors":[{"code":"club.not_found","args":{}}]}""", body);
+    }
+
+    [TestMethod]
+    public async Task A_body_too_large_keeps_413_with_request_body_too_large()
+    {
+        var (status, body) = await Handle(new BadHttpRequestException("Request body too large.", StatusCodes.Status413PayloadTooLarge));
+
+        Assert.AreEqual(StatusCodes.Status413PayloadTooLarge, status);
+        Assert.AreEqual("""{"success":false,"errors":[{"code":"request.body_too_large","args":{}}]}""", body);
+    }
+
+    [TestMethod]
+    public async Task Another_request_the_server_refuses_to_read_keeps_its_status_with_request_invalid()
+    {
+        var (status, body) = await Handle(new BadHttpRequestException("Unexpected end of request content."));
+
+        Assert.AreEqual(StatusCodes.Status400BadRequest, status);
+        Assert.AreEqual("""{"success":false,"errors":[{"code":"request.invalid","args":{}}]}""", body);
     }
 
     [TestMethod]

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using RankingUp.Api.Errors;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -22,8 +23,28 @@ internal sealed class RankingUpApi(string connectionString) : WebApplicationFact
         builder.UseSetting("Jwt:SigningKey", SigningKey);
     }
 
-    public static async Task<ApiResponse> PostAsync(HttpClient client, string route, object body)
-        => await ApiResponse.ReadAsync(await client.PostAsJsonAsync(route, body));
+    public const string DemoClub = "11111111-1111-4111-8111-111111111111";
+    public const string DemoPlayerOne = "22222222-2222-4222-8222-222222222221";
+    public const string DemoPlayerTwo = "22222222-2222-4222-8222-222222222222";
+
+    /// <summary>A client of a person who signed up and signed in: every request carries their access token.</summary>
+    public async Task<HttpClient> CreateSignedInClientAsync(string name, string email)
+    {
+        const string password = "journey-secret";
+        var client = CreateClient();
+        var signUp = await PostAsync(client, "/api/accounts", new { name, email, password });
+        Assert.AreEqual(HttpStatusCode.Created, signUp.Message.StatusCode, $"Sign up {email}");
+        var signIn = await PostAsync(client, "/api/tokens", new { email, password });
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", signIn.Data.GetProperty("accessToken").GetString());
+        return client;
+    }
+
+    public static async Task<ApiResponse> PostAsync(HttpClient client, string route, object? body = null)
+        => await ApiResponse.ReadAsync(await client.PostAsJsonAsync(route, body ?? new { }));
+
+    public static async Task<ApiResponse> PutAsync(HttpClient client, string route, object body)
+        => await ApiResponse.ReadAsync(await client.PutAsJsonAsync(route, body));
 
     public static async Task<ApiResponse> SendAsync(HttpClient client, HttpMethod method, string route, HttpContent? content = null)
     {
