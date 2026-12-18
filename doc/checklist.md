@@ -420,6 +420,12 @@ Every step below also needs:
 - [ ] `doc/api-routes.md` lists every old route and its replacement.
 - [ ] `smoke_local.sh` is replaced by the first journeys.
 
+### 3.5 Auto-queue match in the join transaction
+- [ ] A failing automatic match creation leaves no participant, queue entry or match, and publishes no
+  event.
+- [ ] The normal path writes participant, queue entries and match in one commit.
+- [ ] Smoke (or, from 3.4c on, the journeys) passes.
+
 ---
 
 ## Phase 4 — Continuous deployment to staging

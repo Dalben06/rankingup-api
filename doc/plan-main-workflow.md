@@ -271,6 +271,16 @@ so the contract may change freely; smoke keeps passing in 3.4a and 3.4b and is r
   - `doc/api-routes.md` lists every old route and its replacement.
   - The journeys replace `smoke_local.sh` and pass.
 
+### 3.5 Auto-queue match in the join transaction (owner, 2026-12-17)
+- Since 3.3, joining a started `autoQueue` session (`AddPlayer`) commits the participant and the queue
+  entry, then creates the automatic match in a second transaction; if that fails the player stays
+  joined and the request returns 500 (tech backlog item 3).
+- The automatic match is created inside the join's own unit of work: participant, queue entries and
+  match commit together or not at all. Domain events are still published after that single commit.
+- **Done when:** an integration test shows that when creating the automatic match fails, the join
+  leaves no participant, queue entry or match and publishes no event; another shows the normal path
+  writes all three in one commit; smoke passes (from 3.4c on: the journeys).
+
 ---
 
 ## Phase 4 — Continuous deployment to staging (decision 20)
@@ -537,6 +547,8 @@ Answered by the owner on 2026-12-14. Step 0.0 records them in the product and te
 | Lockout and password (2026-12-17) | 5 wrong passwords → 15 minutes locked; password ≥ 8 characters, no other rule | 3.4a |
 | Sign-up fields (2026-12-17) | Name, email and password | 3.4a |
 | JWT key (2026-12-17) | HS256; key from User Secrets or environment variable; fixed issuer and audience | 3.4a |
+| Auto-queue match (2026-12-17) | Created in the join's transaction (atomic); scheduled as step 3.5 | 3.5 |
+| JwtBearer advisory (2026-12-17) | Pin the transitive `Microsoft.Bcl.Cryptography` to 10.0.16 until `Microsoft.IdentityModel.Tokens` depends on a fixed version (tech backlog item 4) | 3.4a |
 | Hosting and infrastructure | Decided; recorded only in the local infrastructure document (`infra/README.md`, not versioned) | 4.1 |
 
 ## Packages
