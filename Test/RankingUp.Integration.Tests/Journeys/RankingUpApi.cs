@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using RankingUp.Api.Errors;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -24,6 +25,12 @@ internal sealed class RankingUpApi(string connectionString) : WebApplicationFact
     public static async Task<ApiResponse> PostAsync(HttpClient client, string route, object body)
         => await ApiResponse.ReadAsync(await client.PostAsJsonAsync(route, body));
 
+    public static async Task<ApiResponse> SendAsync(HttpClient client, HttpMethod method, string route, HttpContent? content = null)
+    {
+        using var request = new HttpRequestMessage(method, route) { Content = content };
+        return await ApiResponse.ReadAsync(await client.SendAsync(request));
+    }
+
     public static async Task<ApiResponse> GetAsync(HttpClient client, string route, string? accessToken = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, route);
@@ -33,17 +40,46 @@ internal sealed class RankingUpApi(string connectionString) : WebApplicationFact
     }
 }
 
-/// <summary>A response and its <c>{ success, data }</c> or <c>{ success, errors }</c> envelope, when it has a body.</summary>
+/// <summary>
+/// A response and its <c>{ success, data }</c> or <c>{ success, errors }</c> envelope, when it has a body. Every error
+/// response read here is checked (plan step 3.4b): the envelope with at least one error, each error only a catalog
+/// <c>code</c> and its <c>args</c>, and no text.
+/// </summary>
 internal sealed record ApiResponse(HttpResponseMessage Message, JsonElement Body)
 {
     public JsonElement Data => Body.GetProperty("data");
 
-    public IReadOnlyList<string> Errors => [.. Body.GetProperty("errors").EnumerateArray().Select(error => error.GetString()!)];
+    /// <summary>The codes of the errors, in order.</summary>
+    public IReadOnlyList<string> Errors => [.. Body.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("code").GetString()!)];
+
+    /// <summary>The <c>args</c> of the only error.</summary>
+    public JsonElement ErrorArgs => Body.GetProperty("errors").EnumerateArray().Single().GetProperty("args");
 
     public static async Task<ApiResponse> ReadAsync(HttpResponseMessage message)
     {
         var content = await message.Content.ReadAsStringAsync();
         var body = string.IsNullOrEmpty(content) ? default : JsonDocument.Parse(content).RootElement.Clone();
+        if (!message.IsSuccessStatusCode)
+            AssertErrorEnvelope(message, content, body);
         return new ApiResponse(message, body);
+    }
+
+    private static void AssertErrorEnvelope(HttpResponseMessage message, string content, JsonElement body)
+    {
+        var request = $"{message.RequestMessage?.Method} {message.RequestMessage?.RequestUri?.AbsolutePath} → {(int)message.StatusCode}";
+        Assert.AreEqual(JsonValueKind.Object, body.ValueKind, $"{request} has no error envelope: '{content}'.");
+        CollectionAssert.AreEquivalent(new[] { "success", "errors" }, body.EnumerateObject().Select(property => property.Name).ToArray(), request);
+        Assert.IsFalse(body.GetProperty("success").GetBoolean(), request);
+
+        var errors = body.GetProperty("errors").EnumerateArray().ToList();
+        Assert.IsNotEmpty(errors, $"{request} has no errors.");
+        foreach (var error in errors)
+        {
+            CollectionAssert.AreEquivalent(new[] { "code", "args" }, error.EnumerateObject().Select(property => property.Name).ToArray(), request);
+            var code = error.GetProperty("code").GetString()!;
+            Assert.IsTrue(ErrorCatalog.Contains(code), $"{request} sent '{code}', which is not in an error catalog.");
+            Assert.AreEqual(JsonValueKind.Object, error.GetProperty("args").ValueKind, request);
+        }
+        Assert.IsFalse(content.Any(character => character > 127), $"{request} sent text: '{content}'.");
     }
 }

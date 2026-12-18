@@ -18,7 +18,6 @@ namespace RankingUp.Integration.Tests.Journeys;
 [TestClass]
 public class SignUpJourneyTests
 {
-    private const string LockedOutMessage = "Muitas tentativas. Tente novamente mais tarde.";
     private static readonly PostgreSqlContainer Database = PostgresContainer.Create();
     private static RankingUpApi Api = null!;
 
@@ -90,6 +89,7 @@ public class SignUpJourneyTests
         var me = await RankingUpApi.GetAsync(client, "/api/me");
 
         Assert.AreEqual(HttpStatusCode.Unauthorized, me.Message.StatusCode);
+        CollectionAssert.AreEqual(new[] { "auth.sign_in_required" }, me.Errors.ToArray());
     }
 
     [TestMethod]
@@ -108,6 +108,7 @@ public class SignUpJourneyTests
         var me = await RankingUpApi.GetAsync(client, "/api/me", forged);
 
         Assert.AreEqual(HttpStatusCode.Unauthorized, me.Message.StatusCode);
+        CollectionAssert.AreEqual(new[] { "auth.sign_in_required" }, me.Errors.ToArray());
     }
 
     [TestMethod]
@@ -120,15 +121,15 @@ public class SignUpJourneyTests
         {
             var wrong = await SignIn(client, "carla@example.com", "wrong-password");
             Assert.AreEqual(HttpStatusCode.BadRequest, wrong.Message.StatusCode);
-            CollectionAssert.AreEqual(new[] { "E-mail ou senha inválidos." }, wrong.Errors.ToArray());
+            CollectionAssert.AreEqual(new[] { "auth.invalid_credentials" }, wrong.Errors.ToArray());
         }
         var fifth = await SignIn(client, "carla@example.com", "wrong-password");
         var right = await SignIn(client, "carla@example.com", "carla-secret");
 
-        // Screen shows: "Too many attempts — try again later", even with the right password.
-        CollectionAssert.AreEqual(new[] { LockedOutMessage }, fifth.Errors.ToArray());
+        // Screen shows: "Too many attempts — try again later" (auth.locked_out), even with the right password.
+        CollectionAssert.AreEqual(new[] { "auth.locked_out" }, fifth.Errors.ToArray());
         Assert.AreEqual(HttpStatusCode.BadRequest, right.Message.StatusCode);
-        CollectionAssert.AreEqual(new[] { LockedOutMessage }, right.Errors.ToArray());
+        CollectionAssert.AreEqual(new[] { "auth.locked_out" }, right.Errors.ToArray());
         var lockoutLeft = await Scalar<DateTime>("SELECT LockoutEnd FROM Users WHERE NormalizedEmail = 'CARLA@EXAMPLE.COM'")
             - DateTime.UtcNow;
         Assert.IsTrue(lockoutLeft > TimeSpan.FromMinutes(14) && lockoutLeft < TimeSpan.FromMinutes(16),
@@ -164,7 +165,7 @@ public class SignUpJourneyTests
         var signIn = await SignIn(client, "nobody@example.com", "any-password");
 
         Assert.AreEqual(HttpStatusCode.BadRequest, signIn.Message.StatusCode);
-        CollectionAssert.AreEqual(new[] { "E-mail ou senha inválidos." }, signIn.Errors.ToArray());
+        CollectionAssert.AreEqual(new[] { "auth.invalid_credentials" }, signIn.Errors.ToArray());
     }
 
     [TestMethod]
@@ -188,7 +189,8 @@ public class SignUpJourneyTests
             new { name = "Fabio", email = "fabio@example.com", password = "abcdefg" });
 
         Assert.AreEqual(HttpStatusCode.BadRequest, signUp.Message.StatusCode);
-        CollectionAssert.AreEqual(new[] { "A Senha deve ter pelo menos 8 caracteres" }, signUp.Errors.ToArray());
+        CollectionAssert.AreEqual(new[] { "account.password_too_short" }, signUp.Errors.ToArray());
+        Assert.AreEqual(8, signUp.ErrorArgs.GetProperty("min").GetInt32());
         Assert.AreEqual(0, await Scalar<int>("SELECT COUNT(*) FROM Users WHERE NormalizedEmail = 'FABIO@EXAMPLE.COM'"));
         Assert.AreEqual(players, await Scalar<int>("SELECT COUNT(*) FROM Players"));
     }
@@ -204,7 +206,7 @@ public class SignUpJourneyTests
             new { name = "Gabi Two", email = "GABI@example.com", password = "other-secret" });
 
         Assert.AreEqual(HttpStatusCode.BadRequest, again.Message.StatusCode);
-        CollectionAssert.AreEqual(new[] { "E-mail já cadastrado!" }, again.Errors.ToArray());
+        CollectionAssert.AreEqual(new[] { "account.email_already_used" }, again.Errors.ToArray());
         Assert.AreEqual(players, await Scalar<int>("SELECT COUNT(*) FROM Players"));
     }
 
