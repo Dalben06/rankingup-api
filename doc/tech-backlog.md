@@ -10,7 +10,7 @@ Related: [tech plan](tech-plan.md) · [future features](future-feature.md) (prod
 
 | # | Item | Risk of doing it | Gain today | Revisit when |
 |---|---|---|---|---|
-| 1 | Swashbuckle.AspNetCore 10 → 11 | Low | Medium | Done (2026-12-18, #PR) |
+| 1 | Swashbuckle.AspNetCore 10 → 11 | Low | Medium | Done (2026-12-18, #60) |
 | 2 | Npgsql 10 → 11 | Low (technical), Medium (policy) | Low | The move to .NET 11 is decided, a security advisory, or step 3.1 needs it |
 | 3 | Auto-queue match created outside the join transaction | Low | Low | Done in step 3.5 (#59, merged 2026-12-17) |
 | 4 | Remove the `Microsoft.Bcl.Cryptography` pin | Low | Low | `Microsoft.IdentityModel.Tokens` depends on `Microsoft.Bcl.Cryptography` ≥ 10.0.16 |
@@ -42,7 +42,7 @@ smoke check and `/swagger/v1/swagger.json` compared with `main`.
 - **How:** remove its `ignore` entry in `.github/dependabot.yml` (or bump `Directory.Packages.props`),
   then repeat the checks above. Migration guide:
   https://github.com/domaindrivendev/Swashbuckle.AspNetCore/blob/master/docs/migrating-to-v11.md
-- **Done (owner, 2026-12-18, #PR):** `Swashbuckle.AspNetCore` 11.0.1 (`Microsoft.OpenApi` 3.11.0); its Dependabot
+- **Done (owner, 2026-12-18, #60):** `Swashbuckle.AspNetCore` 11.0.1 (`Microsoft.OpenApi` 3.11.0); its Dependabot
   ignore entry is removed. The Swagger bearer setup from step 3.4a needed no change. Checks: restore with NuGet
   Audit, Release build 0 warnings, tests 2/10/75, `dotnet format --verify-no-changes` exit 0, compose healthy,
   `/swagger` and `/swagger/v1/swagger.json` → 200, document still OpenAPI 3.0.4 with the `Bearer` scheme on the

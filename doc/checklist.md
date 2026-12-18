@@ -628,7 +628,7 @@ One item per acceptance criterion. **Step** is where the plan verifies it.
 
 ### 2. Accounts, clubs and players
 - [x] **R2** Sign up creates an account and a single player profile together. — Step 3.4a
-  Evidence: `R2_SignUp_gives_an_account_and_its_player_profile_together` green on main CI (c55e9b0) (2026-12-18, #PR).
+  Evidence: `R2_SignUp_gives_an_account_and_its_player_profile_together` green on main CI (c55e9b0) (2026-12-18, #60).
 - [ ] **R2** Joining a queue, club or competition without signing in asks to sign in. — Steps 3.4c, 5.8
   Pending: queue and club are covered (`R2_Joining_a_session_queue_without_signing_in_asks_to_sign_in`,
   `R2_Joining_a_club_without_signing_in_asks_to_sign_in`, green on main CI); competitions arrive in step 5.8, which ticks
@@ -636,10 +636,10 @@ One item per acceptance criterion. **Step** is where the plan verifies it.
 - [x] **R2** Errors come as codes so the app shows them in the chosen language (PT/EN). — Step 3.4b
   Evidence: `R2_A_rule_reported_as_a_notification_answers_its_code`, `R2_A_rule_raised_as_an_exception_answers_its_code`
   and the journeys' check that every error response carries only catalog codes, green on main CI (c55e9b0)
-  (2026-12-18, #PR).
+  (2026-12-18, #60).
 - [x] **R2** Repeated wrong passwords block sign-in for a while. — Step 3.4a
   Evidence: `R2_Five_wrong_passwords_in_a_row_block_sign_in_until_the_lockout_ends` green on main CI (c55e9b0)
-  (2026-12-18, #PR).
+  (2026-12-18, #60).
 - [ ] **R3** Join request is pending; the player is not a member yet. — Step 5.1
 - [ ] **R3** Owner or admin approves → member, listed under "My clubs". — Step 5.1
 - [ ] **R3** Owner or admin rejects → not a member, the player sees the decline. — Step 5.1
