@@ -14,6 +14,9 @@ Related: [tech plan](tech-plan.md) · [future features](future-feature.md) (prod
 | 2 | Npgsql 10 → 11 | Low (technical), Medium (policy) | Low | The move to .NET 11 is decided, a security advisory, or step 3.1 needs it |
 | 3 | Auto-queue match created outside the join transaction | Low | Low | Scheduled as plan step 3.5 (owner, 2026-12-17) |
 | 4 | Remove the `Microsoft.Bcl.Cryptography` pin | Low | Low | `Microsoft.IdentityModel.Tokens` depends on `Microsoft.Bcl.Cryptography` ≥ 10.0.16 |
+| 5 | Unknown session id answers 500 | Low | Low | Step 5.4 (sessions: create and join) |
+| 6 | Club-join and sport-link responses carry empty ids | Low | Low | Step 5.1 (clubs) |
+| 7 | Request body can choose the id of a new resource | Low | Medium | Steps 5.1 and 5.4 rewrite these writes |
 
 Both were reviewed on 2026-12-17 and deferred by the owner. Their Dependabot pull requests (#31, #34)
 were closed, and `.github/dependabot.yml` ignores their major updates until the owner picks them up.
@@ -81,3 +84,29 @@ smoke check and `/swagger/v1/swagger.json` compared with `main`.
   ≥ 10.0.16 (Dependabot or NuGet shows it).
 - **How:** remove the `PackageVersion` and the `PackageReference` of the pin, then check that
   `dotnet restore` passes NuGet Audit and `dotnet list package --include-transitive` shows ≥ 10.0.16.
+
+## 5. Unknown session id answers 500
+
+- **What it is:** `GET /api/sessions/{id}` with an id that does not exist returns 500
+  (`server.unexpected_error`) instead of 404. Found in step 3.4c (#57) and left as it was.
+- **Why it waits:** the owner accepted 3.4c as it was (2026-12-17); sessions are rebuilt in phase 5.
+- **Revisit when:** step 5.4 (sessions: create and join); a missing session should answer 404 with a
+  catalog code.
+
+## 6. Club-join and sport-link responses carry empty ids
+
+- **What it is:** the responses of joining a club and of linking a sport return empty ids. Found in step
+  3.4c (#57) and left as it was.
+- **Why it waits:** the owner accepted 3.4c as it was (2026-12-17); club membership is rebuilt in step 5.1
+  (R3 approval).
+- **Revisit when:** step 5.1 (clubs).
+
+## 7. Request body can choose the id of a new resource
+
+- **What it is:** create endpoints still accept an id in the request body and use it for the new
+  resource, instead of the server generating it. Found in step 3.4c (#57) and left as it was.
+- **Risk:** a client can pick or collide with ids; with sign-in in place since 3.4c, only signed-in users
+  can do it.
+- **Why it waits:** the owner accepted 3.4c as it was (2026-12-17); the writes are rebuilt in phase 5.
+- **Revisit when:** steps 5.1 (clubs) and 5.4 (sessions) rewrite the create endpoints; the server must
+  generate every new id.
