@@ -83,7 +83,7 @@ namespace RankingUp.Application.Clubs.Services
             var orig = await _clubRepository.GetById(club.UUId);
 
             if (orig is null)
-                noticable.AddNotification("club.not_found", "Clube não encontrado!");
+                noticable.AddNotification(ClubErrors.NotFound);
 
             club.Validate();
             noticable.AddNotifications(club.Notifications);
@@ -105,7 +105,7 @@ namespace RankingUp.Application.Clubs.Services
             var orig = await _clubRepository.GetById(Id);
 
             if (orig is null)
-                throw new BusinessRuleException("Clube não encontrado!");
+                throw new BusinessRuleException(ClubErrors.NotFound);
 
             orig.Disable(UserId);
 
@@ -133,15 +133,15 @@ namespace RankingUp.Application.Clubs.Services
 
             var club = await _clubRepository.GetById(clubDetailViewModel.ClubUUId);
             if (club is null)
-                throw new BusinessRuleException("Clube não encontrado!");
+                throw new BusinessRuleException(ClubErrors.NotFound);
 
             var sport = await _sportRepository.GetById(clubDetailViewModel.SportUUId);
             if (sport is null)
-                throw new BusinessRuleException("Esporte não encontrado!");
+                throw new BusinessRuleException(SportErrors.NotFound);
 
             var exist = await _clubRepository.GetClubAndSportId(clubDetailViewModel.ClubUUId, clubDetailViewModel.SportUUId);
             if (exist != null && exist.Any())
-                throw new BusinessRuleException("Esporte ja cadastrado!");
+                throw new BusinessRuleException(ClubErrors.SportAlreadyAdded);
 
             if (noticable.Valid)
             {
@@ -165,7 +165,7 @@ namespace RankingUp.Application.Clubs.Services
             var orig = await _clubSportRepository.GetById(Id);
 
             if (orig is null)
-                throw new BusinessRuleException("Esporte do Clube não encontrado!");
+                throw new BusinessRuleException(ClubErrors.SportNotAdded);
 
             orig.Disable(UserId);
             if (noticable.Valid)

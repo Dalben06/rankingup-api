@@ -1,15 +1,16 @@
-﻿using RankingUp.Application.Common.ViewModels;
+﻿using RankingUp.Domain.Matches;
+using RankingUp.Application.Common.ViewModels;
 using System.ComponentModel.DataAnnotations;
 
 namespace RankingUp.Application.Matches.ViewModels
 {
     public class RankingGameDetailViewModel : BaseViewModel
     {
-        [Required(ErrorMessage = "Jogos do Time 1 é obrigatório")]
+        [Required(ErrorMessage = MatchErrors.TeamOnePointsRequired)]
         public int TeamOneGamePoints { get; set; }
-        [Required(ErrorMessage = "Jogos do Time 2 é obrigatório")]
+        [Required(ErrorMessage = MatchErrors.TeamTwoPointsRequired)]
         public int TeamTwoGamePoints { get; set; }
-        [Required(ErrorMessage = "Jogo finalizado é obrigatório")]
+        [Required(ErrorMessage = MatchErrors.FinishedRequired)]
         public bool IsFinished { get; set; }
 
 

@@ -1,13 +1,14 @@
-﻿using RankingUp.Application.Common.ViewModels;
+﻿using RankingUp.Domain.Clubs;
+using RankingUp.Application.Common.ViewModels;
 using System.ComponentModel.DataAnnotations;
 
 namespace RankingUp.Application.Clubs.ViewModels
 {
     public class ClubSportViewModel : BaseViewModel
     {
-        [Required(ErrorMessage = "O Esporte é obrigatório")]
+        [Required(ErrorMessage = ClubErrors.SportRequired)]
         public Guid SportUUId { get; set; }
-        [Required(ErrorMessage = "O Clube é obrigatório")]
+        [Required(ErrorMessage = ClubErrors.Required)]
         public Guid ClubUUId { get; set; }
 
     }

@@ -42,18 +42,20 @@ namespace RankingUp.Infrastructure.Identity
             return new PasswordCheck(result.IsLockedOut ? PasswordCheckStatus.LockedOut : PasswordCheckStatus.Failed, null);
         }
 
-        /// <remarks>The email is also the user name, so a taken or invalid email is reported once for both.</remarks>
+        /// <remarks>
+        /// Identity's own errors mapped to the account catalog. The email is also the user name, so a taken or invalid
+        /// email is reported once for both.
+        /// </remarks>
         private Notification ToNotification(IdentityError error) => error.Code switch
         {
             nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName)
-                => new Notification("account.email_already_used", "E-mail já cadastrado!"),
+                => new Notification(AccountErrors.EmailAlreadyUsed),
             nameof(IdentityErrorDescriber.InvalidEmail) or nameof(IdentityErrorDescriber.InvalidUserName)
-                => new Notification("account.email_invalid", "E-mail inválido!"),
+                => new Notification(AccountErrors.EmailInvalid),
             nameof(IdentityErrorDescriber.PasswordTooShort)
-                => new Notification("account.password_too_short",
-                    $"A Senha deve ter pelo menos {_options.Password.RequiredLength} caracteres",
+                => new Notification(AccountErrors.PasswordTooShort,
                     new Dictionary<string, object> { ["min"] = _options.Password.RequiredLength }),
-            _ => new Notification("account.not_created", "Não foi possível criar a conta."),
+            _ => new Notification(AccountErrors.NotCreated),
         };
     }
 }
