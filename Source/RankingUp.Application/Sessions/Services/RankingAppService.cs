@@ -106,7 +106,7 @@ namespace RankingUp.Application.Sessions.Services
         {
             var noticable = new Notifiable();
             var rank = model.ToEntity();
-            rank.SetClub(await _clubRepository.GetById(model.ClubUUId));
+            rank.SetClub(await _clubRepository.GetById(model.ClubId));
 
             if (model.SameInformationClub)
                 rank.SetClubInfoInRank();
@@ -178,14 +178,14 @@ namespace RankingUp.Application.Sessions.Services
         public async Task<RequestResponse<RankingDetailViewModel>> UpdateRanking(RankingDetailViewModel model)
         {
             var noticable = new Notifiable();
-            var orig = await _sessionRepository.GetById(model.UUId);
+            var orig = await _sessionRepository.GetById(model.Id);
 
             if (orig is null)
                 throw new BusinessRuleException(SessionErrors.NotFound);
 
             model.ApplyTo(orig);
             var rank = orig;
-            rank.SetClub(await _clubRepository.GetById(model.ClubUUId));
+            rank.SetClub(await _clubRepository.GetById(model.ClubId));
             if (model.SameInformationClub)
                 rank.SetClubInfoInRank();
 

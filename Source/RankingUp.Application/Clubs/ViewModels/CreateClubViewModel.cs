@@ -2,7 +2,7 @@
 {
     public class CreateClubViewModel : ClubDetailViewModel
     {
-        public IEnumerable<Guid> SportsUUId { get; set; } = [];
+        public IEnumerable<Guid> SportIds { get; set; } = [];
 
     }
 }

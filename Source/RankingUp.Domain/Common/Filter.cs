@@ -2,7 +2,7 @@
 {
     public class Filter
     {
-        public int ItensPerPage { get; set; }
+        public int ItemsPerPage { get; set; }
         public int CurrentPage { get; set; }
         public bool Ignore { get; set; }
         public string? Order { get; set; }
@@ -10,7 +10,7 @@
         public Filter()
         {
             this.CurrentPage = 1;
-            this.ItensPerPage = 15;
+            this.ItemsPerPage = 15;
             this.Ignore = false;
         }
 

@@ -11,11 +11,11 @@ namespace RankingUp.Application.Matches.ViewModels
         [Required(ErrorMessage = MatchErrors.TeamTwoPointsRequired)]
         public int TeamTwoGamePoints { get; set; }
         [Required(ErrorMessage = MatchErrors.TeamOneRequired)]
-        public Guid TeamOneUUId { get; set; }
+        public Guid TeamOneId { get; set; }
         [Required(ErrorMessage = MatchErrors.TeamTwoRequired)]
-        public Guid TeamTwoUUId { get; set; }
+        public Guid TeamTwoId { get; set; }
         [Required(ErrorMessage = MatchErrors.SessionRequired)]
-        public Guid TournamentUUId { get; set; }
+        public Guid SessionId { get; set; }
 
 
         public string? TeamOnePlayerName { get; set; }

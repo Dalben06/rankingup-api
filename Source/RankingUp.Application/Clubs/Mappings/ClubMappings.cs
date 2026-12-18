@@ -8,7 +8,7 @@ namespace RankingUp.Application.Clubs.Mappings
     {
         public static ClubViewModel ToViewModel(this Club club) => new()
         {
-            UUId = club.UUId,
+            Id = club.UUId,
             Name = club.Name,
             Description = club.Description,
             CompleteAddress = club.CompleteAddress,
@@ -21,7 +21,7 @@ namespace RankingUp.Application.Clubs.Mappings
 
         public static ClubDetailViewModel ToDetailViewModel(this Club club) => new()
         {
-            UUId = club.UUId,
+            Id = club.UUId,
             Name = club.Name,
             Description = club.Description,
             Address = club.Address,
@@ -48,14 +48,14 @@ namespace RankingUp.Application.Clubs.Mappings
             model.InstagramUrl, model.TwitterUrl, null, true, model.Email, model.AddressNumber,
             model.AddressComplement, model.AddressDistrict, model.UserId)
         {
-            UUId = model.UUId == Guid.Empty ? Guid.NewGuid() : model.UUId,
+            UUId = model.Id == Guid.Empty ? Guid.NewGuid() : model.Id,
         };
 
         public static ClubSportViewModel ToViewModel(this ClubSport clubSport) => new()
         {
-            UUId = clubSport.UUId,
-            ClubUUId = clubSport.Club?.UUId ?? Guid.Empty,
-            SportUUId = clubSport.Sport?.UUId ?? Guid.Empty,
+            Id = clubSport.UUId,
+            ClubId = clubSport.Club?.UUId ?? Guid.Empty,
+            SportId = clubSport.Sport?.UUId ?? Guid.Empty,
         };
     }
 }

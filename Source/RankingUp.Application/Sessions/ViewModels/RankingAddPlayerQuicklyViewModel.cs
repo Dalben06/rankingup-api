@@ -7,8 +7,8 @@ namespace RankingUp.Application.Sessions.ViewModels
         public string? Name { get; set; }
         public string? PhoneNumber { get; set; }
         public string? Description { get; set; }
-        public Guid? ClubUUId { get; set; }
-        public Guid TournamentUUId { get; set; }
+        public Guid? ClubId { get; set; }
+        public Guid SessionId { get; set; }
 
     }
 }

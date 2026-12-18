@@ -9,7 +9,7 @@ namespace RankingUp.Application.Matches.Mappings
         /// <remarks>Winner and loser names stay null until the match is finished.</remarks>
         public static RankingGameDetailViewModel ToViewModel(this Match match) => new()
         {
-            UUId = match.UUId,
+            Id = match.UUId,
             TeamOneGamePoints = match.TeamOneGamePoints,
             TeamTwoGamePoints = match.TeamTwoGamePoints,
             IsFinished = match.IsFinished,

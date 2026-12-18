@@ -42,7 +42,7 @@ namespace RankingUp.Application.Sessions.Events
             var added = notification.Action == PlayerRankingActionEnum.Added;
             object player = added
                 ? (await _participantRepository.GetById(notification.UUId))!.ToViewModel()
-                : new RankingPlayerViewModel { UUId = notification.UUId, TournamentUUId = notification.TournamentUUId };
+                : new RankingPlayerViewModel { Id = notification.UUId, SessionId = notification.TournamentUUId };
 
             await SendAsync(notification.TournamentUUId, notification.UUId,
                 added ? SignalrRankingEventType.PlayerAdded : SignalrRankingEventType.PlayerRemoved, player);

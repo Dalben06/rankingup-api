@@ -69,8 +69,8 @@ namespace RankingUp.Application.Sessions.Services
         {
             var noticable = new Notifiable();
 
-            var ranking = await _sessionRepository.GetById(model.TournamentUUId);
-            var player = await _playerRepository.GetById(model.PlayerUUId);
+            var ranking = await _sessionRepository.GetById(model.SessionId);
+            var player = await _playerRepository.GetById(model.PlayerId);
             var team = new SessionParticipant(ranking, player, true, model.UserId);
 
             team.Validate();
@@ -85,8 +85,8 @@ namespace RankingUp.Application.Sessions.Services
                     noticable.AddNotification(SessionErrors.ClubMembersOnly);
             }
 
-            var playerInRanking = await _participantRepository.GetAllByTournament(model.TournamentUUId);
-            if (playerInRanking.Any(x => x.Player!.UUId == model.PlayerUUId))
+            var playerInRanking = await _participantRepository.GetAllByTournament(model.SessionId);
+            if (playerInRanking.Any(x => x.Player!.UUId == model.PlayerId))
                 noticable.AddNotification(SessionErrors.PlayerAlreadyJoined);
 
 
@@ -108,19 +108,19 @@ namespace RankingUp.Application.Sessions.Services
             return new RequestResponse<RankingPlayerViewModel>(noticable);
         }
 
-        public async Task<NoContentResponse> RemovePlayer(Guid Id, int UseId)
+        public async Task<NoContentResponse> RemovePlayer(Guid sessionId, Guid participantId, int UseId)
         {
             var noticable = new Notifiable();
-            var orig = await _participantRepository.GetById(Id);
+            var orig = await _participantRepository.GetById(participantId);
 
-            if (orig is null)
+            if (orig is null || orig.Tournament?.UUId != sessionId)
                 throw new BusinessRuleException(SessionErrors.ParticipantNotFound);
 
-            var playerIsPlaying = await _matchRepository.GetGameNotFinishByTeamAndTournamentId(orig.Tournament!.UUId, orig.UUId);
+            var playerIsPlaying = await _matchRepository.GetGameNotFinishByTeamAndTournamentId(sessionId, orig.UUId);
             if (playerIsPlaying is not null)
                 noticable.AddNotification(SessionErrors.PlayerInMatchInProgress);
 
-            var playerInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(orig.Tournament.UUId))
+            var playerInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(sessionId))
                 .FirstOrDefault(player => player.Team!.UUId == orig.UUId);
 
             orig.Disable(UseId);
@@ -146,31 +146,31 @@ namespace RankingUp.Application.Sessions.Services
             var addPlayerModel = new RankingPlayerViewModel
             {
                 IsActive = true,
-                TournamentUUId = model.TournamentUUId,
+                SessionId = model.SessionId,
                 UserId = model.UserId,
             };
 
             var existPlayerByNumber = await _playerRepository.GetByPhoneNumber(model.PhoneNumber.OnlyNumbers()!);
             if (existPlayerByNumber is not null)
             {
-                addPlayerModel.PlayerUUId = existPlayerByNumber.UUId;
+                addPlayerModel.PlayerId = existPlayerByNumber.UUId;
                 return await AddPlayer(addPlayerModel);
             }
 
             var modelCreatePlayer = new PlayerCreateViewModel
             {
-                ClubUUId = model.ClubUUId ?? Guid.Empty,
+                ClubId = model.ClubId ?? Guid.Empty,
                 Name = model.Name!,
                 Phone = model.PhoneNumber!,
                 UserId = model.UserId,
                 Description = model.Description,
             };
             var resultPlayerCreate = await _playerAppService.CreatePlayer(modelCreatePlayer);
-            noticable.AddNotifications(resultPlayerCreate.Notificacoes.Notifications);
+            noticable.AddNotifications(resultPlayerCreate.Notifications.Notifications);
 
             if (noticable.Invalid) return new RequestResponse<RankingPlayerViewModel>(noticable);
 
-            addPlayerModel.PlayerUUId = resultPlayerCreate.Model!.UUId;
+            addPlayerModel.PlayerId = resultPlayerCreate.Model!.Id;
             return await AddPlayer(addPlayerModel);
         }
     }

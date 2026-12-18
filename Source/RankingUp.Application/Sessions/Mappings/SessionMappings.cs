@@ -15,7 +15,7 @@ namespace RankingUp.Application.Sessions.Mappings
         /// </remarks>
         public static RankingDetailViewModel ToDetailViewModel(this RankingSession session) => new()
         {
-            UUId = session.UUId,
+            Id = session.UUId,
             Name = session.Name,
             Description = session.Description,
             Address = session.Address,
@@ -31,7 +31,7 @@ namespace RankingUp.Application.Sessions.Mappings
             EventDate = session.EventDate,
             EventHourStart = session.EventHourStart.ToString(),
             EventHourEnd = session.EventHourEnd.ToString(),
-            ClubUUId = session.Club?.UUId ?? Guid.Empty,
+            ClubId = session.Club?.UUId ?? Guid.Empty,
             ClubName = session.Club?.Name,
             OnlyClubMembers = session.OnlyClubMembers,
             Price = session.Price,
@@ -54,9 +54,9 @@ namespace RankingUp.Application.Sessions.Mappings
         public static PaginationViewModel<RankingDetailViewModel> ToViewModel(this Pagination<RankingSession> page) => new()
         {
             Datasource = page.Datasource.ToDetailViewModels(),
-            TotalItens = page.TotalItens,
+            TotalItems = page.TotalItems,
             CurrentPage = page.CurrentPage,
-            ItensPerPage = page.ItensPerPage,
+            ItemsPerPage = page.ItemsPerPage,
         };
 
         /// <remarks>Used by create; an empty <c>UUId</c> gets a new one and the event date is taken as UTC.</remarks>
@@ -67,7 +67,7 @@ namespace RankingUp.Application.Sessions.Mappings
             model.OnlyClubMembers, model.Price, model.MemberPrice, model.MatchSameTime, null, model.UserId, model.Latitude,
             model.Longitude, model.AutoQueue, model.HasNotificationToPlayer)
         {
-            UUId = model.UUId == Guid.Empty ? Guid.NewGuid() : model.UUId,
+            UUId = model.Id == Guid.Empty ? Guid.NewGuid() : model.Id,
         };
 
         /// <remarks>Used by update: the event hours are kept, as before.</remarks>
@@ -79,9 +79,9 @@ namespace RankingUp.Application.Sessions.Mappings
 
         public static RankingPlayerViewModel ToViewModel(this SessionParticipant participant) => new()
         {
-            UUId = participant.UUId,
-            PlayerUUId = participant.Player?.UUId ?? Guid.Empty,
-            TournamentUUId = participant.Tournament?.UUId ?? Guid.Empty,
+            Id = participant.UUId,
+            PlayerId = participant.Player?.UUId ?? Guid.Empty,
+            SessionId = participant.Tournament?.UUId ?? Guid.Empty,
             PlayerName = participant.Player?.Name,
             IsActive = participant.IsActive,
         };

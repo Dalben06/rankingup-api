@@ -33,7 +33,7 @@ namespace RankingUp.Application.Sessions.ViewModels
         [Required(ErrorMessage = SessionErrors.EventHourEndRequired)]
         public string? EventHourEnd { get; set; }
         [Required(ErrorMessage = SessionErrors.ClubRequired)]
-        public Guid ClubUUId { get; set; }
+        public Guid ClubId { get; set; }
         [Required(ErrorMessage = SessionErrors.OnlyClubMembersRequired)]
         public bool OnlyClubMembers { get; set; }
         [Required(ErrorMessage = SessionErrors.PriceRequired)]

@@ -25,13 +25,26 @@ namespace RankingUp.Domain.Players
         {
         }
 
-        /// <remarks>Name and phone may be null when a player is added quickly to a ranking.</remarks>
-        public Player(int userId, string? name, string? description, string? phone) : base(userId)
+        /// <remarks>
+        /// Name and phone may be null when a player is added quickly to a ranking. <paramref name="personId"/> is who
+        /// creates the player (the audit columns); the player has no account until <see cref="LinkAccount"/>.
+        /// </remarks>
+        public Player(int personId, string? name, string? description, string? phone) : base(personId)
         {
-            UserId = userId;
             Name = name;
             Description = description;
             Phone = phone.OnlyNumbers();
+
+            Validate();
+        }
+
+        /// <remarks>The link to the player's account is kept: whoever edits the profile does not become its owner.</remarks>
+        public void Update(string? name, string? description, string? phone, int personId)
+        {
+            Name = name;
+            Description = description;
+            Phone = phone.OnlyNumbers();
+            UpdatePersonId = personId;
 
             Validate();
         }

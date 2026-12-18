@@ -10,7 +10,7 @@ namespace RankingUp.Application.Accounts.Mappings
     {
         public static AccountViewModel ToViewModel(this User user, Player player) => new()
         {
-            UUId = user.UUId,
+            Id = user.UUId,
             Email = user.Email,
             Player = player.ToViewModel(),
         };

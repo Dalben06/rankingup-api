@@ -4,10 +4,10 @@ namespace RankingUp.Application.Common.Responses
 {
     public class NoContentResponse
     {
-        public Notifiable Notificacoes { get; private set; }
-        public NoContentResponse(Notifiable Notificacoes)
+        public Notifiable Notifications { get; private set; }
+        public NoContentResponse(Notifiable Notifications)
         {
-            this.Notificacoes = Notificacoes;
+            this.Notifications = Notifications;
         }
 
     }

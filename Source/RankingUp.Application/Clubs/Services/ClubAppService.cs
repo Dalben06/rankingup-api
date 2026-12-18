@@ -4,7 +4,6 @@ using RankingUp.Domain.Clubs;
 using RankingUp.Domain.Common;
 using RankingUp.Domain.Common.Repositories;
 using RankingUp.Application.Common.Responses;
-using RankingUp.Application.Sports.Mappings;
 using RankingUp.Domain.Sports;
 
 namespace RankingUp.Application.Clubs.Services
@@ -25,15 +24,6 @@ namespace RankingUp.Application.Clubs.Services
             _clubSportRepository = clubSportRepository;
             _sportRepository = sportRepository;
             _unitOfWork = unitOfWork;
-        }
-
-        public async Task<RequestResponse<InicialDataViewModel>> GetInicialData()
-        {
-            var result = new InicialDataViewModel
-            {
-                Sports = (await _sportRepository.GetAll()).ToViewModels()
-            };
-            return new RequestResponse<InicialDataViewModel>(result, new Notifiable());
         }
 
         public async Task<RequestResponse<IEnumerable<ClubViewModel>>> GetAll()
@@ -58,8 +48,8 @@ namespace RankingUp.Application.Clubs.Services
             noticable.AddNotifications(club.Notifications);
 
             IEnumerable<Sport> sports = Enumerable.Empty<Sport>();
-            if (clubDetailViewModel.SportsUUId.Any())
-                sports = await _sportRepository.GetByIds(clubDetailViewModel.SportsUUId.ToArray());
+            if (clubDetailViewModel.SportIds.Any())
+                sports = await _sportRepository.GetByIds(clubDetailViewModel.SportIds.ToArray());
 
             if (noticable.Valid)
             {
@@ -131,15 +121,15 @@ namespace RankingUp.Application.Clubs.Services
             var viewModel = new ClubSportViewModel();
 
 
-            var club = await _clubRepository.GetById(clubDetailViewModel.ClubUUId);
+            var club = await _clubRepository.GetById(clubDetailViewModel.ClubId);
             if (club is null)
                 throw new BusinessRuleException(ClubErrors.NotFound);
 
-            var sport = await _sportRepository.GetById(clubDetailViewModel.SportUUId);
+            var sport = await _sportRepository.GetById(clubDetailViewModel.SportId);
             if (sport is null)
                 throw new BusinessRuleException(SportErrors.NotFound);
 
-            var exist = await _clubRepository.GetClubAndSportId(clubDetailViewModel.ClubUUId, clubDetailViewModel.SportUUId);
+            var exist = await _clubRepository.GetClubAndSportId(clubDetailViewModel.ClubId, clubDetailViewModel.SportId);
             if (exist != null && exist.Any())
                 throw new BusinessRuleException(ClubErrors.SportAlreadyAdded);
 
@@ -159,10 +149,10 @@ namespace RankingUp.Application.Clubs.Services
         }
 
 
-        public async Task<NoContentResponse> RemoveSportOnClub(Guid Id, int UserId)
+        public async Task<NoContentResponse> RemoveSportOnClub(Guid clubId, Guid sportId, int UserId)
         {
             var noticable = new Notifiable();
-            var orig = await _clubSportRepository.GetById(Id);
+            var orig = (await _clubSportRepository.GetSportFromClubId(clubId)).FirstOrDefault(clubSport => clubSport.Sport?.UUId == sportId);
 
             if (orig is null)
                 throw new BusinessRuleException(ClubErrors.SportNotAdded);

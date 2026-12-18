@@ -5,17 +5,17 @@ namespace RankingUp.Application.Common.Responses
     public class RequestResponse<T> where T : class
     {
         public T? Model { get; private set; }
-        public Notifiable Notificacoes { get; private set; }
+        public Notifiable Notifications { get; private set; }
 
-        public RequestResponse(T model, Notifiable notificacoes)
+        public RequestResponse(T model, Notifiable notifications)
         {
             Model = model;
-            Notificacoes = notificacoes;
+            Notifications = notifications;
         }
 
-        public RequestResponse(Notifiable Notificacoes)
+        public RequestResponse(Notifiable Notifications)
         {
-            this.Notificacoes = Notificacoes;
+            this.Notifications = Notifications;
         }
 
     }
