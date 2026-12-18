@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using RankingUp.Api.Errors;
 using RankingUp.Api.Setup;
 
@@ -32,6 +31,8 @@ builder.Services.AddSignalR();
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database");
 builder.Services.RegisterServices(builder.Configuration);
+builder.Services.AddReverseProxy(builder.Configuration);
+builder.Services.AddRateLimits(builder.Configuration);
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
@@ -42,6 +43,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages(FrameworkErrors.WriteEnvelopeAsync);
 
@@ -50,20 +52,16 @@ if (!app.Environment.IsProduction())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-if (!app.Environment.IsDevelopment())
-    app.UseHttpsRedirection();
+// No HTTPS redirection: the container only speaks HTTP, and HTTPS is enforced before requests reach it (step 4.1a).
 app.UseCors();
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 app.MapHubs();
-app.MapHealthChecks("/health/live", new HealthCheckOptions
-{
-    Predicate = _ => false
-});
-app.MapHealthChecks("/health/ready");
+app.MapHealthEndpoints();
 app.Run();
 return 0;
 

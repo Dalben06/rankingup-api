@@ -18,6 +18,9 @@ namespace RankingUp.Api.Errors
         /// <summary>415: the body is not JSON (wrong or missing <c>Content-Type</c>).</summary>
         public const string UnsupportedMediaType = "request.unsupported_media_type";
 
+        /// <summary>429: too many requests from this client IP (sign-up and sign-in limits, plan step 4.1a).</summary>
+        public const string TooManyRequests = "request.too_many_requests";
+
         /// <summary>Any other refusal the framework answers by itself (a 4xx without a code of its own).</summary>
         public const string Invalid = "request.invalid";
     }

@@ -503,9 +503,13 @@ Every step below also needs:
 ### 4.1a Publish the image
 - [ ] A merge to `main` publishes the image tagged with the commit and moves `staging` to it; `docker run` of
   the published image answers `/health/ready` with that commit.
-- [ ] Integration tests: `/health/ready` returns the commit; a request over the sign-up or sign-in limit gets
+- [x] Integration tests: `/health/ready` returns the commit; a request over the sign-up or sign-in limit gets
   429 `request.too_many_requests` with the envelope; the limit partitions by the IP from the configured header;
   the API starts in `Staging` and serves Swagger.
+  Evidence: `StagingJourneyTests` (4 tests); `dotnet test RankingUp.sln -c Release --no-build` → 2/10/79 passed;
+  `docker compose up --build --wait` healthy, `/health/ready` → `{"status":"Healthy","commit":"local"}`, the 11th
+  sign-in from one IP → 429 `request.too_many_requests`; an image built with `--build-arg GIT_COMMIT=<sha>` reports
+  that commit in `/health/live` (2026-12-18).
 - [ ] Every CI gate passes.
 
 ### 4.1b Staging running with automatic deploy

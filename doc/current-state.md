@@ -1,6 +1,6 @@
 # Rank Up — Current API State vs. Briefing
 
-Survey of the code in `Source/` as of 2026-12-17, after plan phase 2 (four projects) and steps 3.1–3.5. Compare with the
+Survey of the code in `Source/` as of 2026-12-18, after plan phase 2 (four projects), steps 3.1–3.5 and 4.1a. Compare with the
 [briefing](briefing.md).
 
 ## Where the code lives
@@ -35,6 +35,7 @@ Entities have English names; the tables keep the old ones through `[Table]`: `Ra
 | Proximity search | Events only (`TournamentFilter`: latitude, longitude and radius, computed in SQL). |
 | Errors | Every refused request answers `{ success: false, errors: [{ code, args }] }` with codes from one catalog per context, never text (step 3.4b); the list for the apps is [error-codes.md](error-codes.md). What the framework answers by itself (unknown route, wrong method, a body that is not JSON) has a code too (step 3.4c). |
 | Contract | REST resources (`/api/clubs`, `/api/sessions/{id}/participants`, …), ids as `id`/`<thing>Id`, the legacy names fixed (step 3.4c, map in [api-routes.md](api-routes.md)). Every write needs the token and takes the user from it, never from the body; every read except `GET /api/me` is public, SignalR included. |
+| Deployment | On `main`, after every gate, CI publishes the image to GHCR tagged with the commit and `staging` (step 4.1a). `/health/live` and `/health/ready` answer `{ status, commit }`. Behind a reverse proxy, the client IP comes from a configured header (`ReverseProxy:*`); sign-up and sign-in are limited per client IP (`RateLimits:*`, 429 `request.too_many_requests`). Swagger is on everywhere but Production. |
 
 ## Planned, not implemented
 

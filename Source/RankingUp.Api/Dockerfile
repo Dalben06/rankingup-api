@@ -17,7 +17,10 @@ RUN dotnet restore "Source/RankingUp.Api/RankingUp.Api.csproj"
 COPY Source/ Source/
 
 FROM build AS publish
-RUN dotnet publish "Source/RankingUp.Api/RankingUp.Api.csproj" -c Release -o /app/publish --no-restore /p:UseAppHost=false
+# The commit the image is built from (the build context has no .git); /health/ready reports it.
+ARG GIT_COMMIT=local
+RUN dotnet publish "Source/RankingUp.Api/RankingUp.Api.csproj" -c Release -o /app/publish --no-restore /p:UseAppHost=false \
+    /p:SourceRevisionId=$GIT_COMMIT
 
 FROM base AS final
 WORKDIR /app
