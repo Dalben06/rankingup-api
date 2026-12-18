@@ -518,11 +518,21 @@ Every step below also needs:
   (2026-12-18).
 
 ### 4.1b Staging running with automatic deploy
-- [ ] Merging a pull request updates staging without manual steps, and staging reports the merge
+- [x] Merging a pull request updates staging without manual steps, and staging reports the merge
   commit in `/health/ready`.
-- [ ] A migration that fails on purpose stops the deploy and staging keeps the previous version.
-- [ ] The application's database role cannot create tables.
-- [ ] The `.http` journeys pass against the staging base URL, and a SignalR connection opens.
+  Evidence: the merge of #68 was deployed by the environment on its own: commit status `deploy/staging` success
+  on `592d3ae`, and the public `/health/ready` → `{"status":"Healthy","commit":"592d3ae…"}` (2026-12-18).
+- [x] A migration that fails on purpose stops the deploy and staging keeps the previous version.
+  Evidence: a throwaway commit (`668d945`, never merged, branch deleted) added `0004` with `SELECT 1 / 0`; its image,
+  built by hand under a test tag, was pointed to by `staging` → `deploy/staging` failure "Migration failed; previous
+  version kept", `/health/ready` still `592d3ae`, `0004` not recorded in `schemaversions`; `staging` moved back →
+  success again (2026-12-18).
+- [x] The application's database role cannot create tables.
+  Evidence: `CREATE TABLE` as the application role → `permission denied for schema public` (2026-12-18).
+- [x] The `.http` journeys pass against the staging base URL, and a SignalR connection opens.
+  Evidence: every request of `ranking-session.http` and `sign-up.http` (lockout included) replayed against staging
+  with the statuses and codes written; the 11th sign-in from one IP → 429 while another IP still gets 400; SignalR
+  negotiate offers WebSockets and the WebSocket upgrade answers 101 (2026-12-18).
 
 ### 4.1c Backups and monitoring
 - [ ] Yesterday's backup exists and the restore drill passes.
