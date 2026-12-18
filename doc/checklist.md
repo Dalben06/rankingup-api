@@ -438,10 +438,33 @@ Every step below also needs:
   `dotnet format --verify-no-changes` exit 0 (2026-12-17, #56).
 
 ### 3.4c Protected writes, REST routes and legacy names
-- [ ] Join a club without signing in → 401 `auth.sign_in_required`.
-- [ ] `grep -rn 'Notificacoes\|ItensPerPage\|TornamentId\|joinned\|GetInicialData' Source` is empty.
-- [ ] `doc/api-routes.md` lists every old route and its replacement.
-- [ ] `smoke_local.sh` is replaced by the first journeys.
+- [x] Join a club without signing in → 401 `auth.sign_in_required`.
+  Evidence: `ProtectedWritesJourneyTests.R2_Joining_a_club_without_signing_in_asks_to_sign_in` → `POST
+  /api/clubs/{id}/membership-requests` without a token 401 `["auth.sign_in_required"]`, no `PlayerClubs` row; signed in →
+  201 and the row; `R2_Joining_a_session_queue_…` → 401 too; `Every_write_without_a_token_answers_401_…` sends all 23
+  writes without a token → 401 each; `Every_write_requires_sign_in_and_every_read_but_me_is_public` checks the endpoint
+  metadata (removing `[Authorize]` from `ApiController` fails both); the user comes from the token, never the body
+  (`CreatePersonId` = the signer's `Users.Id` with `userId: 999999` in the body). Against compose: 401
+  `{"success":false,"errors":[{"code":"auth.sign_in_required","args":{}}]}`. `dotnet test RankingUp.sln -c Release
+  --no-build` → 2/10/68 (2026-12-17, #PR).
+- [x] `grep -rn 'Notificacoes\|ItensPerPage\|TornamentId\|joinned\|GetInicialData' Source` is empty.
+  Evidence: the grep prints nothing (exit 1). JSON ids are `id`/`<thing>Id` instead of `uuId`/`<thing>UUId`; the SignalR
+  event is `joined`; `TotalItens` → `TotalItems` as well (2026-12-17, #PR).
+- [x] `doc/api-routes.md` lists every old route and its replacement.
+  Evidence: the 41 `[Http…]` routes of `main`'s controllers, extracted with `git show origin/main:…Controller.cs | grep`,
+  are each found in `doc/api-routes.md` (0 missing), with the field map (`uuId` → `id`, …) and the sign-in column
+  (2026-12-17, #PR).
+- [x] `smoke_local.sh` is replaced by the first journeys.
+  Evidence: `Scripts/smoke_local.sh` removed; `SessionJourneyTests` runs its checks through the REST routes (seeded sport
+  "Table tennis", ≥ 1 club, ≥ 2 players, create → start → 2 participants → queue 2 → match from the queue → 11-5 →
+  finish → `isFinish`, "11 - 5", one player with 1 win, found by the search); manual twin
+  `Test/Journeys/ranking-session.http`. Framework responses (owner, 2026-12-17) have the envelope: 404
+  `request.route_not_found`, 405 `request.method_not_allowed`, 415 `request.unsupported_media_type`
+  (`ErrorCodesJourneyTests`; without `UseStatusCodePages` they fail with "has no error envelope: ''"), 413
+  `request.body_too_large` (`GlobalExceptionHandlerTests`). `docker compose -p rankingup-phase3 down -v && … up --build
+  --wait` → exit 0, `api` and `postgres` healthy; the `.http` steps run with curl → the same results, old route 404, no
+  errors in the API log; `dotnet restore` OK, Release build 0 warnings, `dotnet format --verify-no-changes` exit 0
+  (2026-12-17, #PR).
 
 ### 3.5 Auto-queue match in the join transaction
 - [ ] A failing automatic match creation leaves no participant, queue entry or match, and publishes no

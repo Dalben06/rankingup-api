@@ -1,6 +1,6 @@
 # Rank Up — Current API State vs. Briefing
 
-Survey of the code in `Source/` as of 2026-12-17, after plan phase 2 (four projects) and steps 3.1–3.4b. Compare with the
+Survey of the code in `Source/` as of 2026-12-17, after plan phase 2 (four projects) and steps 3.1–3.4c. Compare with the
 [briefing](briefing.md).
 
 ## Where the code lives
@@ -25,7 +25,7 @@ Entities have English names; the tables keep the old ones through `[Table]`: `Ra
 
 | Area | What exists |
 |---|---|
-| Sports | Read-only (`GetAll`, `GetSportById`). The `Sport` entity has only name and description, no rules. |
+| Sports | Read-only (`GET /api/sports`, `GET /api/sports/{id}`). The `Sport` entity has only name and description, no rules. |
 | Clubs | Full CRUD, club ↔ sport association, business hours and social links. |
 | Players | CRUD and player ↔ clubs/sports association. |
 | Accounts | Sign-up (name, email, password) creates the account and its player profile together; sign-in through ASP.NET Core Identity core with a Dapper store (lockout: 5 wrong passwords → 15 minutes; password ≥ 8 characters) returns our own HS256 JWT, valid 7 days; `GET /api/me` returns the account and its single player. Swagger has the "Authorize" button. |
@@ -33,7 +33,8 @@ Entities have English names; the tables keep the old ones through `[Table]`: `Ra
 | Matches | `Match` stores only the final score (`TeamOneGamePoints` / `TeamTwoGamePoints`). A tied match cannot be finished. |
 | Standings | `SessionStandingsService` computes wins, losses and point balance, sorted by wins only. Scoped to a single event. |
 | Proximity search | Events only (`TournamentFilter`: latitude, longitude and radius, computed in SQL). |
-| Errors | Every refused request answers `{ success: false, errors: [{ code, args }] }` with codes from one catalog per context, never text (step 3.4b); the list for the apps is [error-codes.md](error-codes.md). A request without a valid token to `GET /api/me` gets 401 `auth.sign_in_required`. |
+| Errors | Every refused request answers `{ success: false, errors: [{ code, args }] }` with codes from one catalog per context, never text (step 3.4b); the list for the apps is [error-codes.md](error-codes.md). What the framework answers by itself (unknown route, wrong method, a body that is not JSON) has a code too (step 3.4c). |
+| Contract | REST resources (`/api/clubs`, `/api/sessions/{id}/participants`, …), ids as `id`/`<thing>Id`, the legacy names fixed (step 3.4c, map in [api-routes.md](api-routes.md)). Every write needs the token and takes the user from it, never from the body; every read except `GET /api/me` is public, SignalR included. |
 
 ## Planned, not implemented
 
@@ -42,8 +43,6 @@ Entities have English names; the tables keep the old ones through `[Table]`: `Ra
 - Player ranking accumulated across competitions.
 - Nearby club discovery (`Clubs` has no latitude/longitude).
 - Nearby player connection (`Players` has no location or preferences).
-- Protected writes: only `GET /api/me` requires the token; every other endpoint still takes `UserId` from the request
-  body (plan step 3.4c).
 
 ## Open questions — resolved
 

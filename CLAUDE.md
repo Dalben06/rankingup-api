@@ -2,7 +2,7 @@
 
 Platform for organizing matches, competitions and sports communities, connecting players, clubs and events.
 Full briefing: `doc/briefing.md` · Current state: `doc/current-state.md` · Build plan: `doc/plan-main-workflow.md` ·
-Checklist: `doc/checklist.md` ·
+Checklist: `doc/checklist.md` · Routes: `doc/api-routes.md` ·
 Product decisions: `doc/product-decisions.md` · Tech decisions: `doc/tech-plan.md` · Spec: `doc/spec-main-workflow.md` ·
 Future features: `doc/future-feature.md` · Technical backlog: `doc/tech-backlog.md`.
 
@@ -16,16 +16,18 @@ Future features: `doc/future-feature.md` · Technical backlog: `doc/tech-backlog
 
 - **Implemented:** clubs, players, sports (read-only), "ranking" events with a player queue,
   matches with final score, per-event standings (wins/balance), event proximity search, SignalR,
-  accounts (sign-up with a player profile, sign-in with lockout, JWT, `GET /api/me`), error codes instead of text.
+  accounts (sign-up with a player profile, sign-in with lockout, JWT, `GET /api/me`), error codes instead of text,
+  protected writes and REST routes (step 3.4c).
 - **Planned:** scoring by each sport's rules, championships with brackets, player ranking
-  across competitions, nearby clubs and players, protected writes (step 3.4c).
+  across competitions, nearby clubs and players.
 - **Sports:** table tennis only at launch (R1); the seed holds only "Table tennis".
 - Do not assume unconfirmed requirements: open rules, formats and criteria are listed in `doc/`.
   Flag the question instead of inventing.
 
 ## Ongoing remodel
 
-- Incremental evolution: the system runs at every step; do not break API contracts without an explicit decision.
+- Incremental evolution: the system runs at every step; do not break API contracts without an explicit decision. The
+  single contract break (tech plan decision 14) is done: step 3.4c; its old → new map is `doc/api-routes.md`.
 - Keep Dapper + hand-written SQL (PostgreSQL). Do not migrate to EF Core.
 - Follow `doc/plan-main-workflow.md` step by step: one small PR per step, each with its own "Done when" checks,
   ticked with evidence in `doc/checklist.md` in the same PR.
@@ -60,7 +62,9 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
 - Errors (tech plan decisions 13 and 15, step 3.4b): `{ success: false, errors: [{ code, args }] }`, never text. Codes
   (`context.rule_snake_case`) are constants of one catalog per context (`Domain/<Context>/<Context>Errors`, plus
   `RequestErrors`/`ServerErrors` in `Api/Errors`); DataAnnotations use the code as `ErrorMessage`. A new code goes in
-  its catalog **and** in `doc/error-codes.md` (`ErrorCatalogTests` checks format, uniqueness and the doc).
+  its catalog **and** in `doc/error-codes.md` (`ErrorCatalogTests` checks format, uniqueness and the doc). What the
+  framework answers by itself (404 route, 405, 413, 415, other 4xx) gets the envelope from `UseStatusCodePages` +
+  `FrameworkErrors` (step 3.4c): no error response has an empty body.
 
 ## Conventions
 
@@ -72,8 +76,10 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
   A write use case calls `BeginTransactionAsync()` before its writes and `CommitAsync()` after them; reads run
   without a transaction; an uncommitted transaction rolls back when the scope ends (tech plan decision 22).
   No parallel queries (`Task.WhenAll`) on repositories: they share one connection.
-- Do not fix legacy contract names: `UUId`, `GetInicialData`, `Notificacoes`, `ItensPerPage`,
-  `TornamentId`, SignalR event `joinned`.
+- Contract names (step 3.4c): resources are REST routes (`/api/clubs/{id}`, `/api/sessions/{id}/participants`); JSON ids
+  are `id` and `<thing>Id` (`clubId`, `sessionId`), never `uuId`; the entity property and column stay `UUId`. The
+  legacy names `GetInicialData`, `Notificacoes`, `ItensPerPage`, `TornamentId` and the SignalR event `joinned` are gone
+  (`joined` now); do not bring them back. A new or changed route goes in `doc/api-routes.md`.
 
 ## Configuration
 
@@ -84,8 +90,11 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
 - Accounts (tech plan decision 8): ASP.NET Core Identity core with a Dapper store over `Users` (no EF Core, no
   `MapIdentityApi`) and our own HS256 JWT, valid 7 days. The signing key is `Jwt:SigningKey` (≥ 32 bytes) via User
   Secrets or environment variables (`JWT_SIGNING_KEY` in `.env` for compose), never in `appsettings*.json`; the API
-  refuses to start without it. Until step 3.4c only `GET /api/me` requires the token: every other endpoint still
-  takes `UserId` from the request body.
+  refuses to start without it.
+- Protected writes (step 3.4c): `ApiController` is `[Authorize]`, so every action needs the token unless it is marked
+  `[AllowAnonymous]`: every `GET` but `GET /api/me`, plus sign-up and sign-in. A write takes the user through
+  `AsSignedInUser` (the token's subject → `Users.Id`); view models' `UserId` is `[JsonIgnore]`, never read from the
+  body. `ProtectedWritesJourneyTests` enforces both rules over every endpoint.
 - Infrastructure details (hosting, network, backups, deploy mechanics) are never written to versioned
   files; they live only in the local, git-ignored `infra/` folder (tech plan decision 24).
 
