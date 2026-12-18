@@ -343,8 +343,11 @@ is protected.
 
 **Decision:**
 - After every check passes on `main`, the API is deployed automatically to a staging/dev environment.
-- The image is published to **GitHub Container Registry (GHCR)**, within the free quota that private
-  repositories have.
+- The image is published to **GitHub Container Registry (GHCR)** as a **public** package (owner,
+  2026-12-18): the repository is public and the image holds no secret, so environments pull it without a
+  token.
+- Staging is public (owner, 2026-12-18): no extra sign-in in front of the API, Swagger on, empty
+  database. Sign-up and sign-in are rate-limited per client IP, in the API and at the edge.
 - DbUp migrations run **before each deploy**; if they fail, the deploy does not happen.
 - Production deployment is left for later.
 - Where the environments run and how they receive new versions are documented **only** in a local

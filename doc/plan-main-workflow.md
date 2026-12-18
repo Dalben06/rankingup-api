@@ -297,17 +297,56 @@ described **only in the local infrastructure document** (`infra/README.md`, igno
 plan keeps only what the repository provides. Best done right after 3.1, so every feature below
 lands in staging as it merges.
 
-### 4.1 Staging deploy
-- Repository side: on `main`, after all gates, publish the image to GHCR tagged with the commit and
-  move the `staging` tag to it; the API reports the commit it was built from in `/health/ready`;
-  `migrate` already ships in the image (3.1).
-- Environment side: built and operated following the local infrastructure document.
+Split into three steps (owner, 2026-12-18), run one after another: 4.1a is the only pull request with
+code; 4.1b and 4.1c happen in the environment and only tick their boxes in `doc/checklist.md`.
+
+Staging is public: the API hostname has no extra sign-in in front of it, Swagger stays on (step 1.3
+hides it only in Production), and the database starts empty (`migrate --seed` stays Development-only;
+the journeys create the data). Its data is disposable until phase 6: the database may be reset when a
+change needs it, always telling the owner first.
+
+### 4.1a Publish the image (repository side)
+- On `main`, after every gate, a `publish` job pushes the image to GHCR tagged with the commit and moves
+  the `staging` tag to it. Only that job may write packages. The package is public: the repository is
+  public and the image holds no secret.
+- The image carries the commit it was built from (`GIT_COMMIT` build argument → `SourceRevisionId`);
+  `/health/live` and `/health/ready` answer JSON `{ status, commit }`.
+- Behind the reverse proxy: forwarded headers, with the client-IP header and the trusted networks set
+  by configuration (`ReverseProxy:*`), so the API sees the real client IP. `UseHttpsRedirection` goes
+  away: HTTPS is enforced before the request reaches the container, which only speaks HTTP.
+- Rate limiting per client IP on sign-up (`POST /api/accounts`) and sign-in (`POST /api/tokens`), limits
+  in configuration; over the limit → 429 with `request.too_many_requests`. A second limit at the edge
+  is described in the local infrastructure document.
+- The `.http` journeys take their base URL from an environment file (`local`, `staging`) instead of a
+  fixed `@baseUrl`; the staging URL is not versioned.
+- `infra` added to `.dockerignore`.
 - **Done when:**
-  - merging a PR updates staging without manual steps, and staging reports the merge commit;
-  - a migration that fails on purpose (throwaway branch) stops the deploy and staging keeps the
-    previous version;
-  - every item of the local document's verification checklist passes;
-  - the `.http` journeys pass against the staging base URL.
+  - a merge to `main` publishes `:<commit>` and `:staging`; `docker run` of the published image
+    answers `/health/ready` with that commit;
+  - integration tests: `/health/ready` returns the commit; the request over the limit gets 429
+    with the envelope; the partition uses the IP from the configured header; the API starts with
+    `ASPNETCORE_ENVIRONMENT=Staging` and serves Swagger;
+  - every CI gate passes.
+
+### 4.1b Staging running with automatic deploy (environment side)
+- Built and operated following the local infrastructure document: the server pulls the `staging`
+  tag, runs `migrate` first and starts the new version only if it succeeds, then reports the result as
+  a commit status.
+- **Done when:**
+  - merging a PR updates staging without manual steps, and staging reports the merge commit in
+    `/health/ready`;
+  - a migration that fails on purpose (an image built by hand with a broken migration, pushed under a
+    test tag and pointed to by `staging` once) stops the deploy and staging keeps the previous version;
+  - the application's database role cannot create tables;
+  - the `.http` journeys pass against the staging base URL, and a SignalR connection opens.
+
+### 4.1c Backups and monitoring (environment side)
+- Daily database backups with a restore drill, uptime and resource alerts, following the local
+  infrastructure document.
+- **Done when:**
+  - yesterday's backup exists and the restore drill passes;
+  - uptime and resource alerts exist and one was received on purpose;
+  - every item of the local document's verification checklist passes.
 
 ---
 
@@ -557,6 +596,12 @@ Answered by the owner on 2026-12-14. Step 0.0 records them in the product and te
 | Auto-queue match (2026-12-17) | Created in the transaction of the join, the start and the finished match (atomic); scheduled as step 3.5 | 3.5 |
 | JwtBearer advisory (2026-12-17) | Pin the transitive `Microsoft.Bcl.Cryptography` to 10.0.16 until `Microsoft.IdentityModel.Tokens` depends on a fixed version (tech backlog item 4) | 3.4a |
 | Hosting and infrastructure | Decided; recorded only in the local infrastructure document (`infra/README.md`, not versioned) | 4.1 |
+| Step 4.1 split (2026-12-18) | 4.1a publishes the image (repository), 4.1b runs staging with automatic deploy, 4.1c adds backups and monitoring | 4.1 |
+| Staging exposure (2026-12-18) | Public API hostname; Swagger on; empty database (no seed); data disposable until phase 6, reset only after telling the owner | 4.1 |
+| Image visibility (2026-12-18) | Public GHCR package: the repository is public and the image holds no secret | 4.1a |
+| Rate limiting (2026-12-18) | Per client IP on sign-up and sign-in, in the API (429, `request.too_many_requests`) and at the edge | 4.1a |
+| Failed-migration check (2026-12-18) | An image built by hand with a broken migration, under a test tag; the CI workflow does not change for it | 4.1b |
+| CORS in staging (2026-12-18) | No allowed origin until the web app exists; set by environment variable then | 4.1a |
 
 ## Packages
 
