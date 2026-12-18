@@ -277,9 +277,16 @@ so the contract may change freely; smoke keeps passing in 3.4a and 3.4b and is r
   joined and the request returns 500 (tech backlog item 3).
 - The automatic match is created inside the join's own unit of work: participant, queue entries and
   match commit together or not at all. Domain events are still published after that single commit.
+- Extended by the owner on PR review (2026-12-17, option A): the two other use cases that create the
+  automatic match after their own commit get the same fix. Starting an `autoQueue` session with
+  queued players (`StartRanking`) and finishing a match, which puts both players back in the queue
+  (`UpdateGame`), create their matches in the same unit of work as the start or the score. If a rule
+  blocks the match (e.g. the simultaneous-match limit), the start, the score or the join still succeeds
+  without a match.
 - **Done when:** an integration test shows that when creating the automatic match fails, the join
   leaves no participant, queue entry or match and publishes no event; another shows the normal path
-  writes all three in one commit; smoke passes (from 3.4c on: the journeys).
+  writes all three in one commit; the same two tests exist for the start and for finishing a match;
+  smoke passes (from 3.4c on: the journeys).
 
 ---
 
@@ -547,7 +554,7 @@ Answered by the owner on 2026-12-14. Step 0.0 records them in the product and te
 | Lockout and password (2026-12-17) | 5 wrong passwords → 15 minutes locked; password ≥ 8 characters, no other rule | 3.4a |
 | Sign-up fields (2026-12-17) | Name, email and password | 3.4a |
 | JWT key (2026-12-17) | HS256; key from User Secrets or environment variable; fixed issuer and audience | 3.4a |
-| Auto-queue match (2026-12-17) | Created in the join's transaction (atomic); scheduled as step 3.5 | 3.5 |
+| Auto-queue match (2026-12-17) | Created in the transaction of the join, the start and the finished match (atomic); scheduled as step 3.5 | 3.5 |
 | JwtBearer advisory (2026-12-17) | Pin the transitive `Microsoft.Bcl.Cryptography` to 10.0.16 until `Microsoft.IdentityModel.Tokens` depends on a fixed version (tech backlog item 4) | 3.4a |
 | Hosting and infrastructure | Decided; recorded only in the local infrastructure document (`infra/README.md`, not versioned) | 4.1 |
 

@@ -22,7 +22,7 @@ namespace RankingUp.Application.Sessions.Services
         private readonly IPlayerClubRepository _playerClubsRepository;
         private readonly ISessionQueueEntryRepository _queueRepository;
         private readonly IMediatorHandler _mediatorHandler;
-        private readonly IRankingGameService _rankingGameService;
+        private readonly SessionQueueMatchmaker _matchmaker;
         private readonly IPlayerAppService _playerAppService;
         private readonly TimeProvider _timeProvider;
         private readonly IUnitOfWork _unitOfWork;
@@ -34,7 +34,7 @@ namespace RankingUp.Application.Sessions.Services
                                        IPlayerClubRepository playerClubsRepository,
                                        ISessionQueueEntryRepository queueRepository,
                                        IMediatorHandler mediatorHandler,
-                                       IRankingGameService rankingGameService,
+                                       SessionQueueMatchmaker matchmaker,
                                        IPlayerAppService playerAppService,
                                        TimeProvider timeProvider,
                                        IUnitOfWork unitOfWork)
@@ -46,7 +46,7 @@ namespace RankingUp.Application.Sessions.Services
             _playerClubsRepository = playerClubsRepository;
             _queueRepository = queueRepository;
             _mediatorHandler = mediatorHandler;
-            _rankingGameService = rankingGameService;
+            _matchmaker = matchmaker;
             _playerAppService = playerAppService;
             _timeProvider = timeProvider;
             _unitOfWork = unitOfWork;
@@ -97,11 +97,13 @@ namespace RankingUp.Application.Sessions.Services
                 team = await _participantRepository.InsertAsync(team);
                 await _queueRepository.InsertAsync(new SessionQueueEntry(session, team, model.UserId));
                 session.PlayerJoined(team, model.UserId, _timeProvider.GetUtcNow().UtcDateTime);
+                var autoMatch = session.AutoQueue && session.IsStart && !session.IsFinish
+                    ? (await _matchmaker.CreateMatchFromQueueAsync(session.UUId, model.UserId)).Match
+                    : null;
                 await _unitOfWork.CommitAsync();
                 await _mediatorHandler.PublishDomainEvents(session);
-
-                if (session.AutoQueue && session.IsStart && !session.IsFinish)
-                    await _rankingGameService.CreateGameUsingQueue(session.UUId, model.UserId);
+                if (autoMatch is not null)
+                    await _mediatorHandler.PublishDomainEvents(autoMatch);
 
                 return new RequestResponse<RankingPlayerViewModel>((await _participantRepository.GetById(team.Id))!.ToViewModel(), noticable);
             }

@@ -21,6 +21,7 @@ namespace RankingUp.Application.Sessions.Services
         private readonly IMediatorHandler _mediatorHandler;
         private readonly TimeProvider _timeProvider;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly SessionQueueMatchmaker _matchmaker;
 
         public RankingGameAppService(IRankingSessionRepository sessionRepository,
                                      ISessionParticipantRepository participantRepository,
@@ -28,7 +29,8 @@ namespace RankingUp.Application.Sessions.Services
                                      ISessionQueueEntryRepository queueRepository,
                                      IMediatorHandler mediatorHandler,
                                      TimeProvider timeProvider,
-                                     IUnitOfWork unitOfWork)
+                                     IUnitOfWork unitOfWork,
+                                     SessionQueueMatchmaker matchmaker)
         {
             _sessionRepository = sessionRepository;
             _participantRepository = participantRepository;
@@ -37,6 +39,7 @@ namespace RankingUp.Application.Sessions.Services
             _mediatorHandler = mediatorHandler;
             _timeProvider = timeProvider;
             _unitOfWork = unitOfWork;
+            _matchmaker = matchmaker;
         }
 
         public async Task<RequestResponse<IEnumerable<RankingGameDetailViewModel>>> GetGames(Guid RankingId, bool? IsFinished)
@@ -120,78 +123,16 @@ namespace RankingUp.Application.Sessions.Services
 
         public async Task<RequestResponse<RankingGameDetailViewModel>> CreateGameUsingQueue(Guid TournamentId, int UserId)
         {
-            var noticable = new Notifiable();
-            var playersInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(TournamentId)).ToList();
-            if (playersInQueue.Count <= 1)
-            {
-                noticable.AddNotification(SessionErrors.NotEnoughPlayersInQueue);
-                return new RequestResponse<RankingGameDetailViewModel>(noticable);
-            }
+            await _unitOfWork.BeginTransactionAsync();
+            var queueMatch = await _matchmaker.CreateMatchFromQueueAsync(TournamentId, UserId);
+            await _unitOfWork.CommitAsync();
+            if (queueMatch.Match is null)
+                return new RequestResponse<RankingGameDetailViewModel>(queueMatch.Notifications);
 
-            var games = await _matchRepository.GetAllGamesByTournamentId(TournamentId);
-            var gamesPlaying = await _matchRepository.GetGameNotFinishTournamentId(TournamentId);
-            var ranking = await _sessionRepository.GetById(TournamentId);
-            var team1 = playersInQueue.First().Team!;
-
-            SessionParticipant? team2 = null;
-            int gamesPlayedWithTeam1 = int.MaxValue;
-            foreach (var rankingQueue in playersInQueue.Where(x => x.TeamId != team1.Id))
-            {
-                var gamesWithTeam1 = games.Count(x =>
-                    (x.TeamOneId == team1.Id && x.TeamTwoId == rankingQueue.TeamId) ||
-                    (x.TeamTwoId == team1.Id && x.TeamOneId == rankingQueue.TeamId));
-
-                if (gamesWithTeam1 < gamesPlayedWithTeam1)
-                {
-                    gamesPlayedWithTeam1 = gamesWithTeam1;
-                    team2 = rankingQueue.Team;
-                }
-            }
-
-            var game = new Match(
-                team1,
-                team2,
-                ranking, UserId);
-
-            game.Validate();
-            noticable.AddNotifications(game.Notifications);
-
-            if (game.Tournament?.IsFinish ?? false)
-                noticable.AddNotification(SessionErrors.AlreadyFinished);
-
-            if (team2 is null || team1.Id == team2.Id)
-                noticable.AddNotification(SessionErrors.NotEnoughDistinctPlayersInQueue);
-
-            if (ranking is not null && (team1.TournamentId != ranking.Id || team2?.TournamentId != ranking.Id))
-                noticable.AddNotification(MatchErrors.TeamNotInSession);
-
-            if (game.Tournament is not null)
-            {
-                if (gamesPlaying is not null && gamesPlaying.Count() >= game.Tournament.MatchSameTime)
-                    noticable.AddNotification(SessionErrors.SimultaneousMatchesLimitReached);
-            }
-
-            if (noticable.Valid)
-            {
-                var playerToDeleteInQueue = playersInQueue
-                    .Where(player => player.TeamId == team1.Id || player.TeamId == team2!.Id)
-                    .ToList();
-                await _unitOfWork.BeginTransactionAsync();
-                foreach (var playerQueue in playerToDeleteInQueue)
-                {
-                    playerQueue.Disable(UserId);
-                    await _queueRepository.DeleteAsync(playerQueue);
-                }
-                game = await _matchRepository.InsertAsync(game);
-                game.RecordCreated(_timeProvider.GetUtcNow().UtcDateTime);
-                await _unitOfWork.CommitAsync();
-                await _mediatorHandler.PublishDomainEvents(game);
-                return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
-            }
-            return new RequestResponse<RankingGameDetailViewModel>(noticable);
+            await _mediatorHandler.PublishDomainEvents(queueMatch.Match);
+            return new RequestResponse<RankingGameDetailViewModel>(
+                (await _matchRepository.GetById(queueMatch.Match.Id))!.ToViewModel(), queueMatch.Notifications);
         }
-
-
 
         public async Task<RequestResponse<RankingGameDetailViewModel>> UpdateGame(RankingGameDetailViewModel model)
         {
@@ -227,11 +168,13 @@ namespace RankingUp.Application.Sessions.Services
                     await _queueRepository.InsertAsync(new SessionQueueEntry(session, game.TeamTwo, model.UserId));
                 }
                 game.RecordUpdated(orig.IsFinished, _timeProvider.GetUtcNow().UtcDateTime);
+                var autoMatch = playersBackToQueue && session.AutoQueue
+                    ? (await _matchmaker.CreateMatchFromQueueAsync(session.UUId, model.UserId)).Match
+                    : null;
                 await _unitOfWork.CommitAsync();
                 await _mediatorHandler.PublishDomainEvents(game);
-
-                if (playersBackToQueue && session.AutoQueue)
-                    await CreateGameUsingQueue(session.UUId, model.UserId);
+                if (autoMatch is not null)
+                    await _mediatorHandler.PublishDomainEvents(autoMatch);
 
                 return new RequestResponse<RankingGameDetailViewModel>((await _matchRepository.GetById(game.Id))!.ToViewModel(), noticable);
             }
