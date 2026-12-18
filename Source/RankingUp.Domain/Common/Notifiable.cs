@@ -21,14 +21,14 @@ namespace RankingUp.Domain.Common
         [JsonIgnore]
         public bool Valid => !HasNotifications;
 
-        public void AddNotification(string code, string message)
+        public void AddNotification(string code)
         {
-            _notifications.Add(new Notification(code, message));
+            _notifications.Add(new Notification(code));
         }
 
-        public void AddNotification(string code, string message, IReadOnlyDictionary<string, object> args)
+        public void AddNotification(string code, IReadOnlyDictionary<string, object> args)
         {
-            _notifications.Add(new Notification(code, message, args));
+            _notifications.Add(new Notification(code, args));
         }
 
         public void AddNotifications(IEnumerable<Notification> notifications)

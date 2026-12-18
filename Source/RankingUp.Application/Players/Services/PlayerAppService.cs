@@ -89,7 +89,7 @@ namespace RankingUp.Application.Players.Services
             var orig = await _playerRepository.GetById(player.UUId);
 
             if (orig is null)
-                noticable.AddNotification("player.not_found", "Jogador não encontrado!");
+                noticable.AddNotification(PlayerErrors.NotFound);
 
 
             noticable.AddNotifications(player.Notifications);
@@ -109,13 +109,13 @@ namespace RankingUp.Application.Players.Services
             var noticable = new Notifiable();
             PlayerSportViewModel? viewModel = new();
             var player = await _playerRepository.GetById(model.PlayerUUId);
-            if (player is null) throw new BusinessRuleException("Jogador não encontrado!");
+            if (player is null) throw new BusinessRuleException(PlayerErrors.NotFound);
 
             var sport = await _sportRepository.GetById(model.SportUUId);
-            if (sport is null) throw new BusinessRuleException("Esporte não encontrado!");
+            if (sport is null) throw new BusinessRuleException(SportErrors.NotFound);
 
             var exist = await _playerSportsRepository.GetPlayerAndSportId(model.PlayerUUId, model.SportUUId);
-            if (exist is not null) throw new BusinessRuleException("Esporte já registrado no Jogador!");
+            if (exist is not null) throw new BusinessRuleException(PlayerErrors.SportAlreadyAdded);
 
             if (noticable.Valid)
             {
@@ -134,7 +134,7 @@ namespace RankingUp.Application.Players.Services
             var orig = await _playerSportsRepository.GetById(Id);
 
             if (orig is null)
-                throw new BusinessRuleException("Esporte do Jogador não encontrado!");
+                throw new BusinessRuleException(PlayerErrors.SportNotAdded);
 
             orig.Disable(UserId);
             if (noticable.Valid)
@@ -151,13 +151,13 @@ namespace RankingUp.Application.Players.Services
             var noticable = new Notifiable();
             PlayerClubViewModel? viewModel = new();
             var player = await _playerRepository.GetById(model.PlayerUUId);
-            if (player is null) throw new BusinessRuleException("Jogador não encontrado!");
+            if (player is null) throw new BusinessRuleException(PlayerErrors.NotFound);
 
             var club = await _clubRepository.GetById(model.ClubUUId);
-            if (club is null) throw new BusinessRuleException("Clube não encontrado!");
+            if (club is null) throw new BusinessRuleException(ClubErrors.NotFound);
 
             var exist = await _playerClubsRepository.GetPlayersAndClubId(model.PlayerUUId, model.ClubUUId);
-            if (exist is not null) throw new BusinessRuleException("Jogador já cadastro ao Clube!");
+            if (exist is not null) throw new BusinessRuleException(PlayerErrors.ClubAlreadyJoined);
 
 
             if (noticable.Valid)
@@ -177,7 +177,7 @@ namespace RankingUp.Application.Players.Services
             var orig = await _playerClubsRepository.GetById(Id);
 
             if (orig is null)
-                throw new BusinessRuleException("Clube do Jogador não encontrado!");
+                throw new BusinessRuleException(PlayerErrors.ClubNotJoined);
 
             orig.Disable(UserId);
             if (noticable.Valid)

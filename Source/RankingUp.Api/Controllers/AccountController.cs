@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.JsonWebTokens;
+using RankingUp.Api.Errors;
 using RankingUp.Application.Accounts.Services;
 using RankingUp.Application.Accounts.ViewModels;
+using RankingUp.Domain.Accounts;
 
 namespace RankingUp.Api.Controllers
 {
@@ -37,7 +39,7 @@ namespace RankingUp.Api.Controllers
         public async Task<IActionResult> Me()
         {
             if (!Guid.TryParse(User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var userUUId))
-                return Unauthorized();
+                return Unauthorized(ErrorResponse.Envelope(AuthErrors.SignInRequired));
 
             return HttpResponse(await _accountAppService.GetAccount(userUUId));
         }

@@ -10,13 +10,13 @@ Future features: `doc/future-feature.md` · Technical backlog: `doc/tech-backlog
 
 - Everything in the project is in English: code, comments, docs, commits, PRs.
 - Only in-session communication with the user is in Portuguese.
-- Existing API messages are still in Portuguese (legacy); translating them changes the contract, so confirm first.
+- The API sends no error text, only codes (`doc/error-codes.md`, step 3.4b); the apps translate them.
 
 ## Product
 
 - **Implemented:** clubs, players, sports (read-only), "ranking" events with a player queue,
   matches with final score, per-event standings (wins/balance), event proximity search, SignalR,
-  accounts (sign-up with a player profile, sign-in with lockout, JWT, `GET /api/me`).
+  accounts (sign-up with a player profile, sign-in with lockout, JWT, `GET /api/me`), error codes instead of text.
 - **Planned:** scoring by each sport's rules, championships with brackets, player ranking
   across competitions, nearby clubs and players, protected writes (step 3.4c).
 - **Sports:** table tennis only at launch (R1); the seed holds only "Table tennis".
@@ -57,8 +57,10 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
   `IMediatorHandler.PublishDomainEvents` **after** `CommitAsync()`. Handlers only do side effects: SignalR updates go
   through `ISessionLiveUpdates`, implemented next to the hub in `RankingUp.Api/Hubs`. A handler that fails after the
   commit is logged and the request still succeeds.
-- Notifications carry an internal `code` + `args` (`Domain/Common/Notification`, format `context.rule_snake_case`);
-  until plan step 3.4b the API still sends their legacy Portuguese `Message`.
+- Errors (tech plan decisions 13 and 15, step 3.4b): `{ success: false, errors: [{ code, args }] }`, never text. Codes
+  (`context.rule_snake_case`) are constants of one catalog per context (`Domain/<Context>/<Context>Errors`, plus
+  `RequestErrors`/`ServerErrors` in `Api/Errors`); DataAnnotations use the code as `ErrorMessage`. A new code goes in
+  its catalog **and** in `doc/error-codes.md` (`ErrorCatalogTests` checks format, uniqueness and the doc).
 
 ## Conventions
 

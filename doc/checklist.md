@@ -406,13 +406,36 @@ Every step below also needs:
   --verify-no-changes` exit 0 (2026-12-17, #55).
 
 ### 3.4b Error codes
-- [ ] Same email again → 400 `account.email_already_used`.
-- [ ] A short password → `account.password_too_short`.
-- [ ] The locked-out sign-in → `auth.locked_out`.
-- [ ] Every error response in the suite has a `code` and no Portuguese text.
-- [ ] A test enforces the `context.rule_snake_case` format, uniqueness, and keeps `doc/error-codes.md`
+- [x] Same email again → 400 `account.email_already_used`.
+  Evidence: `R2_The_same_email_cannot_sign_up_twice` → 400 `["account.email_already_used"]` (Identity's
+  `DuplicateEmail`/`DuplicateUserName` mapped in `AccountIdentity`), no player written; `dotnet test RankingUp.sln -c Release
+  --no-build` → 2/10/49. Against compose: `{"success":false,"errors":[{"code":"account.email_already_used","args":{}}]}` 400
+  (2026-12-17, #56).
+- [x] A short password → `account.password_too_short`.
+  Evidence: `R2_A_password_shorter_than_8_characters_creates_nothing` → 400 `["account.password_too_short"]` with `args.min`
+  = 8 (Identity's `PasswordTooShort`). Against compose: `{"code":"account.password_too_short","args":{"min":8}}` 400
+  (2026-12-17, #56).
+- [x] The locked-out sign-in → `auth.locked_out`.
+  Evidence: `R2_Five_wrong_passwords_in_a_row_block_sign_in_until_the_lockout_ends` → attempts 1–4 `auth.invalid_credentials`,
+  the 5th and the right password `auth.locked_out`. Against compose: 4 × `auth.invalid_credentials`, then 2 ×
+  `auth.locked_out` (2026-12-17, #56).
+- [x] Every error response in the suite has a `code` and no Portuguese text.
+  Evidence: the journeys' `ApiResponse.ReadAsync` fails on any non-2xx response that is not exactly `{ success: false,
+  errors: [{ code, args }] }` with catalog codes and ASCII only; `ErrorCodesJourneyTests` covers shape validation
+  (`account.name_required`, one `club.*_required` per field), unreadable bodies (`request.field_invalid { field }`), a
+  notification (`club.not_found`) and a `BusinessRuleException` (`club.not_found`); 401 → `auth.sign_in_required`;
+  `GlobalExceptionHandlerTests` → 500 `server.unexpected_error` without details. With the model-state factory removed the
+  journeys fail ("Expected:<2>. Actual:<5>", ProblemDetails). `grep` for Portuguese strings in `Source/**/*.cs` → only an
+  internal `ArgumentException` that never reaches a response (2026-12-17, #56).
+- [x] A test enforces the `context.rule_snake_case` format, uniqueness, and keeps `doc/error-codes.md`
   in sync.
-- [ ] Smoke passes.
+  Evidence: `ErrorCatalogTests` (`RankingUp.Architecture.Tests`, 5 tests): one catalog per context, format + context prefix,
+  each code once, every DataAnnotations `ErrorMessage` a catalog code, `doc/error-codes.md` lists every code once and no
+  other. Removing the `club.city_too_long` row → "Missing in doc/error-codes.md: club.city_too_long" (2026-12-17, #56).
+- [x] Smoke passes.
+  Evidence: `docker compose -p rankingup-phase3 down -v && … up --build --wait` → exit 0, `api` and `postgres` healthy;
+  `./Scripts/smoke_local.sh` → "smoke OK"; no errors in the API log; `dotnet restore` OK, Release build 0 warnings,
+  `dotnet format --verify-no-changes` exit 0 (2026-12-17, #56).
 
 ### 3.4c Protected writes, REST routes and legacy names
 - [ ] Join a club without signing in → 401 `auth.sign_in_required`.

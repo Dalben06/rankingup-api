@@ -130,13 +130,13 @@ namespace RankingUp.Application.Sessions.Services
             var orig = await _sessionRepository.GetById(Id);
 
             if (orig is null)
-                throw new BusinessRuleException("Ranking não encontrado!");
+                throw new BusinessRuleException(SessionErrors.NotFound);
 
             if (orig.IsFinish)
-                noticable.AddNotification("session.already_finished", "Ranking já foi finalizado!");
+                noticable.AddNotification(SessionErrors.AlreadyFinished);
 
             if (!orig.IsActive)
-                noticable.AddNotification("session.inactive", "Ranking está inativo!");
+                noticable.AddNotification(SessionErrors.Inactive);
 
             orig.StartEvent(UseId, _timeProvider.GetUtcNow().UtcDateTime);
             if (noticable.Valid)
@@ -156,7 +156,7 @@ namespace RankingUp.Application.Sessions.Services
             var orig = await _sessionRepository.GetById(Id);
 
             if (orig is null)
-                throw new BusinessRuleException("Ranking não encontrado!");
+                throw new BusinessRuleException(SessionErrors.NotFound);
 
             var playersInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(Id)).ToList();
             orig.FinishEvent(UseId, _timeProvider.GetUtcNow().UtcDateTime);
@@ -181,7 +181,7 @@ namespace RankingUp.Application.Sessions.Services
             var orig = await _sessionRepository.GetById(model.UUId);
 
             if (orig is null)
-                throw new BusinessRuleException("Ranking não encontrado!");
+                throw new BusinessRuleException(SessionErrors.NotFound);
 
             model.ApplyTo(orig);
             var rank = orig;
@@ -208,11 +208,11 @@ namespace RankingUp.Application.Sessions.Services
             var orig = await _sessionRepository.GetById(Id);
 
             if (orig is null)
-                throw new BusinessRuleException("Ranking não encontrado!");
+                throw new BusinessRuleException(SessionErrors.NotFound);
 
             var GamePending = await _matchRepository.GetGameNotFinishTournamentId(orig.UUId);
             if (GamePending is not null && GamePending.Any())
-                noticable.AddNotification("session.matches_in_progress", "Não é possivel finalizar um ranking com partidas em andamento!");
+                noticable.AddNotification(SessionErrors.MatchesInProgress);
 
             orig.Disable(UseId);
             if (noticable.Valid)

@@ -1,6 +1,6 @@
 # Rank Up — Current API State vs. Briefing
 
-Survey of the code in `Source/` as of 2026-12-17, after plan phase 2 (four projects) and steps 3.1–3.3. Compare with the
+Survey of the code in `Source/` as of 2026-12-17, after plan phase 2 (four projects) and steps 3.1–3.4b. Compare with the
 [briefing](briefing.md).
 
 ## Where the code lives
@@ -8,13 +8,15 @@ Survey of the code in `Source/` as of 2026-12-17, after plan phase 2 (four proje
 Four projects, one folder per context (Sports, Clubs, Players, Sessions, Matches):
 
 - `RankingUp.Domain` — the domain base (`Entity`, `AggregateRoot`, `ValueObject`, `Notification` with code + args,
-  `DomainEvent`), entities, repository interfaces, domain events and services.
+  `DomainEvent`), entities, repository interfaces, domain events and services, and one error catalog per context
+  (`<Context>Errors`).
 - `RankingUp.Application` — application services, view models, mappings (extension methods) and event handlers.
 - `RankingUp.Infrastructure` — Dapper repositories and their SQL (`Persistence/`), the DbUp migrations and demo
   data (`Persistence/Migrations/`, applied by the API's `migrate` command since step 3.1), the unit of work
   (`UnitOfWork`: one connection per request and an explicit transaction per write use case, since step 3.2) and the
   domain event dispatch (`Messaging/MediatorHandler`: MediatR, after the commit, since step 3.3).
-- `RankingUp.Api` — controllers, the SignalR hub (`Hubs/`) and the wiring (`Setup/`).
+- `RankingUp.Api` — controllers, the SignalR hub (`Hubs/`), the error envelope and the request/server catalogs
+  (`Errors/`) and the wiring (`Setup/`).
 
 Entities have English names; the tables keep the old ones through `[Table]`: `RankingSession` → `Tournaments`,
 `SessionParticipant` → `TournamentTeams`, `SessionQueueEntry` → `RankingQueues`, `Match` → `TournamentGames`.
@@ -31,6 +33,7 @@ Entities have English names; the tables keep the old ones through `[Table]`: `Ra
 | Matches | `Match` stores only the final score (`TeamOneGamePoints` / `TeamTwoGamePoints`). A tied match cannot be finished. |
 | Standings | `SessionStandingsService` computes wins, losses and point balance, sorted by wins only. Scoped to a single event. |
 | Proximity search | Events only (`TournamentFilter`: latitude, longitude and radius, computed in SQL). |
+| Errors | Every refused request answers `{ success: false, errors: [{ code, args }] }` with codes from one catalog per context, never text (step 3.4b); the list for the apps is [error-codes.md](error-codes.md). A request without a valid token to `GET /api/me` gets 401 `auth.sign_in_required`. |
 
 ## Planned, not implemented
 

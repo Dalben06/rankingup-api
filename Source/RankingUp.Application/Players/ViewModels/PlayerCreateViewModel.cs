@@ -1,17 +1,18 @@
-﻿using RankingUp.Application.Common.ViewModels;
+﻿using RankingUp.Domain.Players;
+using RankingUp.Application.Common.ViewModels;
 using System.ComponentModel.DataAnnotations;
 
 namespace RankingUp.Application.Players.ViewModels
 {
     public class PlayerCreateViewModel : BaseViewModel
     {
-        [Required(ErrorMessage = "O Nome do Jogador é obrigatório")]
-        [StringLength(50, ErrorMessage = "O Nome do Jogador pode ter no máximo {1} caracteres")]
+        [Required(ErrorMessage = PlayerErrors.NameRequired)]
+        [StringLength(50, ErrorMessage = PlayerErrors.NameTooLong)]
         public string Name { get; set; } = string.Empty;
-        [StringLength(100, ErrorMessage = "O Descrição pode ter no máximo {1} caracteres")]
+        [StringLength(100, ErrorMessage = PlayerErrors.DescriptionTooLong)]
         public string? Description { get; set; }
-        [Required(ErrorMessage = "O Telefone do Jogador é obrigatório")]
-        [StringLength(20, ErrorMessage = "O Telefone do Jogador pode ter no máximo {1} caracteres")]
+        [Required(ErrorMessage = PlayerErrors.PhoneRequired)]
+        [StringLength(20, ErrorMessage = PlayerErrors.PhoneTooLong)]
         public string Phone { get; set; } = string.Empty;
 
         public Guid ClubUUId { get; set; }

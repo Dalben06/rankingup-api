@@ -76,18 +76,18 @@ namespace RankingUp.Application.Sessions.Services
             team.Validate();
             noticable.AddNotifications(team.Notifications);
             if (team.Tournament?.IsFinish ?? false)
-                noticable.AddNotification("session.already_finished", "O Ranking já foi finalizado");
+                noticable.AddNotification(SessionErrors.AlreadyFinished);
 
             if (team.Tournament is not null && team.Tournament.OnlyClubMembers)
             {
                 var playersClub = await _playerClubsRepository.GetPlayerAndClubId(team.Tournament.ClubId, team.TeamId);
                 if (playersClub is null)
-                    noticable.AddNotification("session.club_members_only", "Esse Ranking somente permite jogadores associados ao clube");
+                    noticable.AddNotification(SessionErrors.ClubMembersOnly);
             }
 
             var playerInRanking = await _participantRepository.GetAllByTournament(model.TournamentUUId);
             if (playerInRanking.Any(x => x.Player!.UUId == model.PlayerUUId))
-                noticable.AddNotification("session.player_already_joined", "Jogador já cadastro no Ranking");
+                noticable.AddNotification(SessionErrors.PlayerAlreadyJoined);
 
 
             if (noticable.Valid)
@@ -114,11 +114,11 @@ namespace RankingUp.Application.Sessions.Services
             var orig = await _participantRepository.GetById(Id);
 
             if (orig is null)
-                throw new BusinessRuleException("Jogador não encontrado!");
+                throw new BusinessRuleException(SessionErrors.ParticipantNotFound);
 
             var playerIsPlaying = await _matchRepository.GetGameNotFinishByTeamAndTournamentId(orig.Tournament!.UUId, orig.UUId);
             if (playerIsPlaying is not null)
-                noticable.AddNotification("session.player_in_match_in_progress", "Não pode remover um jogador em uma partida em andamento!");
+                noticable.AddNotification(SessionErrors.PlayerInMatchInProgress);
 
             var playerInQueue = (await _queueRepository.GetByTournamentIdOrderByCreateDate(orig.Tournament.UUId))
                 .FirstOrDefault(player => player.Team!.UUId == orig.UUId);

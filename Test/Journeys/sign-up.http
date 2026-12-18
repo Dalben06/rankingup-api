@@ -16,6 +16,26 @@ Content-Type: application/json
   "password": "{{password}}"
 }
 
+### Sign up again with the same email → 400 `account.email_already_used`
+POST {{baseUrl}}/api/accounts
+Content-Type: application/json
+
+{
+  "name": "Ana Two",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Sign up with a 7-character password → 400 `account.password_too_short` with `args.min` = 8
+POST {{baseUrl}}/api/accounts
+Content-Type: application/json
+
+{
+  "name": "Bia",
+  "email": "bia@example.com",
+  "password": "abcdefg"
+}
+
 ### Sign in → the JWT (`data.accessToken`), valid 7 days (`data.expiresAt`)
 # @name signIn
 POST {{baseUrl}}/api/tokens
@@ -30,10 +50,11 @@ Content-Type: application/json
 GET {{baseUrl}}/api/me
 Authorization: Bearer {{signIn.response.body.$.data.accessToken}}
 
-### My profile without a token → 401
+### My profile without a token → 401 `auth.sign_in_required`
 GET {{baseUrl}}/api/me
 
-### A wrong password: send it 5 times in a row. From the 5th on the answer is "too many attempts"...
+### A wrong password: send it 5 times in a row. Until then the answer is `auth.invalid_credentials`;
+# from the 5th on it is `auth.locked_out` ("too many attempts")...
 POST {{baseUrl}}/api/tokens
 Content-Type: application/json
 
@@ -42,7 +63,7 @@ Content-Type: application/json
   "password": "wrong-password"
 }
 
-### ...and the right password is refused too, for 15 minutes
+### ...and the right password is refused too (`auth.locked_out`), for 15 minutes
 POST {{baseUrl}}/api/tokens
 Content-Type: application/json
 

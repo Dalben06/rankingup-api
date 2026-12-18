@@ -61,9 +61,9 @@ namespace RankingUp.Application.Accounts.Services
                 return new RequestResponse<AccessTokenViewModel>(_accessTokenIssuer.Issue(check.User).ToViewModel(), notifiable);
 
             if (check.Status == PasswordCheckStatus.LockedOut)
-                notifiable.AddNotification("auth.locked_out", "Muitas tentativas. Tente novamente mais tarde.");
+                notifiable.AddNotification(AuthErrors.LockedOut);
             else
-                notifiable.AddNotification("auth.invalid_credentials", "E-mail ou senha inválidos.");
+                notifiable.AddNotification(AuthErrors.InvalidCredentials);
             return new RequestResponse<AccessTokenViewModel>(notifiable);
         }
 

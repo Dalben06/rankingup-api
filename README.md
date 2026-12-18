@@ -50,6 +50,7 @@ The product is being remodeled incrementally from the existing API.
 | Club approval flow, nearby clubs and players | Planned |
 | Payments and club subscriptions | Planned |
 | Accounts: sign-up with a player profile, sign-in with lockout, JWT, `GET /api/me` | Implemented |
+| Error codes instead of text (`{ code, args }`, listed in `doc/error-codes.md`) | Implemented |
 | Protected writes (`UserId` from the token) | Planned (today the other endpoints take `UserId` from the request body) |
 
 Every MVP product and technical decision is recorded (see the docs below); the order of the work is in
@@ -68,6 +69,7 @@ the [build plan](doc/plan-main-workflow.md). Deferred features are in
 | [doc/tech-plan.md](doc/tech-plan.md) | Technical decisions |
 | [doc/plan-main-workflow.md](doc/plan-main-workflow.md) | Build plan: from today's code to the main workflow, step by step |
 | [doc/checklist.md](doc/checklist.md) | Every check of the build plan and every spec criterion, ticked with evidence |
+| [doc/error-codes.md](doc/error-codes.md) | Every error code the API sends, for the apps to translate |
 | [doc/remodel-plan.md](doc/remodel-plan.md) | First remodel phases (superseded by the build plan) |
 
 ---
@@ -109,6 +111,9 @@ Test/
 `DbFactory` creates the PostgreSQL connections (Npgsql) from `DatabaseContext:ConnectionString`. Each HTTP request
 has one unit of work (`IUnitOfWork`): one connection, opened on first use and shared by every repository. Write use
 cases run inside an explicit transaction (`BeginTransactionAsync()` … `CommitAsync()`); reads run without one.
+
+Errors never carry text: a refused request answers `{ success: false, errors: [{ code, args }] }`, with codes from
+one catalog per context ([doc/error-codes.md](doc/error-codes.md)); the apps translate them.
 
 Soft-delete is implemented via an `IsDeleted` flag — `DeleteAsync<T>` intentionally calls
 `CoreUpdateAsync` rather than a physical DELETE.
@@ -216,7 +221,7 @@ Three test projects:
 
 - `RankingUp.Domain.Tests` — domain rules (today the session clock tests, with a hand-written `FakeTimeProvider`).
 - `RankingUp.Architecture.Tests` — NetArchTest rules for the dependency direction between the four projects and
-  naming.
+  naming; the error catalog rules (code format, uniqueness, `doc/error-codes.md` in sync).
 - `RankingUp.Integration.Tests` — needs Docker: Testcontainers starts PostgreSQL 17 and builds it through the same
   migrations (`migrate --seed`); also the unit of work and domain event dispatch tests, the `migrate` command checks and the view model validation.
   The automated journeys (`Journeys/`, e.g. "Sign up", R2) host the real API with `WebApplicationFactory`; their
