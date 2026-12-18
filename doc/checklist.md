@@ -446,14 +446,14 @@ Every step below also needs:
   metadata (removing `[Authorize]` from `ApiController` fails both); the user comes from the token, never the body
   (`CreatePersonId` = the signer's `Users.Id` with `userId: 999999` in the body). Against compose: 401
   `{"success":false,"errors":[{"code":"auth.sign_in_required","args":{}}]}`. `dotnet test RankingUp.sln -c Release
-  --no-build` → 2/10/68 (2026-12-17, #PR).
+  --no-build` → 2/10/68 (2026-12-17, #57).
 - [x] `grep -rn 'Notificacoes\|ItensPerPage\|TornamentId\|joinned\|GetInicialData' Source` is empty.
   Evidence: the grep prints nothing (exit 1). JSON ids are `id`/`<thing>Id` instead of `uuId`/`<thing>UUId`; the SignalR
-  event is `joined`; `TotalItens` → `TotalItems` as well (2026-12-17, #PR).
+  event is `joined`; `TotalItens` → `TotalItems` as well (2026-12-17, #57).
 - [x] `doc/api-routes.md` lists every old route and its replacement.
   Evidence: the 41 `[Http…]` routes of `main`'s controllers, extracted with `git show origin/main:…Controller.cs | grep`,
   are each found in `doc/api-routes.md` (0 missing), with the field map (`uuId` → `id`, …) and the sign-in column
-  (2026-12-17, #PR).
+  (2026-12-17, #57).
 - [x] `smoke_local.sh` is replaced by the first journeys.
   Evidence: `Scripts/smoke_local.sh` removed; `SessionJourneyTests` runs its checks through the REST routes (seeded sport
   "Table tennis", ≥ 1 club, ≥ 2 players, create → start → 2 participants → queue 2 → match from the queue → 11-5 →
@@ -464,7 +464,7 @@ Every step below also needs:
   `request.body_too_large` (`GlobalExceptionHandlerTests`). `docker compose -p rankingup-phase3 down -v && … up --build
   --wait` → exit 0, `api` and `postgres` healthy; the `.http` steps run with curl → the same results, old route 404, no
   errors in the API log; `dotnet restore` OK, Release build 0 warnings, `dotnet format --verify-no-changes` exit 0
-  (2026-12-17, #PR).
+  (2026-12-17, #57).
 
 ### 3.5 Auto-queue match in the join transaction
 - [ ] A failing automatic match creation leaves no participant, queue entry or match, and publishes no
