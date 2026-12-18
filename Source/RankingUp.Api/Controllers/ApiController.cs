@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using RankingUp.Api.Errors;
 using RankingUp.Domain.Common;
 using RankingUp.Application.Common.Responses;
 
@@ -17,11 +18,7 @@ namespace RankingUp.Api.Controllers
 
             if (result != null && (result?.Notificacoes?.HasNotifications ?? false))
             {
-                return BadRequest(new
-                {
-                    success = false,
-                    errors = Messages(result.Notificacoes)
-                });
+                return BadRequest(ErrorResponse.Envelope(result.Notificacoes.Notifications));
             }
             else if (result == null)
             {
@@ -55,11 +52,7 @@ namespace RankingUp.Api.Controllers
 
             if (!notifications.Valid)
             {
-                return BadRequest(new
-                {
-                    success = false,
-                    errors = Messages(notifications)
-                });
+                return BadRequest(ErrorResponse.Envelope(notifications.Notifications));
             }
             else
             {
@@ -72,20 +65,12 @@ namespace RankingUp.Api.Controllers
 
             if (model.Notificacoes.HasNotifications)
             {
-                return BadRequest(new
-                {
-                    success = false,
-                    errors = Messages(model.Notificacoes)
-                });
+                return BadRequest(ErrorResponse.Envelope(model.Notificacoes.Notifications));
             }
             else
             {
                 return NoContent();
             }
         }
-
-        /// <remarks>Until plan step 3.4b the API sends the legacy Portuguese texts; the notification codes stay internal.</remarks>
-        private static List<string> Messages(Notifiable notifications)
-            => notifications.Notifications.Select(notification => notification.Message).ToList();
     }
 }

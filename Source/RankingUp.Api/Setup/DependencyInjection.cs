@@ -26,6 +26,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using RankingUp.Api.Authentication;
+using RankingUp.Api.Errors;
 using RankingUp.Application.Accounts;
 using RankingUp.Application.Accounts.Services;
 using RankingUp.Domain.Accounts;
@@ -151,7 +152,17 @@ namespace RankingUp.Api.Setup
                         IssuerSigningKey = settings.Value.CreateSigningKey(),
                         NameClaimType = JwtRegisteredClaimNames.Sub,
                     };
+                    options.Events = new JwtBearerEvents { OnChallenge = WriteSignInRequiredAsync };
                 });
+        }
+
+        /// <summary>A request without a valid token gets 401 with <see cref="AuthErrors.SignInRequired"/> in the error envelope.</summary>
+        private static Task WriteSignInRequiredAsync(JwtBearerChallengeContext context)
+        {
+            context.HandleResponse();
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.Headers.WWWAuthenticate = JwtBearerDefaults.AuthenticationScheme;
+            return context.Response.WriteAsJsonAsync(ErrorResponse.Envelope(AuthErrors.SignInRequired));
         }
     }
 }
