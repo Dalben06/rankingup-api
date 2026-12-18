@@ -387,23 +387,23 @@ Every step below also needs:
   Evidence: `SignUpJourneyTests.R2_SignUp_gives_an_account_and_its_player_profile_together` → 201, `Location: /api/me`,
   `data.player.name` "Ana"; against the fresh compose `POST /api/accounts` → 201 with Ana's player; a short password and
   the same email again create no player (`R2_A_password_shorter_…`, `R2_The_same_email_…`). `dotnet test RankingUp.sln
-  -c Release --no-build` → 2/5/42 (2026-12-17, #PR).
+  -c Release --no-build` → 2/5/42 (2026-12-17, #55).
 - [x] Sign in → JWT that expires in 7 days; `GET /api/me` → Ana's profile, a single player.
   Evidence: the same journey decodes the token: HS256, issuer `rankingup-api`, audience `rankingup-app`, `exp − iat` =
   7 days, subject = the account's `UUId`; `GET /api/me` → one `player` object, the one created at sign-up; without a
   token or with a token signed by another key → 401. Against compose: `exp − iat` = 7.0 days, `/api/me` → Ana, no token
-  → 401 (2026-12-17, #PR).
+  → 401 (2026-12-17, #55).
 - [x] 5 wrong passwords in a row → sign-in blocked, even with the right password, until the lockout
   ends.
   Evidence: `R2_Five_wrong_passwords_in_a_row_block_sign_in_until_the_lockout_ends` → the 5th and then the right password
   get the locked-out error, `LockoutEnd` ≈ now + 15 min, and after it passes sign-in → 200; `R2_Four_wrong_passwords_…`
   → still allowed. With `MaxFailedAccessAttempts = 6` the lockout test fails. Against compose: same results, 14:59 left,
-  200 after the lockout end (2026-12-17, #PR).
+  200 after the lockout end (2026-12-17, #55).
 - [x] Smoke passes.
   Evidence: `docker compose -p rankingup-phase3 down -v && … up --build --wait` → exit 0, `api` and `postgres` healthy,
   `schemaversions` lists `0002_users.sql`; `./Scripts/smoke_local.sh` → "smoke OK"; no errors in the API log; `dotnet
   restore` (NuGet Audit, `Microsoft.Bcl.Cryptography` pinned to 10.0.16) OK, Release build 0 warnings, `dotnet format
-  --verify-no-changes` exit 0 (2026-12-17, #PR).
+  --verify-no-changes` exit 0 (2026-12-17, #55).
 
 ### 3.4b Error codes
 - [ ] Same email again → 400 `account.email_already_used`.
