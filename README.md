@@ -158,7 +158,7 @@ Endpoints:
 `.env` must set `JWT_SIGNING_KEY` (at least 32 bytes, e.g. `openssl rand -base64 48`): the API refuses to start
 without it.
 
-Demo data includes one sport (table tennis), one club, and two players. The routes are REST resources
+The migrations create the only sport, table tennis; the demo data (`migrate --seed`) adds one club and two players. The routes are REST resources
 (`/api/clubs`, `/api/sessions/{id}/participants`, …); every write needs `Authorization: Bearer {token}` from
 `POST /api/tokens`, and every read except `GET /api/me` is public. The old action-name routes and their replacements
 are in [doc/api-routes.md](doc/api-routes.md). To walk through a whole session by hand, run

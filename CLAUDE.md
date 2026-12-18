@@ -20,7 +20,7 @@ Future features: `doc/future-feature.md` · Technical backlog: `doc/tech-backlog
   protected writes and REST routes (step 3.4c).
 - **Planned:** scoring by each sport's rules, championships with brackets, player ranking
   across competitions, nearby clubs and players.
-- **Sports:** table tennis only at launch (R1); the seed holds only "Table tennis".
+- **Sports:** table tennis only at launch (R1); "Table tennis" is reference data in migration `0003`, so every environment has it.
 - Do not assume unconfirmed requirements: open rules, formats and criteria are listed in `doc/`.
   Flag the question instead of inventing.
 
