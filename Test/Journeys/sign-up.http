@@ -1,8 +1,9 @@
 # Journey "Sign up" (R2, plan step 3.4a), in VS Code REST Client format.
 # Run the requests in order against `docker compose up` (or another base URL) and compare with the spec's "Screen shows".
+# Base URL: pick the REST Client environment ("local" is in .vscode/settings.json; add "staging" with its baseUrl to your
+# VS Code user settings, under "rest-client.environmentVariables", so the staging address stays out of the repository).
 # Use a fresh database or change the email: an email signs up only once.
 
-@baseUrl = http://localhost:8080
 @email = ana@example.com
 @password = ana-secret
 

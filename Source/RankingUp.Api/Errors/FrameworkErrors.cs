@@ -16,6 +16,7 @@ namespace RankingUp.Api.Errors
             StatusCodes.Status405MethodNotAllowed => RequestErrors.MethodNotAllowed,
             StatusCodes.Status413PayloadTooLarge => RequestErrors.BodyTooLarge,
             StatusCodes.Status415UnsupportedMediaType => RequestErrors.UnsupportedMediaType,
+            StatusCodes.Status429TooManyRequests => RequestErrors.TooManyRequests,
             >= 500 => ServerErrors.UnexpectedError,
             _ => RequestErrors.Invalid,
         };

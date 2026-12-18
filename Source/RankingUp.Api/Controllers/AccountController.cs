@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using RankingUp.Api.Errors;
+using RankingUp.Api.Setup;
 using RankingUp.Application.Accounts.Services;
 using RankingUp.Application.Accounts.ViewModels;
 using RankingUp.Domain.Accounts;
@@ -19,6 +21,7 @@ namespace RankingUp.Api.Controllers
 
         /// <summary>Sign up: creates the account and its player profile together.</summary>
         [AllowAnonymous]
+        [EnableRateLimiting(RateLimitConfig.SignUpPolicy)]
         [HttpPost("api/accounts")]
         public async Task<IActionResult> SignUp(SignUpViewModel model)
         {
@@ -27,6 +30,7 @@ namespace RankingUp.Api.Controllers
 
         /// <summary>Sign in: returns the JWT, valid 7 days.</summary>
         [AllowAnonymous]
+        [EnableRateLimiting(RateLimitConfig.SignInPolicy)]
         [HttpPost("api/tokens")]
         public async Task<IActionResult> SignIn(SignInViewModel model)
         {

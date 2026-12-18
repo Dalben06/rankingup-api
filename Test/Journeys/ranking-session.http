@@ -1,8 +1,9 @@
 # Journey "Ranking session" (plan step 3.4c, replaces Scripts/smoke_local.sh), in VS Code REST Client format.
 # Run the requests in order against `docker compose up` (seeded with `migrate --seed`) or another base URL.
+# Base URL: pick the REST Client environment ("local" is in .vscode/settings.json; add "staging" with its baseUrl to your
+# VS Code user settings, under "rest-client.environmentVariables", so the staging address stays out of the repository).
 # Use a fresh database or change the email: an email signs up only once.
 
-@baseUrl = http://localhost:8080
 @email = olga@example.com
 @password = olga-secret
 @club = 11111111-1111-4111-8111-111111111111

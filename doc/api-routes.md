@@ -118,8 +118,8 @@ step 5.1 behind the same route.
 
 | Route | Sign-in |
 |---|---|
-| `POST /api/accounts` (sign-up, step 3.4a) | no |
-| `POST /api/tokens` (sign-in, step 3.4a) | no |
+| `POST /api/accounts` (sign-up, step 3.4a; limited per client IP since 4.1a) | no |
+| `POST /api/tokens` (sign-in, step 3.4a; limited per client IP since 4.1a) | no |
 | `GET /api/me` (step 3.4a) | yes |
 | SignalR hub `/api/rankinghub` (method `JoinRanking`, events `joined` and `rankingUpdate`) | no |
-| `GET /health/live`, `GET /health/ready` | no |
+| `GET /health/live`, `GET /health/ready` (JSON `{ status, commit }` since step 4.1a) | no |

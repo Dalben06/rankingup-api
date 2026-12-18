@@ -12,15 +12,20 @@ namespace RankingUp.Integration.Tests.Journeys;
 /// The API as the imaginary web app sees it: the real <c>Program</c> hosted in memory against the test database
 /// (plan "How done is checked").
 /// </summary>
-internal sealed class RankingUpApi(string connectionString) : WebApplicationFactory<Program>
+internal sealed class RankingUpApi(string connectionString, string environment = "Development",
+    Action<IWebHostBuilder>? configure = null) : WebApplicationFactory<Program>
 {
     public const string SigningKey = "journeys-signing-key-with-at-least-32-bytes";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(environment);
         builder.UseSetting("DatabaseContext:ConnectionString", connectionString);
         builder.UseSetting("Jwt:SigningKey", SigningKey);
+        // The journeys sign up and sign in many people from one test client: the per-IP limits stay out of their way.
+        builder.UseSetting("RateLimits:SignUpsPerHour", "1000");
+        builder.UseSetting("RateLimits:SignInsPerMinute", "1000");
+        configure?.Invoke(builder);
     }
 
     public const string DemoClub = "11111111-1111-4111-8111-111111111111";
