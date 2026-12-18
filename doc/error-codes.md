@@ -11,7 +11,10 @@ codes into the user's language. This list is the one they translate; `ErrorCatal
 
 - Format: `context.rule_snake_case`; the context is the catalog's (`AccountErrors` → `account`).
 - `args` is always an object, empty when the code has no variable values.
-- Status: 400 for every code except `auth.sign_in_required` (401) and `server.unexpected_error` (500).
+- Status: 400 for every code except `auth.sign_in_required` (401), `server.unexpected_error` (500) and the `request.*`
+  codes the framework answers by itself, which keep their status: `request.route_not_found` (404),
+  `request.method_not_allowed` (405), `request.body_too_large` (413), `request.unsupported_media_type` (415) and
+  `request.invalid` (the status it came with). No error response has an empty body (step 3.4c).
 - Catalogs: `Source/RankingUp.Domain/<Context>/<Context>Errors.cs`; `RequestErrors` and `ServerErrors` in
   `Source/RankingUp.Api/Errors`. Shape validation (DataAnnotations) uses the catalog code as the attribute's
   `ErrorMessage`. Field length limits are fixed, so they are written here instead of sent in `args`.
@@ -163,9 +166,14 @@ codes into the user's language. This list is the one they translate; `ErrorCatal
 | Code | Args | When |
 |---|---|---|
 | `request.field_invalid` | `field` | A field or the body could not be read (malformed JSON, a value of the wrong type); `field` is its path. |
+| `request.route_not_found` | | 404: no endpoint has this route (e.g. an old action-name route removed in step 3.4c). |
+| `request.method_not_allowed` | | 405: the route exists, but not for this HTTP method. |
+| `request.body_too_large` | | 413: the body is larger than the server accepts. |
+| `request.unsupported_media_type` | | 415: the body is not JSON (wrong or missing `Content-Type`). |
+| `request.invalid` | | Any other refusal the framework answers by itself (another 4xx, e.g. a request the server cannot read). |
 
 ## server — failures that are not the client's (`ServerErrors`)
 
 | Code | Args | When |
 |---|---|---|
-| `server.unexpected_error` | | 500: something failed on the server; no details are sent. |
+| `server.unexpected_error` | | 500 (or another 5xx the framework answers by itself): something failed on the server; no details are sent. |

@@ -6,8 +6,9 @@ namespace RankingUp.Api.Setup;
 
 /// <summary>
 /// Turns exceptions that escape a request into the API's error envelope. A <see cref="BusinessRuleException"/>
-/// returns its code with 400; anything else is logged and returns 500 with <see cref="ServerErrors.UnexpectedError"/>
-/// and no internal details.
+/// returns its code with 400; a request the server refuses to read (<see cref="BadHttpRequestException"/>, e.g. a body
+/// that is too large) keeps its status with the code of <see cref="FrameworkErrors"/>; anything else is logged and
+/// returns 500 with <see cref="ServerErrors.UnexpectedError"/> and no internal details.
 /// </summary>
 public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
@@ -16,6 +17,12 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
         if (exception is BusinessRuleException businessRule)
         {
             await WriteErrorAsync(httpContext, StatusCodes.Status400BadRequest, businessRule.Code, cancellationToken);
+            return true;
+        }
+
+        if (exception is BadHttpRequestException badRequest)
+        {
+            await WriteErrorAsync(httpContext, badRequest.StatusCode, FrameworkErrors.CodeFor(badRequest.StatusCode), cancellationToken);
             return true;
         }
 

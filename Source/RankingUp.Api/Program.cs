@@ -20,7 +20,12 @@ if (migrate)
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers()
-    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = ErrorResponse.InvalidModelState);
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = ErrorResponse.InvalidModelState;
+        // Bodiless client errors (e.g. 415) get the error envelope from UseStatusCodePages, not ProblemDetails.
+        options.SuppressMapClientErrors = true;
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerConfiguration();
 builder.Services.AddSignalR();
@@ -38,6 +43,7 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseStatusCodePages(FrameworkErrors.WriteEnvelopeAsync);
 
 if (!app.Environment.IsProduction())
 {

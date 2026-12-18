@@ -5,5 +5,20 @@ namespace RankingUp.Api.Errors
     {
         /// <summary>A field or the body could not be read (wrong type, malformed JSON); <c>args.field</c> names it.</summary>
         public const string FieldInvalid = "request.field_invalid";
+
+        /// <summary>404: no endpoint has this route.</summary>
+        public const string RouteNotFound = "request.route_not_found";
+
+        /// <summary>405: the route exists, but not for this HTTP method.</summary>
+        public const string MethodNotAllowed = "request.method_not_allowed";
+
+        /// <summary>413: the body is larger than the server accepts.</summary>
+        public const string BodyTooLarge = "request.body_too_large";
+
+        /// <summary>415: the body is not JSON (wrong or missing <c>Content-Type</c>).</summary>
+        public const string UnsupportedMediaType = "request.unsupported_media_type";
+
+        /// <summary>Any other refusal the framework answers by itself (a 4xx without a code of its own).</summary>
+        public const string Invalid = "request.invalid";
     }
 }
