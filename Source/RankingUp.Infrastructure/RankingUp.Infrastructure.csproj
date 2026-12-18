@@ -1,10 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- ASP.NET Core Identity core (tech plan decision 8) ships with the shared framework: no package. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Dapper.Contrib" />
     <PackageReference Include="dbup-postgresql" />
     <PackageReference Include="MediatR" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
     <PackageReference Include="Npgsql" />
   </ItemGroup>
 

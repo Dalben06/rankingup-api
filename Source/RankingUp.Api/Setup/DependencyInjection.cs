@@ -20,6 +20,17 @@ using RankingUp.Domain.Sessions;
 using RankingUp.Infrastructure.Persistence.Matches;
 using RankingUp.Infrastructure.Persistence.Sessions;
 using System.Reflection;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+using RankingUp.Api.Authentication;
+using RankingUp.Application.Accounts;
+using RankingUp.Application.Accounts.Services;
+using RankingUp.Domain.Accounts;
+using RankingUp.Infrastructure.Identity;
+using RankingUp.Infrastructure.Persistence.Accounts;
 
 namespace RankingUp.Api.Setup
 {
@@ -37,6 +48,7 @@ namespace RankingUp.Api.Setup
             RegisterServiceSport(services);
             RegisterServicePlayer(services);
             RegisterServiceSession(services);
+            RegisterServiceAccount(services, configuration);
         }
 
 
@@ -88,6 +100,58 @@ namespace RankingUp.Api.Setup
             services.AddScoped<IRankingPlayerService, RankingPlayerAppService>();
             services.AddScoped<IRankingGameService, RankingGameAppService>();
             services.AddScoped<ISessionLiveUpdates, SessionLiveUpdates>();
+        }
+
+        /// <summary>
+        /// Identity core with the Dapper user store (tech plan decision 8) and the JWT we issue and accept. Password: at
+        /// least 8 characters, no other rule; 5 wrong passwords in a row lock sign-in for 15 minutes.
+        /// </summary>
+        /// <remarks>The app refuses to start without a signing key of at least 32 bytes.</remarks>
+        private static void RegisterServiceAccount(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddScoped<IAccountAppService, AccountAppService>();
+            services.AddScoped<IAccountIdentity, AccountIdentity>();
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
+
+            services.AddIdentityCore<User>(options =>
+                {
+                    options.Password.RequiredLength = 8;
+                    options.Password.RequiredUniqueChars = 1;
+                    options.Password.RequireDigit = false;
+                    options.Password.RequireLowercase = false;
+                    options.Password.RequireUppercase = false;
+                    options.Password.RequireNonAlphanumeric = false;
+                    options.Lockout.AllowedForNewUsers = true;
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                    options.User.RequireUniqueEmail = true;
+                    // The email is the user name: its format is checked as an email, not against a character list.
+                    options.User.AllowedUserNameCharacters = string.Empty;
+                })
+                .AddUserStore<UserStore>()
+                .AddSignInManager();
+
+            services.AddOptions<JwtSettings>()
+                .Bind(configuration.GetSection(JwtSettings.SectionName))
+                .Validate(settings => settings.HasValidSigningKey,
+                    $"{JwtSettings.SectionName}:SigningKey must be set through User Secrets or the {JwtSettings.SectionName}__SigningKey environment variable, with at least {JwtSettings.MinimumKeyBytes} bytes.")
+                .ValidateOnStart();
+
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+            services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+                .Configure<IOptions<JwtSettings>>((options, settings) =>
+                {
+                    options.MapInboundClaims = false;
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidIssuer = JwtSettings.Issuer,
+                        ValidAudience = JwtSettings.Audience,
+                        ValidAlgorithms = [JwtSettings.Algorithm],
+                        IssuerSigningKey = settings.Value.CreateSigningKey(),
+                        NameClaimType = JwtRegisteredClaimNames.Sub,
+                    };
+                });
         }
     }
 }

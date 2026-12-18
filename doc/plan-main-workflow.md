@@ -550,6 +550,11 @@ Approved while planning (both MIT, from Microsoft):
 
 Identity core needs no package: it ships with ASP.NET Core.
 
+Added while building:
+- `Microsoft.Bcl.Cryptography` — transitive pin for GHSA-jhxf-6qff-p2jg (3.4a): JwtBearer's
+  `Microsoft.IdentityModel.Tokens` depends on the vulnerable 10.0.2, lifted to the patched 10.0.16; removed once
+  `Microsoft.IdentityModel.Tokens` depends on a fixed version.
+
 Removed along the way: `AutoMapper`, `AutoMapper.Extensions.Microsoft.DependencyInjection` (2.5),
 `MySqlConnector`, `Microsoft.Data.SqlClient` (1.6). No version changes outside Dependabot.
 

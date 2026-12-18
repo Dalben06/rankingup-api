@@ -36,6 +36,12 @@ namespace RankingUp.Domain.Players
             Validate();
         }
 
+        /// <remarks>Sign-up writes the player before its account exists, then links the two (R2: one account is one player).</remarks>
+        public void LinkAccount(int userId)
+        {
+            UserId = UpdatePersonId = userId;
+        }
+
         public override void Disable(long IdUsuario)
         {
             DeletePersonId = UpdatePersonId = (int)IdUsuario;

@@ -49,7 +49,8 @@ The product is being remodeled incrementally from the existing API.
 | Competition and general Elo rankings | Planned |
 | Club approval flow, nearby clubs and players | Planned |
 | Payments and club subscriptions | Planned |
-| Authentication | Planned (today `UserId` is sent in the request body) |
+| Accounts: sign-up with a player profile, sign-in with lockout, JWT, `GET /api/me` | Implemented |
+| Protected writes (`UserId` from the token) | Planned (today the other endpoints take `UserId` from the request body) |
 
 Every MVP product and technical decision is recorded (see the docs below); the order of the work is in
 the [build plan](doc/plan-main-workflow.md). Deferred features are in
@@ -82,7 +83,8 @@ the [build plan](doc/plan-main-workflow.md). Deferred features are in
 | Mapping | Hand-written extension methods |
 | Messaging | MediatR 12 (MIT) |
 | Database | PostgreSQL 17 via Npgsql (the only supported database) |
-| API Docs | Swashbuckle / Swagger UI (`/swagger`) |
+| Accounts | ASP.NET Core Identity core + Dapper store, our own JWT (HS256, 7 days) |
+| API Docs | Swashbuckle / Swagger UI (`/swagger`, "Authorize" button) |
 | Containerisation | Docker (multi-stage, built from repo root) |
 
 ---
@@ -147,6 +149,9 @@ Endpoints:
 - SignalR Hub: `http://localhost:8080/api/rankinghub`
 - PostgreSQL: `localhost:5432` (credentials from `.env`)
 
+`.env` must set `JWT_SIGNING_KEY` (at least 32 bytes, e.g. `openssl rand -base64 48`): the API refuses to start
+without it.
+
 Demo data includes one sport (table tennis), one club, and two players. Run the end-to-end smoke check:
 
 ```bash
@@ -174,7 +179,12 @@ cd Source/RankingUp.Api
 dotnet user-secrets set "DatabaseContext:ConnectionString" "Host=localhost;Port=5432;Database=rankingup;Username=rankingup;Password=your_password"
 ```
 
-That connection string is the only database setting: PostgreSQL is the only supported database.
+That connection string is the only database setting: PostgreSQL is the only supported database. The API also needs
+the JWT signing key (at least 32 bytes), likewise never committed:
+
+```bash
+dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 48)"
+```
 
 ```bash
 dotnet restore
@@ -209,6 +219,8 @@ Three test projects:
   naming.
 - `RankingUp.Integration.Tests` — needs Docker: Testcontainers starts PostgreSQL 17 and builds it through the same
   migrations (`migrate --seed`); also the unit of work and domain event dispatch tests, the `migrate` command checks and the view model validation.
+  The automated journeys (`Journeys/`, e.g. "Sign up", R2) host the real API with `WebApplicationFactory`; their
+  manual twins are the `.http` files in `Test/Journeys/` (VS Code REST Client).
 
 `dotnet build` fails on unused usings and variables (`.editorconfig`); formatting is checked with
 `dotnet format RankingUp.sln --verify-no-changes`. CI (`.github/workflows/ci.yml`) runs restore with NuGet Audit,
@@ -228,7 +240,11 @@ All runtime dependencies are open-source with permissive licenses.
 | dbup-postgresql | 7.0.1 | MIT | Versioned migrations |
 | Npgsql | 10.0.4 | PostgreSQL License | Database driver |
 | Swashbuckle.AspNetCore | 10.3.1 | MIT | |
-| Microsoft.Extensions.Hosting.Abstractions | 10.0.16 | MIT | Logging abstractions for the migrator and the event dispatch |
+| Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.16 | MIT | Validates our own JWT (tech plan decision 8) |
+| Microsoft.Bcl.Cryptography | 10.0.16 | MIT | Lifts JwtBearer's transitive 10.0.2 to the patched version (GHSA-jhxf-6qff-p2jg) |
+
+ASP.NET Core Identity core (accounts, password hashing, lockout) ships with the shared framework: no package.
+`RankingUp.Infrastructure` references the framework, which also provides the hosting and logging abstractions it uses.
 
 Versions are set in one place, `Directory.Packages.props`.
 
