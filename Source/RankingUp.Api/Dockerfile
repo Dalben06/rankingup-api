@@ -23,6 +23,9 @@ RUN dotnet publish "Source/RankingUp.Api/RankingUp.Api.csproj" -c Release -o /ap
     /p:SourceRevisionId=$GIT_COMMIT
 
 FROM base AS final
+# The same commit as a standard label, so an environment can read it from the image before running it (step 4.1b).
+ARG GIT_COMMIT=local
+LABEL org.opencontainers.image.revision=$GIT_COMMIT
 WORKDIR /app
 COPY --from=publish /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080
