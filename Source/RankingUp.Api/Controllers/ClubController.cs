@@ -1,75 +1,99 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RankingUp.Application.Clubs.Services;
 using RankingUp.Application.Clubs.ViewModels;
+using RankingUp.Application.Players.Services;
+using RankingUp.Application.Players.ViewModels;
+using RankingUp.Application.Sessions.Services;
 
 namespace RankingUp.Api.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
+    /// <summary>Clubs, the sports they offer and their members. Reads are public; every write needs sign-in.</summary>
+    [Route("api/clubs")]
     public class ClubController : ApiController
     {
         private readonly IClubAppService _clubAppService;
+        private readonly IPlayerAppService _playerAppService;
+        private readonly IRankingAppService _rankingAppService;
 
-        public ClubController(IClubAppService clubAppService)
+        public ClubController(IClubAppService clubAppService, IPlayerAppService playerAppService, IRankingAppService rankingAppService)
         {
-            this._clubAppService = clubAppService;
+            _clubAppService = clubAppService;
+            _playerAppService = playerAppService;
+            _rankingAppService = rankingAppService;
         }
 
-        [HttpGet("GetInicialData")]
-        public async Task<IActionResult> GetInicialData()
-        {
-            return HttpResponse(await this._clubAppService.GetInicialData());
-        }
-
-        [HttpGet("GetAll")]
+        [AllowAnonymous]
+        [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            return HttpResponse(await this._clubAppService.GetAll());
+            return HttpResponse(await _clubAppService.GetAll());
         }
 
-        [HttpGet("GetClubsBySport/{Id}")]
-        public async Task<IActionResult> GetClubsBySportId(Guid Id)
+        [AllowAnonymous]
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetById(Guid id)
         {
-            return HttpResponse(await this._clubAppService.GetClubsFromSports(Id));
+            return HttpResponse(await _clubAppService.GetClubById(id));
         }
 
-        [HttpGet("GetClub/{Id}")]
-        public async Task<IActionResult> GetClubById(Guid Id)
+        [AllowAnonymous]
+        [HttpGet("{id:guid}/players")]
+        public async Task<IActionResult> GetPlayers(Guid id)
         {
-            return HttpResponse(await this._clubAppService.GetClubById(Id));
+            return HttpResponse(await _playerAppService.GetPlayersFromClubId(id));
         }
 
-
-        [HttpPost("CreateClub")]
-        public async Task<IActionResult> CreateClub(CreateClubViewModel model)
+        [AllowAnonymous]
+        [HttpGet("{id:guid}/sessions")]
+        public async Task<IActionResult> GetSessions(Guid id)
         {
-            return HttpResponse(await this._clubAppService.CreateClub(model));
+            return HttpResponse(await _rankingAppService.GetRankingsByClub(id));
         }
 
-        [HttpPost("AddSport")]
-        public async Task<IActionResult> AddSportOnClub(ClubSportViewModel model)
+        [HttpPost]
+        public Task<IActionResult> Create(CreateClubViewModel model) => AsSignedInUser(async userId =>
         {
-            return HttpResponse(await this._clubAppService.AddSportOnClub(model));
-        }
+            model.UserId = userId;
+            var result = await _clubAppService.CreateClub(model);
+            return CreatedResponse($"/api/clubs/{result.Model?.Id}", result);
+        });
 
-
-        [HttpPut("UpdateClub")]
-        public async Task<IActionResult> UpdateClub(ClubDetailViewModel model)
+        [HttpPut("{id:guid}")]
+        public Task<IActionResult> Update(Guid id, ClubDetailViewModel model) => AsSignedInUser(async userId =>
         {
-            return HttpResponse(await this._clubAppService.UpdateClub(model));
-        }
+            model.Id = id;
+            model.UserId = userId;
+            return HttpResponse(await _clubAppService.UpdateClub(model));
+        });
 
-        [HttpDelete("DisableClub/{Id}")]
-        public async Task<IActionResult> DisableClub(Guid Id)
+        [HttpDelete("{id:guid}")]
+        public Task<IActionResult> Delete(Guid id)
+            => AsSignedInUser(async userId => HttpResponse(await _clubAppService.DisableClub(id, userId)));
+
+        [HttpPost("{id:guid}/sports")]
+        public Task<IActionResult> AddSport(Guid id, ClubSportViewModel model) => AsSignedInUser(async userId =>
         {
-            return HttpResponse(await this._clubAppService.DisableClub(Id, 1));
-        }
+            model.ClubId = id;
+            model.UserId = userId;
+            return CreatedResponse(null, await _clubAppService.AddSportOnClub(model));
+        });
 
-        [HttpDelete("RemoveSport/{Id}")]
-        public async Task<IActionResult> RemoveSport(Guid Id)
+        [HttpDelete("{id:guid}/sports/{sportId:guid}")]
+        public Task<IActionResult> RemoveSport(Guid id, Guid sportId)
+            => AsSignedInUser(async userId => HttpResponse(await _clubAppService.RemoveSportOnClub(id, sportId, userId)));
+
+        /// <summary>Join a club: today the player becomes a member at once; the club's approval (R3) comes in step 5.1.</summary>
+        [HttpPost("{id:guid}/membership-requests")]
+        public Task<IActionResult> RequestMembership(Guid id, PlayerClubViewModel model) => AsSignedInUser(async userId =>
         {
-            return HttpResponse(await this._clubAppService.RemoveSportOnClub(Id, 1));
-        }
+            model.ClubId = id;
+            model.UserId = userId;
+            return CreatedResponse($"/api/clubs/{id}/players", await _playerAppService.AddClub(model));
+        });
 
+        [HttpDelete("{id:guid}/members/{playerId:guid}")]
+        public Task<IActionResult> RemoveMember(Guid id, Guid playerId)
+            => AsSignedInUser(async userId => HttpResponse(await _playerAppService.RemoveClub(playerId, id, userId)));
     }
 }

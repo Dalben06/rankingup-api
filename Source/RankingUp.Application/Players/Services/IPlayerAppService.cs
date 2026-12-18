@@ -11,9 +11,9 @@ namespace RankingUp.Application.Players.Services
         Task<RequestResponse<PlayerViewModel>> CreatePlayer(PlayerCreateViewModel model);
         Task<RequestResponse<PlayerViewModel>> UpdatePlayer(PlayerViewModel model);
         Task<RequestResponse<PlayerSportViewModel>> AddSport(PlayerSportViewModel model);
-        Task<NoContentResponse> RemoveSport(Guid Id, int UserId);
+        Task<NoContentResponse> RemoveSport(Guid playerId, Guid sportId, int UserId);
         Task<RequestResponse<PlayerClubViewModel>> AddClub(PlayerClubViewModel model);
-        Task<NoContentResponse> RemoveClub(Guid Id, int UserId);
+        Task<NoContentResponse> RemoveClub(Guid playerId, Guid clubId, int UserId);
 
     }
 }

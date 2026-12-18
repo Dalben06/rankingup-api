@@ -8,7 +8,7 @@ namespace RankingUp.Application.Sports.Mappings
     {
         public static SportViewModel ToViewModel(this Sport sport) => new()
         {
-            UUId = sport.UUId,
+            Id = sport.UUId,
             Name = sport.Name,
             Description = sport.Description,
         };

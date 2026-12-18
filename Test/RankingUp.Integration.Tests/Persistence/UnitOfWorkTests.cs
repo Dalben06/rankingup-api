@@ -81,7 +81,7 @@ public class UnitOfWorkTests
         Name = name,
         Description = "Unit of work test",
         UserId = 1,
-        SportsUUId = [TableTennis],
+        SportIds = [TableTennis],
     };
 
     private static Task<int> CountClubs(string name)

@@ -67,9 +67,9 @@ namespace RankingUp.Application.Sessions.Services
         public async Task<RequestResponse<RankingGameDetailViewModel>> CreateGame(RankingCreateGameViewModel model)
         {
             var noticable = new Notifiable();
-            var teamOne = await _participantRepository.GetById(model.TeamOneUUId);
-            var teamTwo = await _participantRepository.GetById(model.TeamTwoUUId);
-            var ranking = await _sessionRepository.GetById(model.TournamentUUId);
+            var teamOne = await _participantRepository.GetById(model.TeamOneId);
+            var teamTwo = await _participantRepository.GetById(model.TeamTwoId);
+            var ranking = await _sessionRepository.GetById(model.SessionId);
 
             var game = new Match(
                 teamOne,
@@ -98,7 +98,7 @@ namespace RankingUp.Application.Sessions.Services
 
             if (noticable.Valid)
             {
-                var playersInQueue = await _queueRepository.GetByTournamentIdOrderByCreateDate(model.TournamentUUId);
+                var playersInQueue = await _queueRepository.GetByTournamentIdOrderByCreateDate(model.SessionId);
                 var playersToDeleteInQueue = playersInQueue
                     .Where(player => player.TeamId == teamOne!.Id || player.TeamId == teamTwo!.Id)
                     .ToList();
@@ -196,7 +196,7 @@ namespace RankingUp.Application.Sessions.Services
         public async Task<RequestResponse<RankingGameDetailViewModel>> UpdateGame(RankingGameDetailViewModel model)
         {
             var noticable = new Notifiable();
-            var orig = await _matchRepository.GetById(model.UUId);
+            var orig = await _matchRepository.GetById(model.Id);
             if (orig is null)
                 throw new BusinessRuleException(MatchErrors.NotFound);
 

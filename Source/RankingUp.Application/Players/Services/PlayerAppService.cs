@@ -56,11 +56,11 @@ namespace RankingUp.Application.Players.Services
             Club? club = null;
             Sport? sport = null;
 
-            if (playerModel.ClubUUId != Guid.Empty)
-                club = await _clubRepository.GetById(playerModel.ClubUUId);
+            if (playerModel.ClubId != Guid.Empty)
+                club = await _clubRepository.GetById(playerModel.ClubId);
 
-            if (playerModel.SportUUId != Guid.Empty)
-                sport = await _sportRepository.GetById(playerModel.SportUUId);
+            if (playerModel.SportId != Guid.Empty)
+                sport = await _sportRepository.GetById(playerModel.SportId);
             else if (club is not null && club.Sports is not null && club.Sports.Any())
                 sport = club.Sports.FirstOrDefault();
 
@@ -85,21 +85,22 @@ namespace RankingUp.Application.Players.Services
         public async Task<RequestResponse<PlayerViewModel>> UpdatePlayer(PlayerViewModel model)
         {
             var noticable = new Notifiable();
-            var player = model.ToEntity();
-            var orig = await _playerRepository.GetById(player.UUId);
+            var orig = await _playerRepository.GetById(model.Id);
 
             if (orig is null)
                 noticable.AddNotification(PlayerErrors.NotFound);
+            else
+            {
+                orig.Update(model.Name, model.Description, model.Phone, model.UserId);
+                noticable.AddNotifications(orig.Notifications);
+            }
 
-
-            noticable.AddNotifications(player.Notifications);
             if (noticable.Valid && orig is not null)
             {
-                player.Id = orig.Id;
                 await _unitOfWork.BeginTransactionAsync();
-                await _playerRepository.UpdateAsync(player);
+                await _playerRepository.UpdateAsync(orig);
                 await _unitOfWork.CommitAsync();
-                return Response((await _playerRepository.GetById(player.UUId))?.ToViewModel(), noticable);
+                return Response((await _playerRepository.GetById(orig.UUId))?.ToViewModel(), noticable);
             }
             return new RequestResponse<PlayerViewModel>(noticable);
         }
@@ -108,13 +109,13 @@ namespace RankingUp.Application.Players.Services
         {
             var noticable = new Notifiable();
             PlayerSportViewModel? viewModel = new();
-            var player = await _playerRepository.GetById(model.PlayerUUId);
+            var player = await _playerRepository.GetById(model.PlayerId);
             if (player is null) throw new BusinessRuleException(PlayerErrors.NotFound);
 
-            var sport = await _sportRepository.GetById(model.SportUUId);
+            var sport = await _sportRepository.GetById(model.SportId);
             if (sport is null) throw new BusinessRuleException(SportErrors.NotFound);
 
-            var exist = await _playerSportsRepository.GetPlayerAndSportId(model.PlayerUUId, model.SportUUId);
+            var exist = await _playerSportsRepository.GetPlayerAndSportId(model.PlayerId, model.SportId);
             if (exist is not null) throw new BusinessRuleException(PlayerErrors.SportAlreadyAdded);
 
             if (noticable.Valid)
@@ -128,10 +129,10 @@ namespace RankingUp.Application.Players.Services
             return Response(viewModel, noticable);
         }
 
-        public async Task<NoContentResponse> RemoveSport(Guid Id, int UserId)
+        public async Task<NoContentResponse> RemoveSport(Guid playerId, Guid sportId, int UserId)
         {
             var noticable = new Notifiable();
-            var orig = await _playerSportsRepository.GetById(Id);
+            var orig = await _playerSportsRepository.GetPlayerAndSportId(playerId, sportId);
 
             if (orig is null)
                 throw new BusinessRuleException(PlayerErrors.SportNotAdded);
@@ -150,13 +151,13 @@ namespace RankingUp.Application.Players.Services
         {
             var noticable = new Notifiable();
             PlayerClubViewModel? viewModel = new();
-            var player = await _playerRepository.GetById(model.PlayerUUId);
+            var player = await _playerRepository.GetById(model.PlayerId);
             if (player is null) throw new BusinessRuleException(PlayerErrors.NotFound);
 
-            var club = await _clubRepository.GetById(model.ClubUUId);
+            var club = await _clubRepository.GetById(model.ClubId);
             if (club is null) throw new BusinessRuleException(ClubErrors.NotFound);
 
-            var exist = await _playerClubsRepository.GetPlayersAndClubId(model.PlayerUUId, model.ClubUUId);
+            var exist = await _playerClubsRepository.GetPlayersAndClubId(model.PlayerId, model.ClubId);
             if (exist is not null) throw new BusinessRuleException(PlayerErrors.ClubAlreadyJoined);
 
 
@@ -171,10 +172,10 @@ namespace RankingUp.Application.Players.Services
             return Response(viewModel, noticable);
         }
 
-        public async Task<NoContentResponse> RemoveClub(Guid Id, int UserId)
+        public async Task<NoContentResponse> RemoveClub(Guid playerId, Guid clubId, int UserId)
         {
             var noticable = new Notifiable();
-            var orig = await _playerClubsRepository.GetById(Id);
+            var orig = await _playerClubsRepository.GetPlayersAndClubId(playerId, clubId);
 
             if (orig is null)
                 throw new BusinessRuleException(PlayerErrors.ClubNotJoined);

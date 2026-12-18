@@ -7,9 +7,9 @@ namespace RankingUp.Application.Players.ViewModels
     public class PlayerClubViewModel : BaseViewModel
     {
         [Required(ErrorMessage = PlayerErrors.Required)]
-        public Guid PlayerUUId { get; set; }
+        public Guid PlayerId { get; set; }
         [Required(ErrorMessage = PlayerErrors.ClubRequired)]
-        public Guid ClubUUId { get; set; }
+        public Guid ClubId { get; set; }
 
     }
 }

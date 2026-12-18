@@ -7,7 +7,7 @@ namespace RankingUp.Api.Hubs
         public async Task JoinRanking(string rankingid)
         {
             await Groups.AddToGroupAsync(Context.ConnectionId, rankingid.ToLower());
-            await Clients.Caller.SendAsync("joinned", "OK");
+            await Clients.Caller.SendAsync("joined", "OK");
         }
 
 

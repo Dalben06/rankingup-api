@@ -11,6 +11,6 @@ namespace RankingUp.Application.Sessions.Services
 
         Task<RequestResponse<RankingPlayerViewModel>> AddPlayerQuickly(RankingAddPlayerQuicklyViewModel model);
         Task<RequestResponse<RankingPlayerViewModel>> AddPlayer(RankingPlayerViewModel model);
-        Task<NoContentResponse> RemovePlayer(Guid Id, int UseId);
+        Task<NoContentResponse> RemovePlayer(Guid sessionId, Guid participantId, int UserId);
     }
 }

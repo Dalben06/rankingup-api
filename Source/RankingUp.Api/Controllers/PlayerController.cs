@@ -1,11 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RankingUp.Application.Players.Services;
 using RankingUp.Application.Players.ViewModels;
 
 namespace RankingUp.Api.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
+    /// <summary>Players and the sports they play. Reads are public; every write needs sign-in.</summary>
+    [Route("api/players")]
     public class PlayerController : ApiController
     {
         private readonly IPlayerAppService _playerAppService;
@@ -15,62 +16,46 @@ namespace RankingUp.Api.Controllers
             _playerAppService = playerAppService;
         }
 
-
-        [HttpGet("GetAll")]
+        [AllowAnonymous]
+        [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            return HttpResponse(await this._playerAppService.GetPlayers());
+            return HttpResponse(await _playerAppService.GetPlayers());
         }
 
-        [HttpGet("GetPlayer/{Id}")]
-        public async Task<IActionResult> GetPlayer(Guid Id)
+        [AllowAnonymous]
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetById(Guid id)
         {
-            return HttpResponse(await this._playerAppService.GetPlayer(Id));
+            return HttpResponse(await _playerAppService.GetPlayer(id));
         }
 
-        [HttpGet("GetPlayersFromClub/{Id}")]
-        public async Task<IActionResult> GetPlayerById(Guid Id)
+        [HttpPost]
+        public Task<IActionResult> Create(PlayerCreateViewModel model) => AsSignedInUser(async userId =>
         {
-            return HttpResponse(await this._playerAppService.GetPlayersFromClubId(Id));
-        }
+            model.UserId = userId;
+            var result = await _playerAppService.CreatePlayer(model);
+            return CreatedResponse($"/api/players/{result.Model?.Id}", result);
+        });
 
-
-        [HttpPost("CreatePlayer")]
-        public async Task<IActionResult> CreatePlayer(PlayerCreateViewModel model)
+        [HttpPut("{id:guid}")]
+        public Task<IActionResult> Update(Guid id, PlayerViewModel model) => AsSignedInUser(async userId =>
         {
-            return HttpResponse(await this._playerAppService.CreatePlayer(model));
-        }
+            model.Id = id;
+            model.UserId = userId;
+            return HttpResponse(await _playerAppService.UpdatePlayer(model));
+        });
 
-        [HttpPost("AddSport")]
-        public async Task<IActionResult> AddSport(PlayerSportViewModel model)
+        [HttpPost("{id:guid}/sports")]
+        public Task<IActionResult> AddSport(Guid id, PlayerSportViewModel model) => AsSignedInUser(async userId =>
         {
-            return HttpResponse(await this._playerAppService.AddSport(model));
-        }
+            model.PlayerId = id;
+            model.UserId = userId;
+            return CreatedResponse(null, await _playerAppService.AddSport(model));
+        });
 
-        [HttpPost("AddClub")]
-        public async Task<IActionResult> AddClub(PlayerClubViewModel model)
-        {
-            return HttpResponse(await this._playerAppService.AddClub(model));
-        }
-
-
-        [HttpPut("UpdatePlayer")]
-        public async Task<IActionResult> UpdatePlayer(PlayerViewModel model)
-        {
-            return HttpResponse(await this._playerAppService.UpdatePlayer(model));
-        }
-
-
-        [HttpDelete("RemoveSport/{Id}")]
-        public async Task<IActionResult> RemoveSport(Guid Id)
-        {
-            return HttpResponse(await this._playerAppService.RemoveSport(Id, 1));
-        }
-
-        [HttpDelete("RemoveClub/{Id}")]
-        public async Task<IActionResult> RemoveClub(Guid Id)
-        {
-            return HttpResponse(await this._playerAppService.RemoveClub(Id, 1));
-        }
+        [HttpDelete("{id:guid}/sports/{sportId:guid}")]
+        public Task<IActionResult> RemoveSport(Guid id, Guid sportId)
+            => AsSignedInUser(async userId => HttpResponse(await _playerAppService.RemoveSport(id, sportId, userId)));
     }
 }

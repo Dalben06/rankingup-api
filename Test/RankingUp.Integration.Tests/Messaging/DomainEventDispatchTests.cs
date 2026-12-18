@@ -54,7 +54,7 @@ public class DomainEventDispatchTests
 
         var result = await AddDemoPlayer(services, session);
 
-        Assert.IsFalse(result.Notificacoes.HasNotifications);
+        Assert.IsFalse(result.Notifications.HasNotifications);
         Assert.AreEqual(1, await CountParticipants(session));
         Assert.AreEqual(1, await CountQueueEntries(session));
         Assert.HasCount(1, liveUpdates.Sent);
@@ -86,7 +86,7 @@ public class DomainEventDispatchTests
 
         var result = await AddDemoPlayer(services, session);
 
-        Assert.IsFalse(result.Notificacoes.HasNotifications);
+        Assert.IsFalse(result.Notifications.HasNotifications);
         Assert.AreEqual(1, await CountParticipants(session));
         Assert.AreEqual(1, await CountQueueEntries(session));
         var error = logs.Entries.Single(entry => entry.Level == LogLevel.Error);
@@ -131,14 +131,14 @@ public class DomainEventDispatchTests
             Name = $"Events {Guid.NewGuid()}",
             Description = "Domain event dispatch test",
             SameInformationClub = true,
-            ClubUUId = DemoClub,
+            ClubId = DemoClub,
             EventDate = new DateTime(2026, 12, 20, 18, 0, 0, DateTimeKind.Utc),
             EventHourStart = "18:00",
             EventHourEnd = "22:00",
             MatchSameTime = 1,
             UserId = 1,
         });
-        return created.Model!.UUId;
+        return created.Model!.Id;
     }
 
     private static async Task<RequestResponse<RankingPlayerViewModel>> AddDemoPlayer(
@@ -147,8 +147,8 @@ public class DomainEventDispatchTests
         await using var scope = services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IRankingPlayerService>().AddPlayer(new RankingPlayerViewModel
         {
-            PlayerUUId = DemoPlayer,
-            TournamentUUId = session,
+            PlayerId = DemoPlayer,
+            SessionId = session,
             UserId = 1,
         });
     }

@@ -69,16 +69,16 @@ public class SignUpJourneyTests
         var me = await RankingUpApi.GetAsync(client, "/api/me", accessToken);
 
         Assert.AreEqual(HttpStatusCode.OK, me.Message.StatusCode);
-        Assert.AreEqual(signUp.Data.GetProperty("uuId").GetString(), token.Subject);
-        Assert.AreEqual(token.Subject, me.Data.GetProperty("uuId").GetString());
+        Assert.AreEqual(signUp.Data.GetProperty("id").GetString(), token.Subject);
+        Assert.AreEqual(token.Subject, me.Data.GetProperty("id").GetString());
         Assert.AreEqual(JsonValueKind.Object, me.Data.GetProperty("player").ValueKind);
-        Assert.AreEqual(signUp.Data.GetProperty("player").GetProperty("uuId").GetString(),
-            me.Data.GetProperty("player").GetProperty("uuId").GetString());
+        Assert.AreEqual(signUp.Data.GetProperty("player").GetProperty("id").GetString(),
+            me.Data.GetProperty("player").GetProperty("id").GetString());
         Assert.AreEqual("Ana", me.Data.GetProperty("player").GetProperty("name").GetString());
         Assert.AreEqual(1, await Scalar<int>(
             "SELECT COUNT(*) FROM Players JOIN Users ON Users.PlayerId = Players.Id WHERE Users.NormalizedEmail = 'ANA@EXAMPLE.COM'"));
         Assert.AreEqual(await Scalar<int>("SELECT Id FROM Users WHERE NormalizedEmail = 'ANA@EXAMPLE.COM'"),
-            me.Data.GetProperty("player").GetProperty("userId").GetInt32());
+            await Scalar<int>($"SELECT UserId FROM Players WHERE UUId = '{me.Data.GetProperty("player").GetProperty("id").GetString()}'"));
     }
 
     [TestMethod]

@@ -51,7 +51,7 @@ The product is being remodeled incrementally from the existing API.
 | Payments and club subscriptions | Planned |
 | Accounts: sign-up with a player profile, sign-in with lockout, JWT, `GET /api/me` | Implemented |
 | Error codes instead of text (`{ code, args }`, listed in `doc/error-codes.md`) | Implemented |
-| Protected writes (`UserId` from the token) | Planned (today the other endpoints take `UserId` from the request body) |
+| Protected writes (every write needs the token; `UserId` comes from it) and REST routes (`doc/api-routes.md`) | Implemented |
 
 Every MVP product and technical decision is recorded (see the docs below); the order of the work is in
 the [build plan](doc/plan-main-workflow.md). Deferred features are in
@@ -70,6 +70,7 @@ the [build plan](doc/plan-main-workflow.md). Deferred features are in
 | [doc/plan-main-workflow.md](doc/plan-main-workflow.md) | Build plan: from today's code to the main workflow, step by step |
 | [doc/checklist.md](doc/checklist.md) | Every check of the build plan and every spec criterion, ticked with evidence |
 | [doc/error-codes.md](doc/error-codes.md) | Every error code the API sends, for the apps to translate |
+| [doc/api-routes.md](doc/api-routes.md) | The REST routes of step 3.4c: every old route and field and its replacement |
 | [doc/remodel-plan.md](doc/remodel-plan.md) | First remodel phases (superseded by the build plan) |
 
 ---
@@ -157,11 +158,12 @@ Endpoints:
 `.env` must set `JWT_SIGNING_KEY` (at least 32 bytes, e.g. `openssl rand -base64 48`): the API refuses to start
 without it.
 
-Demo data includes one sport (table tennis), one club, and two players. Run the end-to-end smoke check:
-
-```bash
-./Scripts/smoke_local.sh
-```
+Demo data includes one sport (table tennis), one club, and two players. The routes are REST resources
+(`/api/clubs`, `/api/sessions/{id}/participants`, …); every write needs `Authorization: Bearer {token}` from
+`POST /api/tokens`, and every read except `GET /api/me` is public. The old action-name routes and their replacements
+are in [doc/api-routes.md](doc/api-routes.md). To walk through a whole session by hand, run
+`Test/Journeys/ranking-session.http` (VS Code REST Client) against the stack; its automated twin runs in
+`dotnet test` (the end-to-end check that replaced `Scripts/smoke_local.sh` in step 3.4c).
 
 Reset the database and reseed from scratch (destroys local data). A volume created before step 3.1 has no
 `schemaversions` table and must be reset once this way:
@@ -224,8 +226,9 @@ Three test projects:
   naming; the error catalog rules (code format, uniqueness, `doc/error-codes.md` in sync).
 - `RankingUp.Integration.Tests` — needs Docker: Testcontainers starts PostgreSQL 17 and builds it through the same
   migrations (`migrate --seed`); also the unit of work and domain event dispatch tests, the `migrate` command checks and the view model validation.
-  The automated journeys (`Journeys/`, e.g. "Sign up", R2) host the real API with `WebApplicationFactory`; their
-  manual twins are the `.http` files in `Test/Journeys/` (VS Code REST Client).
+  The automated journeys (`Journeys/`: "Sign up", error codes, protected writes, "Ranking session") host the real
+  API with `WebApplicationFactory`; their manual twins are the `.http` files in `Test/Journeys/` (VS Code REST
+  Client).
 
 `dotnet build` fails on unused usings and variables (`.editorconfig`); formatting is checked with
 `dotnet format RankingUp.sln --verify-no-changes`. CI (`.github/workflows/ci.yml`) runs restore with NuGet Audit,

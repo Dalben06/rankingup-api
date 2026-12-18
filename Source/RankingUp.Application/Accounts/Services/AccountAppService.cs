@@ -76,6 +76,9 @@ namespace RankingUp.Application.Accounts.Services
             return await Account(user, new Notifiable());
         }
 
+        public async Task<int?> FindUserId(Guid userUUId)
+            => (await _userRepository.GetById(userUUId))?.Id;
+
         private async Task<RequestResponse<AccountViewModel>> Account(User user, Notifiable notifiable)
         {
             var player = await _playerRepository.GetById(user.PlayerId);

@@ -13,5 +13,8 @@ namespace RankingUp.Application.Accounts.Services
 
         /// <summary>The account with the given <c>UUId</c> and its player profile; no data when it does not exist.</summary>
         Task<RequestResponse<AccountViewModel>> GetAccount(Guid userUUId);
+
+        /// <summary>The internal id of the account with the given <c>UUId</c>, for the audit columns; null when it does not exist.</summary>
+        Task<int?> FindUserId(Guid userUUId);
     }
 }

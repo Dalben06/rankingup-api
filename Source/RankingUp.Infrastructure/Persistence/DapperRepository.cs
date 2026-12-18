@@ -38,8 +38,8 @@ namespace RankingUp.Infrastructure.Persistence
         {
             // (CURRENT PAGE - 1) * NUMBER OF RECORDS PER PAGE;
             sql += @$"
-                LIMIT {pag.ItensPerPage}
-                OFFSET {((pag.CurrentPage - 1) * pag.ItensPerPage)} 
+                LIMIT {pag.ItemsPerPage}
+                OFFSET {((pag.CurrentPage - 1) * pag.ItemsPerPage)} 
             ";
             return sql;
         }
@@ -197,20 +197,20 @@ namespace RankingUp.Infrastructure.Persistence
         {
             var result = new Pagination<T>();
 
-            result.TotalItens = await SelectCountPaginacaoAsync<T>(sql, param);
+            result.TotalItems = await SelectCountPaginacaoAsync<T>(sql, param);
 
             if (!filter.Ignore)
             {
                 result.CurrentPage = Math.Max(1, filter.CurrentPage);
-                result.ItensPerPage = Math.Max(1, filter.ItensPerPage);
+                result.ItemsPerPage = Math.Max(1, filter.ItemsPerPage);
             }
             else
             {
-                result.ItensPerPage = result.TotalItens;
+                result.ItemsPerPage = result.TotalItems;
                 result.CurrentPage = 1;
             }
 
-            if (result.TotalItens > 0)
+            if (result.TotalItems > 0)
             {
                 var con = await this._unitOfWork.GetConnectionAsync();
                 result.Datasource = (await con.QueryAsync<T>(GetPaginationSQL<T>(result, sql), param, this.Transaction)).ToList();
@@ -223,20 +223,20 @@ namespace RankingUp.Infrastructure.Persistence
         {
             var result = new Pagination<T1>();
 
-            result.TotalItens = await SelectCountPaginacaoAsync<T1>(sql, param);
+            result.TotalItems = await SelectCountPaginacaoAsync<T1>(sql, param);
 
             if (!filter.Ignore)
             {
                 result.CurrentPage = Math.Max(1, filter.CurrentPage);
-                result.ItensPerPage = Math.Max(1, filter.ItensPerPage);
+                result.ItemsPerPage = Math.Max(1, filter.ItemsPerPage);
             }
             else
             {
-                result.ItensPerPage = result.TotalItens;
+                result.ItemsPerPage = result.TotalItems;
                 result.CurrentPage = 1;
             }
 
-            if (result.TotalItens > 0)
+            if (result.TotalItems > 0)
             {
                 var con = await this._unitOfWork.GetConnectionAsync();
                 result.Datasource = (await con.QueryAsync<T1, T2, T1>(GetPaginationSQL<T1>(result, sql), map, param, this.Transaction)).Distinct().ToList();

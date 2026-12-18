@@ -15,7 +15,7 @@ namespace RankingUp.Application.Players.ViewModels
         [StringLength(20, ErrorMessage = PlayerErrors.PhoneTooLong)]
         public string Phone { get; set; } = string.Empty;
 
-        public Guid ClubUUId { get; set; }
-        public Guid SportUUId { get; set; }
+        public Guid ClubId { get; set; }
+        public Guid SportId { get; set; }
     }
 }

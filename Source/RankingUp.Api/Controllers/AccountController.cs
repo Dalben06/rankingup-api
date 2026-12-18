@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.JsonWebTokens;
 using RankingUp.Api.Errors;
 using RankingUp.Application.Accounts.Services;
 using RankingUp.Application.Accounts.ViewModels;
@@ -9,7 +8,6 @@ using RankingUp.Domain.Accounts;
 namespace RankingUp.Api.Controllers
 {
     /// <summary>Sign-up, sign-in and the signed-in account (R2, plan step 3.4a).</summary>
-    [ApiController]
     public class AccountController : ApiController
     {
         private readonly IAccountAppService _accountAppService;
@@ -20,6 +18,7 @@ namespace RankingUp.Api.Controllers
         }
 
         /// <summary>Sign up: creates the account and its player profile together.</summary>
+        [AllowAnonymous]
         [HttpPost("api/accounts")]
         public async Task<IActionResult> SignUp(SignUpViewModel model)
         {
@@ -27,6 +26,7 @@ namespace RankingUp.Api.Controllers
         }
 
         /// <summary>Sign in: returns the JWT, valid 7 days.</summary>
+        [AllowAnonymous]
         [HttpPost("api/tokens")]
         public async Task<IActionResult> SignIn(SignInViewModel model)
         {
@@ -34,11 +34,10 @@ namespace RankingUp.Api.Controllers
         }
 
         /// <summary>The signed-in account and its single player profile.</summary>
-        [Authorize]
         [HttpGet("api/me")]
         public async Task<IActionResult> Me()
         {
-            if (!Guid.TryParse(User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var userUUId))
+            if (SignedInUserUUId() is not Guid userUUId)
                 return Unauthorized(ErrorResponse.Envelope(AuthErrors.SignInRequired));
 
             return HttpResponse(await _accountAppService.GetAccount(userUUId));
