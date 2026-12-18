@@ -500,12 +500,25 @@ Every step below also needs:
 
 ## Phase 4 — Continuous deployment to staging
 
-### 4.1 Staging deploy
+### 4.1a Publish the image
+- [ ] A merge to `main` publishes the image tagged with the commit and moves `staging` to it; `docker run` of
+  the published image answers `/health/ready` with that commit.
+- [ ] Integration tests: `/health/ready` returns the commit; a request over the sign-up or sign-in limit gets
+  429 `request.too_many_requests` with the envelope; the limit partitions by the IP from the configured header;
+  the API starts in `Staging` and serves Swagger.
+- [ ] Every CI gate passes.
+
+### 4.1b Staging running with automatic deploy
 - [ ] Merging a pull request updates staging without manual steps, and staging reports the merge
   commit in `/health/ready`.
 - [ ] A migration that fails on purpose stops the deploy and staging keeps the previous version.
+- [ ] The application's database role cannot create tables.
+- [ ] The `.http` journeys pass against the staging base URL, and a SignalR connection opens.
+
+### 4.1c Backups and monitoring
+- [ ] Yesterday's backup exists and the restore drill passes.
+- [ ] Uptime and resource alerts exist, and one was received on purpose.
 - [ ] Every item of the local infrastructure document's verification checklist passes.
-- [ ] The `.http` journeys pass against the staging base URL.
 
 ---
 
