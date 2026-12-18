@@ -469,19 +469,30 @@ Every step below also needs:
 ### 3.5 Auto-queue match in the join transaction
 - [x] A failing automatic match creation leaves no participant, queue entry or match, and publishes no
   event.
-  Evidence: `AutoQueueJoinTransactionTests.Join_whose_automatic_match_fails_leaves_no_participant_queue_entry_or_match_and_publishes_no_event`
+  Evidence: `AutoQueueMatchTransactionTests.Join_whose_automatic_match_fails_leaves_no_participant_queue_entry_or_match_and_publishes_no_event`
   (started `autoQueue` session, player one queued, the match repository inserts the match then throws on player two's
-  join) → still 1 participant, 1 active queue entry, 0 removed entries, 0 matches, no live update. With `main`'s
-  `RankingPlayerAppService`/`RankingGameAppService` it fails ("Assert.AreEqual(1, await CountParticipants(session))":
-  the join was already committed) (2026-12-17, #59).
+  join) → 0 commits, still 1 participant, 1 active queue entry, 0 removed entries, 0 matches, no live update. With
+  `main`'s `RankingPlayerAppService`/`RankingGameAppService` it fails ("Assert.AreEqual(1, await
+  CountParticipants(session))": the join was already committed) (2026-12-17, #59).
 - [x] The normal path writes participant, queue entries and match in one commit.
-  Evidence: `AutoQueueJoinTransactionTests.Join_that_fills_the_queue_writes_participant_queue_entries_and_match_in_one_commit`
+  Evidence: `AutoQueueMatchTransactionTests.Join_that_fills_the_queue_writes_participant_queue_entries_and_match_in_one_commit`
   → player two's join commits once (counted through an `IUnitOfWork` decorator), then 2 participants, both queue entries
   removed, 1 match, live updates `PlayerAdded` then `GameCreated`. With `main`'s services it fails
   ("Assert.AreEqual(1, commits.Count)": two commits). Against compose: started `autoQueue` session, two joins → 201 each,
   `GET …/participants` 2, `GET …/queue` 0, `GET …/matches?isFinished=false` 1 (2026-12-17, #59).
+- [x] Starting an `autoQueue` session with queued players and finishing a match create their automatic match in the
+  same commit, or write nothing (owner, option A on PR review).
+  Evidence: `AutoQueueMatchTransactionTests`: `Start_with_queued_players_…_in_one_commit` → 1 commit, session started,
+  queue 0, 1 match, `RankingStarted` then `GameCreated`; `Start_whose_automatic_match_fails_…` → 0 commits, session not
+  started, 2 active queue entries, 0 matches, no live update; `Start_whose_match_a_rule_blocks_…` (one queued player) →
+  started, 1 commit, no match; `Finishing_a_match_writes_…_in_one_commit` → 1 commit, match finished, queue 0, 2
+  matches, `GameFinished`, `RankingTable`, `GameCreated`; `Finishing_a_match_whose_next_match_fails_…` → 0 commits,
+  match still open, queue unchanged, 1 match, no live update. On the branch's previous commit (46ac6cf) these 5 fail
+  ("Assert.AreEqual(1, _commits.Count)" / "Assert.AreEqual(0, _commits.Count)"). Against compose: `PUT
+  /api/matches/{id}` 11-5 finished → 200, queue 0, 1 open of 2 matches; a session with two queued players started → 204,
+  queue 0, 1 open match (2026-12-17, #59).
 - [x] Smoke (or, from 3.4c on, the journeys) passes.
-  Evidence: `dotnet test RankingUp.sln -c Release --no-build` → 2/10/70 passed, journeys included; `docker compose -p
+  Evidence: `dotnet test RankingUp.sln -c Release --no-build` → 2/10/75 passed, journeys included; `docker compose -p
   rankingup-phase3 down -v && … up --build --wait` → exit 0, `api` and `postgres` healthy, no errors in the API log;
   `dotnet restore` OK, Release build 0 warnings, `dotnet format --verify-no-changes` exit 0 (2026-12-17, #59).
 

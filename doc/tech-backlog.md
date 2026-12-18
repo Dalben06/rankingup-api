@@ -69,13 +69,12 @@ smoke check and `/swagger/v1/swagger.json` compared with `main`.
   success, as post-commit event handlers do.
 - **Decision (owner, 2026-12-17):** create the match in the join transaction. Scheduled as
   [plan step 3.5](plan-main-workflow.md); this entry closes when 3.5 is merged.
-- **Done in step 3.5:** `AddPlayer` creates the match through `SessionQueueMatchmaker` inside its own transaction;
-  `AutoQueueJoinTransactionTests` covers both paths.
-- **Not covered by step 3.5 (question for the owner):** two other use cases still create automatic matches after
-  their own commit, each in a further transaction: starting an `autoQueue` session that already has queued players
-  (`StartRanking`), and finishing a match, which puts both players back in the queue (`UpdateGame`). If that match
-  fails, the start or the score is kept and the request returns 500. The plan names only the join, so they were left
-  as they are.
+- **Extended (owner, 2026-12-17, option A on PR review):** the same fix for the two other use cases that created the
+  automatic match after their own commit: starting an `autoQueue` session with queued players (`StartRanking`) and
+  finishing a match, which puts both players back in the queue (`UpdateGame`).
+- **Done in step 3.5:** `AddPlayer`, `StartRanking` and `UpdateGame` create their matches through
+  `SessionQueueMatchmaker` inside their own transaction; a rule that blocks the match leaves the main change alone.
+  `AutoQueueMatchTransactionTests` covers the failure and the single commit for each. No open question is left.
 
 ## 4. Remove the `Microsoft.Bcl.Cryptography` pin
 
