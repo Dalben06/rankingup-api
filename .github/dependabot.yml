@@ -17,6 +17,10 @@ updates:
       # The project stays on .NET 10 LTS; the next .NET major is an explicit decision.
       - dependency-name: Microsoft.Extensions.*
         update-types: ["version-update:semver-major"]
+      # Transitive pin for GHSA-jhxf-6qff-p2jg (doc/tech-backlog.md, item 4): stays on the .NET 10 line; 11.x is a
+      # .NET 11 package (owner, 2026-12-18). Patch updates still come through.
+      - dependency-name: Microsoft.Bcl.Cryptography
+        update-types: ["version-update:semver-major"]
       # Deferred by the owner (doc/tech-backlog.md, item 2). Remove when the item is picked up.
       - dependency-name: Npgsql*
         update-types: ["version-update:semver-major"]
