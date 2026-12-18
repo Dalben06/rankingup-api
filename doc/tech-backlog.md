@@ -12,7 +12,7 @@ Related: [tech plan](tech-plan.md) · [future features](future-feature.md) (prod
 |---|---|---|---|---|
 | 1 | Swashbuckle.AspNetCore 10 → 11 | Low | Medium | Before step 3.4 adds Swagger security, or a security advisory |
 | 2 | Npgsql 10 → 11 | Low (technical), Medium (policy) | Low | The move to .NET 11 is decided, a security advisory, or step 3.1 needs it |
-| 3 | Auto-queue match created outside the join transaction | Low | Low | Scheduled as plan step 3.5 (owner, 2026-12-17) |
+| 3 | Auto-queue match created outside the join transaction | Low | Low | Done in plan step 3.5; closes when it is merged |
 | 4 | Remove the `Microsoft.Bcl.Cryptography` pin | Low | Low | `Microsoft.IdentityModel.Tokens` depends on `Microsoft.Bcl.Cryptography` ≥ 10.0.16 |
 
 Both were reviewed on 2026-12-17 and deferred by the owner. Their Dependabot pull requests (#31, #34)
@@ -69,6 +69,13 @@ smoke check and `/swagger/v1/swagger.json` compared with `main`.
   success, as post-commit event handlers do.
 - **Decision (owner, 2026-12-17):** create the match in the join transaction. Scheduled as
   [plan step 3.5](plan-main-workflow.md); this entry closes when 3.5 is merged.
+- **Done in step 3.5:** `AddPlayer` creates the match through `SessionQueueMatchmaker` inside its own transaction;
+  `AutoQueueJoinTransactionTests` covers both paths.
+- **Not covered by step 3.5 (question for the owner):** two other use cases still create automatic matches after
+  their own commit, each in a further transaction: starting an `autoQueue` session that already has queued players
+  (`StartRanking`), and finishing a match, which puts both players back in the queue (`UpdateGame`). If that match
+  fails, the start or the score is kept and the request returns 500. The plan names only the join, so they were left
+  as they are.
 
 ## 4. Remove the `Microsoft.Bcl.Cryptography` pin
 

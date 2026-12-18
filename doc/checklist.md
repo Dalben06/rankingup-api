@@ -467,10 +467,23 @@ Every step below also needs:
   (2026-12-17, #57).
 
 ### 3.5 Auto-queue match in the join transaction
-- [ ] A failing automatic match creation leaves no participant, queue entry or match, and publishes no
+- [x] A failing automatic match creation leaves no participant, queue entry or match, and publishes no
   event.
-- [ ] The normal path writes participant, queue entries and match in one commit.
-- [ ] Smoke (or, from 3.4c on, the journeys) passes.
+  Evidence: `AutoQueueJoinTransactionTests.Join_whose_automatic_match_fails_leaves_no_participant_queue_entry_or_match_and_publishes_no_event`
+  (started `autoQueue` session, player one queued, the match repository inserts the match then throws on player two's
+  join) → still 1 participant, 1 active queue entry, 0 removed entries, 0 matches, no live update. With `main`'s
+  `RankingPlayerAppService`/`RankingGameAppService` it fails ("Assert.AreEqual(1, await CountParticipants(session))":
+  the join was already committed) (2026-12-17, #PR).
+- [x] The normal path writes participant, queue entries and match in one commit.
+  Evidence: `AutoQueueJoinTransactionTests.Join_that_fills_the_queue_writes_participant_queue_entries_and_match_in_one_commit`
+  → player two's join commits once (counted through an `IUnitOfWork` decorator), then 2 participants, both queue entries
+  removed, 1 match, live updates `PlayerAdded` then `GameCreated`. With `main`'s services it fails
+  ("Assert.AreEqual(1, commits.Count)": two commits). Against compose: started `autoQueue` session, two joins → 201 each,
+  `GET …/participants` 2, `GET …/queue` 0, `GET …/matches?isFinished=false` 1 (2026-12-17, #PR).
+- [x] Smoke (or, from 3.4c on, the journeys) passes.
+  Evidence: `dotnet test RankingUp.sln -c Release --no-build` → 2/10/70 passed, journeys included; `docker compose -p
+  rankingup-phase3 down -v && … up --build --wait` → exit 0, `api` and `postgres` healthy, no errors in the API log;
+  `dotnet restore` OK, Release build 0 warnings, `dotnet format --verify-no-changes` exit 0 (2026-12-17, #PR).
 
 ---
 
