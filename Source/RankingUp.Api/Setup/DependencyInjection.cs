@@ -100,6 +100,7 @@ namespace RankingUp.Api.Setup
             services.AddScoped<IRankingAppService, RankingAppService>();
             services.AddScoped<IRankingPlayerService, RankingPlayerAppService>();
             services.AddScoped<IRankingGameService, RankingGameAppService>();
+            services.AddScoped<SessionQueueMatchmaker>();
             services.AddScoped<ISessionLiveUpdates, SessionLiveUpdates>();
         }
 
