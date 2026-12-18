@@ -96,6 +96,11 @@ smoke check and `/swagger/v1/swagger.json` compared with `main`.
   ≥ 10.0.16 (Dependabot or NuGet shows it).
 - **How:** remove the `PackageVersion` and the `PackageReference` of the pin, then check that
   `dotnet restore` passes NuGet Audit and `dotnet list package --include-transitive` shows ≥ 10.0.16.
+- **Stays on the 10.0 line (owner, 2026-12-18):** the project stays on .NET 10 LTS (tech plan decision 21), so the pin
+  follows the latest 10.0.x patch. Dependabot ignores its major updates; its 11.0.1 pull request (#61) was closed.
+  Moving to .NET 11 was checked on a throwaway copy and rejected: .NET 11 is STS with the same end of support as
+  .NET 10 (2028-11-14), and `Microsoft.IdentityModel.Tokens` still pulls `Microsoft.Bcl.Cryptography` 10.0.2 there,
+  so the pin would be needed anyway.
 
 ## 5. Unknown session id answers 500
 
