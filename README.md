@@ -71,6 +71,8 @@ the [build plan](doc/plan-main-workflow.md). Deferred features are in
 | [doc/checklist.md](doc/checklist.md) | Every check of the build plan and every spec criterion, ticked with evidence |
 | [doc/error-codes.md](doc/error-codes.md) | Every error code the API sends, for the apps to translate |
 | [doc/api-routes.md](doc/api-routes.md) | The REST routes of step 3.4c: every old route and field and its replacement |
+| [doc/business-map.md](doc/business-map.md) | Index of the business by context: rules, code and what is easy to get wrong |
+| [doc/clean-code.md](doc/clean-code.md) | Clean code standard for new and touched code |
 | [doc/remodel-plan.md](doc/remodel-plan.md) | First remodel phases (superseded by the build plan) |
 
 ---

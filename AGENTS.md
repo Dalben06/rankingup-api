@@ -3,6 +3,11 @@
 Work follows `doc/plan-main-workflow.md` step by step; each step's checks are ticked with evidence in
 `doc/checklist.md` in the same pull request.
 
+## Deliveries
+
+- Steps run from an approved brief in `doc/deliveries/` through the domain, the API layers, verification and review (tech plan decision 27): `/plan-delivery <idea>` and `/deliver <step>`, in Claude Code and in OpenCode. The agents' text lives only in `.claude/agents/` and `.claude/skills/`; `opencode.json` points to it and adds permissions and the models: OpenCode uses OpenAI models only (`planner` on Astra, the developers and `reviewer` on Sol, `verifier` on Luna), Claude Code uses Anthropic models only. The owner merges.
+- `doc/business-map.md` says which rules and code belong to each context; `doc/clean-code.md` is the standard for new and touched code.
+
 ## Toolchain and verification
 
 - Use the .NET 10 SDK selected by `global.json` (`10.0.0`, `latestMinor` roll-forward).

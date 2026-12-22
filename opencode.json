@@ -1,0 +1,94 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "planner": {
+      "description": "Turns a build plan step into a brief ready for approval, or an idea into rules and steps, for the Rank Up API. Reads the spec, decisions and code so the main conversation does not have to, and returns open questions with a recommendation. Writes only in doc/. Use before any implementation.",
+      "mode": "subagent",
+      "model": "openai/gpt-6.3-astra#high",
+      "system": "{file:.claude/agents/planner.md}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "doc/*", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "skill", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git commit *", "effect": "deny" },
+        { "action": "shell", "resource": "git push *", "effect": "deny" },
+        { "action": "shell", "resource": "gh pr *", "effect": "deny" }
+      ]
+    },
+    "domain-developer": {
+      "description": "Implements the business rules of a Rank Up API delivery (aggregates, value objects, domain services, domain events, error catalogs, repository interfaces) and their unit tests, from an approved brief. Use first, before api-developer, and again for corrections in the domain.",
+      "mode": "subagent",
+      "model": "openai/gpt-6.2-sol#medium",
+      "system": "{file:.claude/agents/domain-developer.md}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "Source/RankingUp.Domain/*", "effect": "allow" },
+        { "action": "edit", "resource": "Test/RankingUp.Domain.Tests/*", "effect": "allow" },
+        { "action": "edit", "resource": "doc/error-codes.md", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "skill", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git commit *", "effect": "deny" },
+        { "action": "shell", "resource": "git push *", "effect": "deny" },
+        { "action": "shell", "resource": "gh pr *", "effect": "deny" }
+      ]
+    },
+    "api-developer": {
+      "description": "Implements everything around the domain in a Rank Up API delivery (migration, Dapper repositories, application services, view models, controllers, SignalR, journeys) from an approved brief. Use after domain-developer, or alone if no business rule changes.",
+      "mode": "subagent",
+      "model": "openai/gpt-6.2-sol#medium",
+      "system": "{file:.claude/agents/api-developer.md}",
+      "permissions": [
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "skill", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git commit *", "effect": "deny" },
+        { "action": "shell", "resource": "git push *", "effect": "deny" },
+        { "action": "shell", "resource": "gh pr *", "effect": "deny" }
+      ]
+    },
+    "verifier": {
+      "description": "Runs every check CI runs on a Rank Up API delivery, plus the brief's extra checks, and reports what passed and failed without fixing anything. Use after the implementation and after each round of corrections.",
+      "mode": "subagent",
+      "model": "openai/gpt-6-luna#low",
+      "system": "{file:.claude/agents/verifier.md}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "skill", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git commit *", "effect": "deny" },
+        { "action": "shell", "resource": "git push *", "effect": "deny" },
+        { "action": "shell", "resource": "gh pr *", "effect": "deny" }
+      ]
+    },
+    "reviewer": {
+      "description": "Reviews a Rank Up API delivery's diff against the brief, the business rules, the decisions and the clean code standard, and reports problems without fixing them. When asked to publish and the review passes, commits, pushes and opens the pull request. Use after the verifier is green.",
+      "mode": "subagent",
+      "model": "openai/gpt-6.2-sol#high",
+      "system": "{file:.claude/agents/reviewer.md}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "skill", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git commit *--no-verify*", "effect": "deny" },
+        { "action": "shell", "resource": "git commit *--amend*", "effect": "deny" },
+        { "action": "shell", "resource": "git push *--no-verify*", "effect": "deny" },
+        { "action": "shell", "resource": "git push *--force*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * -f*", "effect": "deny" },
+        { "action": "shell", "resource": "git push * main", "effect": "deny" },
+        { "action": "shell", "resource": "git push *:main", "effect": "deny" },
+        { "action": "shell", "resource": "gh pr merge *", "effect": "deny" },
+        { "action": "shell", "resource": "gh pr review *", "effect": "deny" }
+      ]
+    }
+  },
+  "commands": {
+    "plan-delivery": {
+      "description": "Works a new idea or a cleanup out with the owner and, once approved, turns it into spec rules, decisions and build plan steps, with the planner agent.",
+      "template": "{file:.claude/skills/plan-delivery/SKILL.md}"
+    },
+    "deliver": {
+      "description": "Runs one step of doc/plan-main-workflow.md from the brief to the pull request, with the planner, domain-developer, api-developer, verifier and reviewer agents.",
+      "template": "{file:.claude/skills/deliver/SKILL.md}"
+    }
+  }
+}

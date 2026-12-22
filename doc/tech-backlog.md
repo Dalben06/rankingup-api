@@ -17,6 +17,7 @@ Related: [tech plan](tech-plan.md) · [future features](future-feature.md) (prod
 | 5 | Unknown session id answers 500 | Low | Low | Step 5.4 (sessions: create and join) |
 | 6 | Club-join and sport-link responses carry empty ids | Low | Low | Step 5.1 (clubs) |
 | 7 | Request body can choose the id of a new resource | Low | Medium | Steps 5.1 and 5.4 rewrite these writes |
+| 8 | Clean code pass over the existing code | Low | Medium | The owner schedules it; phase 5 rewrites part of it anyway |
 
 Items 1 and 2 were reviewed on 2026-12-17 and deferred by the owner. Their Dependabot pull requests (#31, #34)
 were closed. Item 1 was picked up on 2026-12-18; `.github/dependabot.yml` still ignores item 2's major updates.
@@ -127,3 +128,20 @@ smoke check and `/swagger/v1/swagger.json` compared with `main`.
 - **Why it waits:** the owner accepted 3.4c as it was (2026-12-17); the writes are rebuilt in phase 5.
 - **Revisit when:** steps 5.1 (clubs) and 5.4 (sessions) rewrite the create endpoints; the server must
   generate every new id.
+
+## 8. Clean code pass over the existing code
+
+- **What it is:** repetition found on 2026-12-21, measured against [clean-code.md](clean-code.md). No behavior
+  changes; each line below is a small pull request of its own.
+
+| Where | What | Survives phase 5? |
+|---|---|---|
+| `DapperMapExtension` (439 lines) | The synchronous `CoreInsert` and `CoreUpdate` have no caller; adapters for five databases other than PostgreSQL | Yes |
+| `AuditEntity` | 11 entities override `Disable`, 10 with the same two assignments (some also turn `IsActive` off): belongs in the base | Yes |
+| Application services | 8 use cases check `Valid` on a `Notifiable` nobody adds to; `Notifiable` and `RequestResponse<T>` built by hand 46 times each | Partly: clubs, matches and sessions are rewritten |
+| Constructors | 89 `private readonly` fields in 34 files, most of them replaceable by primary constructors | Partly |
+| `Match` | `Winner`, `Loser`, `WinnerPoints` and `LoserPoints` repeat the same comparison four times | No: step 5.2 |
+| `RankingAppService`, `RankingGameAppService`, `RankingPlayerAppService` | 8 to 11 dependencies each; `GetGames` exists in two of them | No: steps 5.4 to 5.6 |
+
+- **Why it waits:** cleaning what phase 5 rewrites is work done twice. The first two rows are worth doing before it.
+- **Revisit when:** the owner schedules it, with `/plan-delivery`.

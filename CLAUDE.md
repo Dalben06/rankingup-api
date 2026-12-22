@@ -4,7 +4,8 @@ Platform for organizing matches, competitions and sports communities, connecting
 Full briefing: `doc/briefing.md` · Current state: `doc/current-state.md` · Build plan: `doc/plan-main-workflow.md` ·
 Checklist: `doc/checklist.md` · Routes: `doc/api-routes.md` ·
 Product decisions: `doc/product-decisions.md` · Tech decisions: `doc/tech-plan.md` · Spec: `doc/spec-main-workflow.md` ·
-Future features: `doc/future-feature.md` · Technical backlog: `doc/tech-backlog.md`.
+Future features: `doc/future-feature.md` · Technical backlog: `doc/tech-backlog.md` ·
+Business map: `doc/business-map.md` · Clean code standard: `doc/clean-code.md`.
 
 ## Language
 
@@ -31,6 +32,15 @@ Future features: `doc/future-feature.md` · Technical backlog: `doc/tech-backlog
 - Keep Dapper + hand-written SQL (PostgreSQL). Do not migrate to EF Core.
 - Follow `doc/plan-main-workflow.md` step by step: one small PR per step, each with its own "Done when" checks,
   ticked with evidence in `doc/checklist.md` in the same PR.
+
+## Deliveries (tech plan decision 27)
+
+- `/plan-delivery <idea>` turns an idea into rules, decisions and steps in `doc/`; `/deliver <step>` runs one step from
+  the brief (`doc/deliveries/`) to the pull request. The agents are in `.claude/agents/`: `planner` (Opus),
+  `domain-developer` and `api-developer` (Sonnet), `verifier` (Haiku), `reviewer` (Opus). The owner merges.
+- `opencode.json` gives OpenCode the same agents and commands from the same files: change the text in `.claude/` only.
+  Claude Code runs Anthropic models; OpenCode runs OpenAI models, set in `opencode.json`.
+- New and touched code follows `doc/clean-code.md`: SOLID, and less code that is easier to change.
 
 ## Commands
 
