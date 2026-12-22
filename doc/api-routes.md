@@ -26,6 +26,16 @@ scope").
   `request.body_too_large`, 415 `request.unsupported_media_type`, any other 4xx `request.invalid` (see
   [error-codes.md](error-codes.md)).
 
+## Response types in OpenAPI
+
+`/swagger/v1/swagger.json` declares the body of every response, so a client can generate its types:
+
+- One resource: `{ success, data }`, where `data` is null when a read finds nothing. A list: `{ success, data: [] }`,
+  never null. Delete, start, finish and live updates: 204, no body.
+- Errors: `ErrorEnvelope` for 400 and 500, 401 on operations that need sign-in, 429 on sign-up and sign-in.
+- View models are used by requests and responses, so `required` in them describes the request. A response always
+  carries every property; a property that can be null is marked `nullable`.
+
 ## Fields
 
 | Old | New | Where |

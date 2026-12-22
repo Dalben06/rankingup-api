@@ -16,7 +16,7 @@ namespace RankingUp.Api.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        public Task<IActionResult> Update(Guid id, RankingGameDetailViewModel model) => AsSignedInUser(async userId =>
+        public Task<ActionResult<DataResponse<RankingGameDetailViewModel>>> Update(Guid id, RankingGameDetailViewModel model) => AsSignedInUser(async userId =>
         {
             model.Id = id;
             model.UserId = userId;

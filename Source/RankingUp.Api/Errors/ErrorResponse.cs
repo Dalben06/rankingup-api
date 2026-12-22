@@ -9,13 +9,12 @@ namespace RankingUp.Api.Errors
     /// </summary>
     public static class ErrorResponse
     {
-        public static object Envelope(IEnumerable<Notification> notifications) => new
+        public static ErrorEnvelope Envelope(IEnumerable<Notification> notifications) => new()
         {
-            success = false,
-            errors = notifications.Select(notification => new { code = notification.Code, args = notification.Args }).ToList(),
+            Errors = [.. notifications.Select(notification => new ApiError { Code = notification.Code, Args = notification.Args })],
         };
 
-        public static object Envelope(string code) => Envelope([new Notification(code)]);
+        public static ErrorEnvelope Envelope(string code) => Envelope([new Notification(code)]);
 
         /// <summary>
         /// Shape validation (DataAnnotations) reports the catalog code set as each attribute's <c>ErrorMessage</c>; anything

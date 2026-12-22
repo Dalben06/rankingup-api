@@ -18,20 +18,21 @@ namespace RankingUp.Api.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<ActionResult<ListResponse<PlayerViewModel>>> GetAll()
         {
             return HttpResponse(await _playerAppService.GetPlayers());
         }
 
         [AllowAnonymous]
         [HttpGet("{id:guid}")]
-        public async Task<IActionResult> GetById(Guid id)
+        public async Task<ActionResult<DataResponse<PlayerViewModel>>> GetById(Guid id)
         {
             return HttpResponse(await _playerAppService.GetPlayer(id));
         }
 
         [HttpPost]
-        public Task<IActionResult> Create(PlayerCreateViewModel model) => AsSignedInUser(async userId =>
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        public Task<ActionResult<DataResponse<PlayerViewModel>>> Create(PlayerCreateViewModel model) => AsSignedInUser(async userId =>
         {
             model.UserId = userId;
             var result = await _playerAppService.CreatePlayer(model);
@@ -39,7 +40,7 @@ namespace RankingUp.Api.Controllers
         });
 
         [HttpPut("{id:guid}")]
-        public Task<IActionResult> Update(Guid id, PlayerViewModel model) => AsSignedInUser(async userId =>
+        public Task<ActionResult<DataResponse<PlayerViewModel>>> Update(Guid id, PlayerViewModel model) => AsSignedInUser(async userId =>
         {
             model.Id = id;
             model.UserId = userId;
@@ -47,7 +48,8 @@ namespace RankingUp.Api.Controllers
         });
 
         [HttpPost("{id:guid}/sports")]
-        public Task<IActionResult> AddSport(Guid id, PlayerSportViewModel model) => AsSignedInUser(async userId =>
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        public Task<ActionResult<DataResponse<PlayerSportViewModel>>> AddSport(Guid id, PlayerSportViewModel model) => AsSignedInUser(async userId =>
         {
             model.PlayerId = id;
             model.UserId = userId;
@@ -55,6 +57,7 @@ namespace RankingUp.Api.Controllers
         });
 
         [HttpDelete("{id:guid}/sports/{sportId:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public Task<IActionResult> RemoveSport(Guid id, Guid sportId)
             => AsSignedInUser(async userId => HttpResponse(await _playerAppService.RemoveSport(id, sportId, userId)));
     }
