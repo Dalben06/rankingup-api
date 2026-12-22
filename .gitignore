@@ -15,3 +15,6 @@
 
 # Local-only infrastructure documents and scripts (never versioned)
 /infra/
+
+# Personal OpenCode settings, e.g. another provider for the agents of opencode.json
+/.opencode/

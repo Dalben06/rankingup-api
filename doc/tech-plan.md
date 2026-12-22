@@ -427,3 +427,34 @@ adjusts the pin (R9). The API stores the address and the point; it calls no geoc
 Competitions → Discovery (phase 5 of [plan-main-workflow.md](plan-main-workflow.md)).
 
 **Why:** each feature only uses what the ones before it built, so every step can be checked end to end.
+
+---
+
+## Decisions about how the work is done
+
+### 27. Deliveries run with five agents, in Claude Code and OpenCode
+
+**Decision (2026-12-21):** a step goes from the brief to the pull request through agents with one job and an
+empty context each: `planner` (Opus) writes the brief, `domain-developer` and `api-developer` (Sonnet) build it,
+`verifier` (Haiku) runs what CI runs, `reviewer` (Opus) reviews and opens the pull request. They run one at a time.
+The owner approves the brief and merges. The text of the agents and commands lives only in `.claude/`;
+`opencode.json` reuses it. New and touched code follows [clean-code.md](clean-code.md).
+
+Claude Code uses Anthropic models only, and OpenCode uses OpenAI models only:
+
+| Agent | Claude Code | OpenCode | Effort |
+|---|---|---|---|
+| `planner` | Opus | GPT-6.3 Astra | high |
+| `domain-developer`, `api-developer` | Sonnet | GPT-6.2 Sol | medium |
+| `verifier` | Haiku | GPT-6 Luna | low |
+| `reviewer` | Opus | GPT-6.2 Sol | high |
+
+The effort is written in every agent, because one without it follows the session's.
+
+**Why:**
+- A small context costs less and makes fewer mistakes: each agent reads one section of
+  [business-map.md](business-map.md) and the rules in the brief, not the whole spec.
+- The strongest model and the highest effort go where a mistake is most expensive: the plan and the review. In
+  OpenCode the reviewer is on Sol, because it runs again after each correction and Astra costs four times more.
+- One source for both tools, so they do not drift apart.
+- It follows the web app's delivery agents, plus a split between the business rules and the layers around them.
