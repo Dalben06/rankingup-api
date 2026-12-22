@@ -80,6 +80,9 @@ Filter tests: `--filter "FullyQualifiedName~<class>"`. Swagger at `/swagger` (no
   are `id` and `<thing>Id` (`clubId`, `sessionId`), never `uuId`; the entity property and column stay `UUId`. The
   legacy names `GetInicialData`, `Notificacoes`, `ItensPerPage`, `TornamentId` and the SignalR event `joinned` are gone
   (`joined` now); do not bring them back. A new or changed route goes in `doc/api-routes.md`.
+- OpenAPI: an action returns `ActionResult<DataResponse<T>>` or `ActionResult<ListResponse<T>>` (plus
+  `[ProducesResponseType(201)]` when it creates), or `IActionResult` with `[ProducesResponseType(204)]`; the web app
+  generates its types from `/swagger/v1/swagger.json` (`OpenApiDocumentTests` checks every operation).
 
 ## Configuration
 

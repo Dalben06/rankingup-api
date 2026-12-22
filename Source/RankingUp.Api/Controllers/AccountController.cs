@@ -1,11 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using RankingUp.Api.Errors;
 using RankingUp.Api.Setup;
 using RankingUp.Application.Accounts.Services;
 using RankingUp.Application.Accounts.ViewModels;
-using RankingUp.Domain.Accounts;
 
 namespace RankingUp.Api.Controllers
 {
@@ -23,7 +21,8 @@ namespace RankingUp.Api.Controllers
         [AllowAnonymous]
         [EnableRateLimiting(RateLimitConfig.SignUpPolicy)]
         [HttpPost("api/accounts")]
-        public async Task<IActionResult> SignUp(SignUpViewModel model)
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        public async Task<ActionResult<DataResponse<AccountViewModel>>> SignUp(SignUpViewModel model)
         {
             return CreatedResponse("/api/me", await _accountAppService.SignUp(model));
         }
@@ -32,17 +31,17 @@ namespace RankingUp.Api.Controllers
         [AllowAnonymous]
         [EnableRateLimiting(RateLimitConfig.SignInPolicy)]
         [HttpPost("api/tokens")]
-        public async Task<IActionResult> SignIn(SignInViewModel model)
+        public async Task<ActionResult<DataResponse<AccessTokenViewModel>>> SignIn(SignInViewModel model)
         {
             return HttpResponse(await _accountAppService.SignIn(model));
         }
 
         /// <summary>The signed-in account and its single player profile.</summary>
         [HttpGet("api/me")]
-        public async Task<IActionResult> Me()
+        public async Task<ActionResult<DataResponse<AccountViewModel>>> Me()
         {
             if (SignedInUserUUId() is not Guid userUUId)
-                return Unauthorized(ErrorResponse.Envelope(AuthErrors.SignInRequired));
+                return SignInRequired();
 
             return HttpResponse(await _accountAppService.GetAccount(userUUId));
         }

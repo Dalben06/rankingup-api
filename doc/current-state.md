@@ -28,7 +28,7 @@ Entities have English names; the tables keep the old ones through `[Table]`: `Ra
 | Sports | Read-only (`GET /api/sports`, `GET /api/sports/{id}`). The `Sport` entity has only name and description, no rules. |
 | Clubs | Full CRUD, club ↔ sport association, business hours and social links. |
 | Players | CRUD and player ↔ clubs/sports association. |
-| Accounts | Sign-up (name, email, password) creates the account and its player profile together; sign-in through ASP.NET Core Identity core with a Dapper store (lockout: 5 wrong passwords → 15 minutes; password ≥ 8 characters) returns our own HS256 JWT, valid 7 days; `GET /api/me` returns the account and its single player. Swagger has the "Authorize" button. |
+| Accounts | Sign-up (name, email, password) creates the account and its player profile together; sign-in through ASP.NET Core Identity core with a Dapper store (lockout: 5 wrong passwords → 15 minutes; password ≥ 8 characters) returns our own HS256 JWT, valid 7 days; `GET /api/me` returns the account and its single player. Swagger has the "Authorize" button and declares the body of every response, errors included. |
 | "Ranking" (event) | `RankingSession` with `IsRanking`: create, start, finish, register players, player queue with automatic queue (`AutoQueue`; joining a started session, starting one and finishing a match create the automatic match in their own transaction since step 3.5), concurrent match limit (`MatchSameTime`) and real-time updates via SignalR. |
 | Matches | `Match` stores only the final score (`TeamOneGamePoints` / `TeamTwoGamePoints`). A tied match cannot be finished. |
 | Standings | `SessionStandingsService` computes wins, losses and point balance, sorted by wins only. Scoped to a single event. |

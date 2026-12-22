@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RankingUp.Application.Clubs.Services;
+using RankingUp.Application.Clubs.ViewModels;
 using RankingUp.Application.Sports.Services;
+using RankingUp.Application.Sports.ViewModels;
 
 namespace RankingUp.Api.Controllers
 {
@@ -20,14 +22,14 @@ namespace RankingUp.Api.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<ActionResult<ListResponse<SportViewModel>>> GetAll()
         {
             return HttpResponse(await _sportAppService.GetAllSports());
         }
 
         [AllowAnonymous]
         [HttpGet("{id:guid}")]
-        public async Task<IActionResult> GetById(Guid id)
+        public async Task<ActionResult<DataResponse<SportViewModel>>> GetById(Guid id)
         {
             return HttpResponse(await _sportAppService.GetSportById(id));
         }
@@ -35,7 +37,7 @@ namespace RankingUp.Api.Controllers
         /// <summary>The clubs that offer the sport.</summary>
         [AllowAnonymous]
         [HttpGet("{id:guid}/clubs")]
-        public async Task<IActionResult> GetClubs(Guid id)
+        public async Task<ActionResult<ListResponse<ClubViewModel>>> GetClubs(Guid id)
         {
             return HttpResponse(await _clubAppService.GetClubsFromSports(id));
         }

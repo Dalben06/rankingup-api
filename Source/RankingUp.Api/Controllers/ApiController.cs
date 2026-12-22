@@ -14,31 +14,32 @@ namespace RankingUp.Api.Controllers
     /// </summary>
     [ApiController]
     [Authorize]
+    [Produces("application/json")]
     public abstract class ApiController : ControllerBase
     {
-        protected IActionResult HttpResponse<T>(RequestResponse<T> result) where T : class
+        protected ActionResult<DataResponse<T>> HttpResponse<T>(RequestResponse<T> result) where T : class
         {
             if (result.Notifications.HasNotifications)
                 return BadRequest(ErrorResponse.Envelope(result.Notifications.Notifications));
 
-            return Ok(new
-            {
-                success = true,
-                data = result.Model
-            });
+            return Ok(new DataResponse<T> { Data = result.Model });
+        }
+
+        protected ActionResult<ListResponse<T>> HttpResponse<T>(RequestResponse<IEnumerable<T>> result) where T : class
+        {
+            if (result.Notifications.HasNotifications)
+                return BadRequest(ErrorResponse.Envelope(result.Notifications.Notifications));
+
+            return Ok(new ListResponse<T> { Data = result.Model ?? [] });
         }
 
         /// <summary>201 with the created resource (at <paramref name="location"/>, when it can be read), or 400 with the errors.</summary>
-        protected IActionResult CreatedResponse<T>(string? location, RequestResponse<T> result) where T : class
+        protected ActionResult<DataResponse<T>> CreatedResponse<T>(string? location, RequestResponse<T> result) where T : class
         {
             if (result.Notifications.HasNotifications)
                 return HttpResponse(result);
 
-            return Created(location, new
-            {
-                success = true,
-                data = result.Model
-            });
+            return Created(location, new DataResponse<T> { Data = result.Model });
         }
 
         protected IActionResult HttpResponse(NoContentResponse model)
@@ -58,12 +59,21 @@ namespace RankingUp.Api.Controllers
         /// from the body; a token whose account no longer exists gets 401 <see cref="AuthErrors.SignInRequired"/>.
         /// </summary>
         protected async Task<IActionResult> AsSignedInUser(Func<int, Task<IActionResult>> action)
-        {
-            var accounts = HttpContext.RequestServices.GetRequiredService<IAccountAppService>();
-            if (SignedInUserUUId() is Guid userUUId && await accounts.FindUserId(userUUId) is int userId)
-                return await action(userId);
+            => await SignedInUserId() is int userId ? await action(userId) : SignInRequired();
 
-            return Unauthorized(ErrorResponse.Envelope(AuthErrors.SignInRequired));
+        /// <inheritdoc cref="AsSignedInUser(Func{int, Task{IActionResult}})"/>
+        protected async Task<ActionResult<T>> AsSignedInUser<T>(Func<int, Task<ActionResult<T>>> action)
+            => await SignedInUserId() is int userId ? await action(userId) : SignInRequired();
+
+        protected UnauthorizedObjectResult SignInRequired()
+            => Unauthorized(ErrorResponse.Envelope(AuthErrors.SignInRequired));
+
+        private async Task<int?> SignedInUserId()
+        {
+            if (SignedInUserUUId() is not Guid userUUId)
+                return null;
+
+            return await HttpContext.RequestServices.GetRequiredService<IAccountAppService>().FindUserId(userUUId);
         }
     }
 }
